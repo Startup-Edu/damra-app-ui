@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -11,13 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { SearchableSelect } from '@/components/ui/shared'
+import { ImageUpload } from '@/components/ui/image-upload'
 import {
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
@@ -132,26 +127,43 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
   }
 
   // Filter out the category itself when editing (a category cannot be its own parent)
-  const parentCandidates = isEditing && category
-    ? rootCategories.filter((c) => c.id !== category.id)
-    : rootCategories
+  const parentCandidates = useMemo(() => {
+    return isEditing && category
+      ? rootCategories.filter((c) => c.id !== category.id)
+      : rootCategories
+  }, [isEditing, category, rootCategories])
+
+  const parentOptions = useMemo(() => {
+    const sorted = [...parentCandidates].sort((a, b) => (a.name_en || '').localeCompare(b.name_en || ''))
+    return [
+      { value: 'none', label: 'None (Root Category)', description: 'Top-level category' },
+      ...sorted.map((c) => ({
+        value: c.id,
+        label: c.name_en,
+        description: c.name_kh || undefined,
+      })),
+    ]
+  }, [parentCandidates])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto custom-scrollbar">
-        <DialogHeader className="space-y-1.5 border-b pb-3">
-          <DialogTitle className="text-lg font-bold">
+      <DialogContent className="sm:max-w-[540px] p-0 gap-0 max-h-[90vh] flex flex-col overflow-hidden">
+        {/* Fixed Header */}
+        <DialogHeader className="px-6 py-4 border-b border-border bg-background shrink-0 space-y-1">
+          <DialogTitle className="text-base font-bold">
             {isEditing ? 'Modify Category' : 'Create New Category'}
           </DialogTitle>
-          <DialogDescription className="text-xs">
+          <DialogDescription className="text-xs text-muted-foreground">
             {isEditing
               ? 'Update the category details, hierarchy associations, and status.'
               : 'Add a new category to organize quizzes, levels, and content.'}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+          {/* Scrollable Form Body */}
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 custom-scrollbar">
+            <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="category-name-en" className="text-[11px] font-semibold">
                 English Name <span className="text-rose-500">*</span>
@@ -162,13 +174,12 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
                 value={nameEn}
                 onChange={(e) => setNameEn(e.target.value)}
                 disabled={isLoading}
-                className="h-9.5 text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="category-name-kh" className="text-[11px] font-semibold">
-                Khmer Name <span className="text-rose-500">*</span>
+                Khmer Name <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="category-name-kh"
@@ -176,7 +187,6 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
                 value={nameKh}
                 onChange={(e) => setNameKh(e.target.value)}
                 disabled={isLoading}
-                className="h-9.5 text-xs"
               />
             </div>
           </div>
@@ -192,7 +202,6 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
                 value={descriptionEn}
                 onChange={(e) => setDescriptionEn(e.target.value)}
                 disabled={isLoading}
-                className="h-9.5 text-xs"
               />
             </div>
 
@@ -206,38 +215,6 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
                 value={descriptionKh}
                 onChange={(e) => setDescriptionKh(e.target.value)}
                 disabled={isLoading}
-                className="h-9.5 text-xs"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="category-slug" className="text-[11px] font-semibold">
-                Custom Slug
-              </Label>
-              <Input
-                id="category-slug"
-                placeholder="Auto-generated if empty"
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                disabled={isLoading}
-                className="h-9.5 text-xs"
-              />
-              <p className="text-[9px]">Must be unique, lowercase, URL-friendly.</p>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="category-icon" className="text-[11px] font-semibold">
-                Icon URL
-              </Label>
-              <Input
-                id="category-icon"
-                placeholder="https://example.com/icon.svg"
-                value={iconUrl}
-                onChange={(e) => setIconUrl(e.target.value)}
-                disabled={isLoading}
-                className="h-9.5 text-xs"
               />
             </div>
           </div>
@@ -247,30 +224,20 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
               <Label htmlFor="category-parent" className="text-[11px] font-semibold">
                 Parent Category (Hierarchy)
               </Label>
-              <Select value={parentId} onValueChange={setParentId} disabled={isLoading}>
-                <SelectTrigger id="category-parent" className="w-full h-9.5 text-xs border border-input">
-                  <SelectValue placeholder="Select a parent..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">None (Root Category)</SelectItem>
-                  {rootsLoading ? (
-                    <SelectItem value="loading" disabled>
-                      Loading root categories...
-                    </SelectItem>
-                  ) : parentCandidates.length === 0 ? (
-                    <SelectItem value="no-options" disabled>
-                      No parent candidates available
-                    </SelectItem>
-                  ) : (
-                    parentCandidates.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name_en} ({c.name_kh})
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
-              <p className="text-[9px]">Maximum of 2 hierarchy levels allowed.</p>
+              <SearchableSelect
+                id="category-parent"
+                options={parentOptions}
+                value={parentId}
+                onChange={(val) => setParentId(val || 'none')}
+                placeholder="Select a parent..."
+                searchPlaceholder="Search parent category..."
+                emptyMessage={rootsLoading ? 'Loading root categories...' : 'No parent categories found.'}
+                disabled={isLoading}
+                clearable={true}
+                triggerClassName="w-full"
+                contentClassName="w-[var(--radix-popover-trigger-width)] min-w-[240px]"
+              />
+              <p className="text-[9px] text-muted-foreground">Maximum of 2 hierarchy levels allowed.</p>
             </div>
 
             <div className="space-y-1.5">
@@ -285,17 +252,47 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
                 value={sortOrder}
                 onChange={(e) => setSortOrder(Number(e.target.value))}
                 disabled={isLoading}
-                className="h-9.5 text-xs"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-3 bg-muted rounded-lg border mt-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="category-slug" className="text-[11px] font-semibold">
+              Custom Slug
+            </Label>
+            <Input
+              id="category-slug"
+              placeholder="Auto-generated if empty (e.g. science-tech)"
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              disabled={isLoading}
+            />
+            <p className="text-[9px] text-muted-foreground">Must be unique, lowercase, URL-friendly.</p>
+          </div>
+
+          {/* Category Icon with Browser Compression */}
+          <ImageUpload
+            label="Category Icon"
+            description="Upload icon (PNG, JPG, WebP, SVG). Automatically compressed in browser before upload."
+            value={iconUrl}
+            onChange={(url) => setIconUrl(url || '')}
+            disabled={isLoading}
+            aspectRatio="square"
+            maxSizeMB={5}
+            compression={{
+              maxWidth: 400,
+              maxHeight: 400,
+              quality: 0.85,
+              format: 'image/webp',
+            }}
+          />
+
+          <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg border border-border mt-2">
             <div className="space-y-0.5">
               <Label htmlFor="category-status" className="text-[11px] font-semibold">
                 Active Status
               </Label>
-              <p className="text-[10px]">
+              <p className="text-[10px] text-muted-foreground">
                 Inactive categories will be hidden from mobile clients.
               </p>
             </div>
@@ -308,24 +305,25 @@ export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogP
           </div>
 
           {validationError && (
-            <div className="flex items-start gap-2 p-3 rounded-lg border border-rose-500/10 bg-rose-500/5 text-rose-500">
-              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 p-3 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive">
+              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
               <p className="text-xs font-medium leading-tight">{validationError}</p>
             </div>
           )}
+          </div>
 
-          <DialogFooter className="pt-3 border-t">
+          {/* Fixed Footer */}
+          <DialogFooter className="px-6 py-3 border-t border-border bg-muted/20 shrink-0 flex items-center justify-end gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isLoading}
-              className="!h-9 text-xs"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isLoading} className="!h-9 text-xs">
-              {isLoading && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
+            <Button type="submit" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 size-3.5 animate-spin" />}
               {isEditing ? 'Save Changes' : 'Create Category'}
             </Button>
           </DialogFooter>

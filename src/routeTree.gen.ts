@@ -19,8 +19,10 @@ import { Route as DomainSuperAdminRolesPermissionsRouteImport } from './routes/_
 import { Route as DomainSuperAdminProfileRouteImport } from './routes/_domain/super-admin/profile'
 import { Route as DomainSuperAdminCheckHealthRouteImport } from './routes/_domain/super-admin/check-health'
 import { Route as DomainAuthResetPasswordRouteImport } from './routes/_domain/auth/reset-password'
+import { Route as DomainAuthRegisterRouteImport } from './routes/_domain/auth/register'
 import { Route as DomainAuthLoginRouteImport } from './routes/_domain/auth/login'
 import { Route as DomainAuthForgetPasswordRouteImport } from './routes/_domain/auth/forget-password'
+import { Route as DomainSuperAdminStudentVerificationStudentVerificationRouteImport } from './routes/_domain/super-admin/_student-verification/student-verification'
 import { Route as DomainSuperAdminQuizpackQuizepackRouteImport } from './routes/_domain/super-admin/_quizpack/quizepack'
 import { Route as DomainSuperAdminQuestiontypeQuestiontypeRouteImport } from './routes/_domain/super-admin/_questiontype/questiontype'
 import { Route as DomainSuperAdminQuestionQuestionRouteImport } from './routes/_domain/super-admin/_question/question'
@@ -82,6 +84,11 @@ const DomainAuthResetPasswordRoute = DomainAuthResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => DomainAuthRoute,
 } as any)
+const DomainAuthRegisterRoute = DomainAuthRegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => DomainAuthRoute,
+} as any)
 const DomainAuthLoginRoute = DomainAuthLoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -92,6 +99,12 @@ const DomainAuthForgetPasswordRoute =
     id: '/forget-password',
     path: '/forget-password',
     getParentRoute: () => DomainAuthRoute,
+  } as any)
+const DomainSuperAdminStudentVerificationStudentVerificationRoute =
+  DomainSuperAdminStudentVerificationStudentVerificationRouteImport.update({
+    id: '/_student-verification/student-verification',
+    path: '/student-verification',
+    getParentRoute: () => DomainSuperAdminRoute,
   } as any)
 const DomainSuperAdminQuizpackQuizepackRoute =
   DomainSuperAdminQuizpackQuizepackRouteImport.update({
@@ -136,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/super-admin': typeof DomainSuperAdminRouteWithChildren
   '/auth/forget-password': typeof DomainAuthForgetPasswordRoute
   '/auth/login': typeof DomainAuthLoginRoute
+  '/auth/register': typeof DomainAuthRegisterRoute
   '/auth/reset-password': typeof DomainAuthResetPasswordRoute
   '/super-admin/check-health': typeof DomainSuperAdminCheckHealthRoute
   '/super-admin/profile': typeof DomainSuperAdminProfileRoute
@@ -149,12 +163,14 @@ export interface FileRoutesByFullPath {
   '/super-admin/question': typeof DomainSuperAdminQuestionQuestionRoute
   '/super-admin/questiontype': typeof DomainSuperAdminQuestiontypeQuestiontypeRoute
   '/super-admin/quizepack': typeof DomainSuperAdminQuizpackQuizepackRoute
+  '/super-admin/student-verification': typeof DomainSuperAdminStudentVerificationStudentVerificationRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof DomainAuthRouteWithChildren
   '/auth/forget-password': typeof DomainAuthForgetPasswordRoute
   '/auth/login': typeof DomainAuthLoginRoute
+  '/auth/register': typeof DomainAuthRegisterRoute
   '/auth/reset-password': typeof DomainAuthResetPasswordRoute
   '/super-admin/check-health': typeof DomainSuperAdminCheckHealthRoute
   '/super-admin/profile': typeof DomainSuperAdminProfileRoute
@@ -168,6 +184,7 @@ export interface FileRoutesByTo {
   '/super-admin/question': typeof DomainSuperAdminQuestionQuestionRoute
   '/super-admin/questiontype': typeof DomainSuperAdminQuestiontypeQuestiontypeRoute
   '/super-admin/quizepack': typeof DomainSuperAdminQuizpackQuizepackRoute
+  '/super-admin/student-verification': typeof DomainSuperAdminStudentVerificationStudentVerificationRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -176,6 +193,7 @@ export interface FileRoutesById {
   '/_domain/super-admin': typeof DomainSuperAdminRouteWithChildren
   '/_domain/auth/forget-password': typeof DomainAuthForgetPasswordRoute
   '/_domain/auth/login': typeof DomainAuthLoginRoute
+  '/_domain/auth/register': typeof DomainAuthRegisterRoute
   '/_domain/auth/reset-password': typeof DomainAuthResetPasswordRoute
   '/_domain/super-admin/check-health': typeof DomainSuperAdminCheckHealthRoute
   '/_domain/super-admin/profile': typeof DomainSuperAdminProfileRoute
@@ -189,6 +207,7 @@ export interface FileRoutesById {
   '/_domain/super-admin/_question/question': typeof DomainSuperAdminQuestionQuestionRoute
   '/_domain/super-admin/_questiontype/questiontype': typeof DomainSuperAdminQuestiontypeQuestiontypeRoute
   '/_domain/super-admin/_quizpack/quizepack': typeof DomainSuperAdminQuizpackQuizepackRoute
+  '/_domain/super-admin/_student-verification/student-verification': typeof DomainSuperAdminStudentVerificationStudentVerificationRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -198,6 +217,7 @@ export interface FileRouteTypes {
     | '/super-admin'
     | '/auth/forget-password'
     | '/auth/login'
+    | '/auth/register'
     | '/auth/reset-password'
     | '/super-admin/check-health'
     | '/super-admin/profile'
@@ -211,12 +231,14 @@ export interface FileRouteTypes {
     | '/super-admin/question'
     | '/super-admin/questiontype'
     | '/super-admin/quizepack'
+    | '/super-admin/student-verification'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/auth/forget-password'
     | '/auth/login'
+    | '/auth/register'
     | '/auth/reset-password'
     | '/super-admin/check-health'
     | '/super-admin/profile'
@@ -230,6 +252,7 @@ export interface FileRouteTypes {
     | '/super-admin/question'
     | '/super-admin/questiontype'
     | '/super-admin/quizepack'
+    | '/super-admin/student-verification'
   id:
     | '__root__'
     | '/'
@@ -237,6 +260,7 @@ export interface FileRouteTypes {
     | '/_domain/super-admin'
     | '/_domain/auth/forget-password'
     | '/_domain/auth/login'
+    | '/_domain/auth/register'
     | '/_domain/auth/reset-password'
     | '/_domain/super-admin/check-health'
     | '/_domain/super-admin/profile'
@@ -250,6 +274,7 @@ export interface FileRouteTypes {
     | '/_domain/super-admin/_question/question'
     | '/_domain/super-admin/_questiontype/questiontype'
     | '/_domain/super-admin/_quizpack/quizepack'
+    | '/_domain/super-admin/_student-verification/student-verification'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -330,6 +355,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DomainAuthResetPasswordRouteImport
       parentRoute: typeof DomainAuthRoute
     }
+    '/_domain/auth/register': {
+      id: '/_domain/auth/register'
+      path: '/register'
+      fullPath: '/auth/register'
+      preLoaderRoute: typeof DomainAuthRegisterRouteImport
+      parentRoute: typeof DomainAuthRoute
+    }
     '/_domain/auth/login': {
       id: '/_domain/auth/login'
       path: '/login'
@@ -343,6 +375,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/forget-password'
       preLoaderRoute: typeof DomainAuthForgetPasswordRouteImport
       parentRoute: typeof DomainAuthRoute
+    }
+    '/_domain/super-admin/_student-verification/student-verification': {
+      id: '/_domain/super-admin/_student-verification/student-verification'
+      path: '/student-verification'
+      fullPath: '/super-admin/student-verification'
+      preLoaderRoute: typeof DomainSuperAdminStudentVerificationStudentVerificationRouteImport
+      parentRoute: typeof DomainSuperAdminRoute
     }
     '/_domain/super-admin/_quizpack/quizepack': {
       id: '/_domain/super-admin/_quizpack/quizepack'
@@ -392,12 +431,14 @@ declare module '@tanstack/react-router' {
 interface DomainAuthRouteChildren {
   DomainAuthForgetPasswordRoute: typeof DomainAuthForgetPasswordRoute
   DomainAuthLoginRoute: typeof DomainAuthLoginRoute
+  DomainAuthRegisterRoute: typeof DomainAuthRegisterRoute
   DomainAuthResetPasswordRoute: typeof DomainAuthResetPasswordRoute
 }
 
 const DomainAuthRouteChildren: DomainAuthRouteChildren = {
   DomainAuthForgetPasswordRoute: DomainAuthForgetPasswordRoute,
   DomainAuthLoginRoute: DomainAuthLoginRoute,
+  DomainAuthRegisterRoute: DomainAuthRegisterRoute,
   DomainAuthResetPasswordRoute: DomainAuthResetPasswordRoute,
 }
 
@@ -418,6 +459,7 @@ interface DomainSuperAdminRouteChildren {
   DomainSuperAdminQuestionQuestionRoute: typeof DomainSuperAdminQuestionQuestionRoute
   DomainSuperAdminQuestiontypeQuestiontypeRoute: typeof DomainSuperAdminQuestiontypeQuestiontypeRoute
   DomainSuperAdminQuizpackQuizepackRoute: typeof DomainSuperAdminQuizpackQuizepackRoute
+  DomainSuperAdminStudentVerificationStudentVerificationRoute: typeof DomainSuperAdminStudentVerificationStudentVerificationRoute
 }
 
 const DomainSuperAdminRouteChildren: DomainSuperAdminRouteChildren = {
@@ -436,6 +478,8 @@ const DomainSuperAdminRouteChildren: DomainSuperAdminRouteChildren = {
     DomainSuperAdminQuestiontypeQuestiontypeRoute,
   DomainSuperAdminQuizpackQuizepackRoute:
     DomainSuperAdminQuizpackQuizepackRoute,
+  DomainSuperAdminStudentVerificationStudentVerificationRoute:
+    DomainSuperAdminStudentVerificationStudentVerificationRoute,
 }
 
 const DomainSuperAdminRouteWithChildren =

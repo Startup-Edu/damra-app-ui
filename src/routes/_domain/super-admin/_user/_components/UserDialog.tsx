@@ -20,8 +20,7 @@ import {
 } from '@/components/ui/select'
 import { useCreateUserMutation, useUpdateUserMutation, useRolesDropdownQuery } from '../_hooks/useUsers'
 import type { UserItem } from '../_types/users.types'
-import { Loader2, Camera, User, KeyRound, AlertTriangle } from 'lucide-react'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Loader2, Camera, User, AlertTriangle } from 'lucide-react'
 
 interface UserDialogProps {
   open: boolean
@@ -35,8 +34,6 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
   const [password, setPassword] = useState('')
   const [roleId, setRoleId] = useState('')
   const [isActive, setIsActive] = useState(true)
-  const [resetPassword, setResetPassword] = useState(false)
-  const [avatarBase64, setAvatarBase64] = useState<string | undefined>(undefined)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   
   const [validationError, setValidationError] = useState('')
@@ -60,8 +57,6 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
         setPassword('')
         setRoleId(user.roles?.[0]?.id || '')
         setIsActive(user.is_active)
-        setResetPassword(false)
-        setAvatarBase64(undefined)
         setImagePreview(null)
       } else {
         setEmail('')
@@ -69,8 +64,6 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
         setPassword('')
         setRoleId('')
         setIsActive(true)
-        setResetPassword(false)
-        setAvatarBase64(undefined)
         setImagePreview(null)
       }
       setValidationError('')
@@ -89,7 +82,6 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
     const reader = new FileReader()
     reader.onloadend = () => {
       const base64String = reader.result as string
-      setAvatarBase64(base64String)
       setImagePreview(base64String)
     }
     reader.readAsDataURL(file)
@@ -162,12 +154,12 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px] text-slate-900 dark:text-slate-50 shadow-xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <DialogContent className="sm:max-w-[480px] shadow-xl max-h-[90vh] overflow-y-auto custom-scrollbar">
         <DialogHeader className="space-y-1.5">
           <DialogTitle className="text-lg font-bold">
             {isEditing ? 'Modify User Profile' : 'Register New User'}
           </DialogTitle>
-          <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
+          <DialogDescription className="text-xs">
             {isEditing
               ? 'Update account information, modify roles, or toggle access permissions.'
               : 'Add a new member to the admin system. Fill in their authentication details.'}
@@ -178,18 +170,18 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
           {isEditing && (
             <div className="flex flex-col items-center gap-2 pb-2">
               <div className="relative group cursor-pointer" onClick={triggerFileSelect}>
-                <div className="h-16 w-16 rounded-full overflow-hidden border-2 border-slate-200 dark:border-slate-800 flex items-center justify-center bg-slate-100 dark:bg-slate-900">
+                <div className="size-16 rounded-full overflow-hidden border-2 border-border flex items-center justify-center bg-muted">
                   {imagePreview ? (
                     <img src={imagePreview} alt="Avatar Preview" className="h-full w-full object-cover" />
                   ) : (
-                    <User className="h-8 w-8 text-slate-400" />
+                    <User className="size-8 text-muted-foreground" />
                   )}
                 </div>
                 <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Camera className="h-4 w-4 text-white" />
+                  <Camera className="size-4 text-white" />
                 </div>
               </div>
-              <span className="text-[10px] text-slate-400">Click to upload photo</span>
+              <span className="text-[10px] text-muted-foreground">Click to upload photo</span>
               <input
                 type="file"
                 ref={fileInputRef}
@@ -203,7 +195,7 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="user-name" className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+              <Label htmlFor="user-name" className="text-[11px] font-semibold">
                 Full Name
               </Label>
               <Input
@@ -212,12 +204,11 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 disabled={isLoading}
-                className="h-9.5 text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="user-email" className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+              <Label htmlFor="user-email" className="text-[11px] font-semibold">
                 Email Address
               </Label>
               <Input
@@ -227,14 +218,13 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
-                className="h-9.5 text-xs"
               />
             </div>
           </div>
 
           {!isEditing && (
             <div className="space-y-1.5">
-              <Label htmlFor="user-pass" className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+              <Label htmlFor="user-pass" className="text-[11px] font-semibold">
                 Temporary Password
               </Label>
               <Input
@@ -244,20 +234,19 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoading}
-                className="h-9.5 text-xs"
               />
-              <p className="text-[9px] text-slate-400 dark:text-slate-500 leading-tight">
+              <p className="text-[9px] text-muted-foreground leading-tight">
                 Requires minimum 8 characters with at least one uppercase, lowercase, number, and symbol.
               </p>
             </div>
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="user-role" className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+            <Label htmlFor="user-role" className="text-[11px] font-semibold">
               Assigned Role
             </Label>
             <Select value={roleId} onValueChange={setRoleId} disabled={isLoading}>
-              <SelectTrigger id="user-role" className="w-full h-9.5 text-xs border border-input">
+              <SelectTrigger id="user-role" className="w-full">
                 <SelectValue placeholder="Select a role..." />
               </SelectTrigger>
               <SelectContent>
@@ -281,12 +270,12 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
           </div>
 
           <div className="flex flex-col gap-3.5 pt-1.5">
-            <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50/50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between p-3 rounded-lg bg-muted/40 border border-border">
               <div className="space-y-0.5">
-                <Label htmlFor="user-status" className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                <Label htmlFor="user-status" className="text-[11px] font-semibold">
                   Allow System Access
                 </Label>
-                <p className="text-[9px] text-slate-400">
+                <p className="text-[9px] text-muted-foreground">
                   Inactive users will be blocked from logging into the portal.
                 </p>
               </div>
@@ -300,24 +289,23 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
           </div>
 
           {validationError && (
-            <div className="flex items-start gap-2 p-3 rounded-lg border border-rose-500/10 bg-rose-500/5 text-rose-500">
-              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 p-3 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive">
+              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
               <p className="text-xs font-medium leading-tight">{validationError}</p>
             </div>
           )}
 
-          <DialogFooter className="pt-3 border-t border-slate-100 dark:border-slate-800">
+          <DialogFooter className="pt-3 border-t border-border">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isLoading}
-              className="!h-9 text-xs"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isLoading} className="!h-9 text-xs">
-              {isLoading && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
+            <Button type="submit" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 size-3.5 animate-spin" />}
               {isEditing ? 'Save Profile' : 'Register User'}
             </Button>
           </DialogFooter>

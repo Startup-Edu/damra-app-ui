@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Edit, Trash2, Eye, Settings, Key, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 export type ActionType = "edit" | "delete" | "view" | "setting" | "key" | "info"
@@ -22,7 +22,7 @@ const actionConfig = {
   delete: {
     icon: Trash2,
     defaultTooltip: "Delete",
-    className: "text-slate-400 hover:text-rose-500 hover:bg-rose-500/5 dark:text-slate-500 dark:hover:text-rose-400 dark:hover:bg-rose-500/10",
+    className: "text-muted-foreground hover:text-destructive hover:bg-destructive/10",
   },
   view: {
     icon: Eye,
@@ -32,7 +32,7 @@ const actionConfig = {
   setting: {
     icon: Settings,
     defaultTooltip: "Settings",
-    className: "text-slate-500 hover:text-slate-700 hover:bg-slate-500/5 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-500/10",
+    className: "text-muted-foreground hover:text-foreground hover:bg-accent",
   },
   key: {
     icon: Key,
@@ -72,8 +72,9 @@ export function ActionButton({
       variant={variant}
       size={size}
       disabled={disabled}
+      aria-label={typeof tooltipText === "string" && tooltipText ? tooltipText : actionType}
       className={cn(
-        "h-8 w-8 transition-all duration-200 hover:scale-105 active:scale-95",
+        "h-8 w-8 transition-[transform,background-color,color] duration-160 ease-[var(--ease-out)] active:scale-[0.97]",
         config?.className,
         className
       )}
@@ -88,18 +89,16 @@ export function ActionButton({
   }
 
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          {buttonElement}
-        </TooltipTrigger>
-        <TooltipContent
-          side={tooltipSide}
-          className="text-[10px] py-1 px-2 font-medium"
-        >
-          {tooltipText}
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        {buttonElement}
+      </TooltipTrigger>
+      <TooltipContent
+        side={tooltipSide}
+        className="text-[10px] py-1 px-2 font-medium"
+      >
+        {tooltipText}
+      </TooltipContent>
+    </Tooltip>
   )
 }

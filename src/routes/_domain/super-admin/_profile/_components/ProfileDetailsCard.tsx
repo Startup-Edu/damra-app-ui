@@ -43,11 +43,11 @@ export function ProfileDetailsCard() {
       <CardContent className="px-6 pb-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="name" className="text-xs font-semibold leading-none text-slate-700 dark:text-slate-300">
+            <Label htmlFor="name" className="text-xs font-semibold leading-none text-foreground">
               Full Name
             </Label>
             <div className="relative group">
-              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors duration-300" />
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-160" />
               <Input
                 id="name"
                 type="text"
@@ -56,17 +56,17 @@ export function ProfileDetailsCard() {
                 onChange={(e) => setName(e.target.value)}
                 required
                 disabled={isPending}
-                className="h-10 rounded-lg pl-10"
+                className="pl-9"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="email" className="text-xs font-semibold leading-none text-slate-700 dark:text-slate-300">
+            <Label htmlFor="email" className="text-xs font-semibold leading-none text-foreground">
               Email Address
             </Label>
             <div className="relative group">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors duration-300" />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-160" />
               <Input
                 id="email"
                 type="email"
@@ -75,7 +75,7 @@ export function ProfileDetailsCard() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 disabled={isPending}
-                className="h-10 rounded-lg pl-10"
+                className="pl-9"
               />
             </div>
           </div>
@@ -84,19 +84,19 @@ export function ProfileDetailsCard() {
             <Button
               type="submit"
               disabled={isPending || isUnchanged}
-              className="relative overflow-hidden bg-primary hover:bg-primary/90 text-white rounded-lg h-9 px-6 text-xs font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none group"
+              className="relative overflow-hidden group"
             >
               <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
 
               <span className="relative flex items-center justify-center gap-1.5">
                 {isPending ? (
                   <>
-                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     Saving...
                   </>
                 ) : (
                   <>
-                    <Save className="mr-1.5 h-3.5 w-3.5" />
+                    <Save className="size-3.5" />
                     Save Changes
                   </>
                 )}
