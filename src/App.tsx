@@ -2,6 +2,7 @@ import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useAuthStore } from '@/store/useAuthStore'
+import { ApiError, setUnauthorizedHandler } from '@/api/client'
 import { routeTree } from './routeTree.gen'
 import { ThemeProvider } from '@/components/theme-provider' 
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -13,11 +14,19 @@ const queryClient = new QueryClient({
       staleTime: 60 * 1000,
       gcTime: 10 * 60 * 1000,
       refetchOnWindowFocus: false,
-      retry: 1,
+      // Retry once for network/5xx errors only; 4xx (auth, validation, not found) won't change on retry.
+      retry: (failureCount, error) =>
+        failureCount < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
     },
   },
 })
 const router = createRouter({ routeTree })
+
+// Session could not be refreshed: drop local auth state; route guards redirect to login.
+setUnauthorizedHandler(() => {
+  queryClient.clear()
+  useAuthStore.getState().clearAuth()
+})
 
 declare module '@tanstack/react-router' {
   interface Register {

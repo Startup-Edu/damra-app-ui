@@ -11,7 +11,16 @@ import { Label } from '@/components/ui/label'
 import { authApi } from '@/api/auth'
 import { useTheme } from '@/components/theme-provider'
 
+type LoginSearch = { verified?: boolean }
+
 export const Route = createFileRoute('/_domain/auth/login')({
+  // The API redirects here after email verification with ?verified=true|false
+  validateSearch: (search: Record<string, unknown>): LoginSearch => {
+    const v = search.verified
+    if (v === true || v === 'true') return { verified: true }
+    if (v === false || v === 'false') return { verified: false }
+    return {}
+  },
   component: LoginPage,
 })
 
@@ -39,6 +48,19 @@ function LoginPage() {
       setGreeting('Welcome back') // Late night fallback
     }
   }, [])
+
+  const { verified } = Route.useSearch()
+
+  // Show the outcome of the email-verification redirect once, then clean the URL.
+  useEffect(() => {
+    if (verified === undefined) return
+    if (verified) {
+      toast.success('Email verified', { description: 'Your email address has been verified. You can now log in.' })
+    } else {
+      toast.error('Verification failed', { description: 'This verification link is invalid or has expired.' })
+    }
+    navigate({ to: '/auth/login', search: {}, replace: true })
+  }, [verified, navigate])
 
   const toggleTheme = () => setTheme(isDark ? 'light' : 'dark')
 
