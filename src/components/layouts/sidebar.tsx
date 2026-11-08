@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { LayoutDashboard, Users, GraduationCap, Shield, ShieldCheck, X, PanelsTopLeft, FolderTree, Layers, BookOpen, FileQuestion, HelpCircle, BarChart3, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, Users, GraduationCap, Shield, ShieldCheck, X, PanelsTopLeft, FolderTree, Layers, BookOpen, FileQuestion, HelpCircle, BarChart3, Radio, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useLayoutStore } from '@/store/useLayoutStore'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -43,6 +43,7 @@ const navigationGroups: NavGroup[] = [
     groupName: 'System',
     items: [
       { name: 'Admin Portal', href: '/admin', icon: Shield },
+      { name: 'WebSocket Live Events', href: '/super-admin/websocket-events', icon: Radio },
       { name: 'Check Health', href: '/super-admin/check-health', icon: Shield },
       { name: 'Teacher Portal', href: '/teacher', icon: GraduationCap },
     ]

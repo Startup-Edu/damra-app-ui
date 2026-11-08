@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DomainSuperAdminRouteImport } from './routes/_domain/super-admin'
 import { Route as DomainAuthRouteImport } from './routes/_domain/auth'
 import { Route as DomainSuperAdminIndexRouteImport } from './routes/_domain/super-admin/index'
+import { Route as DomainSuperAdminWebsocketEventsRouteImport } from './routes/_domain/super-admin/websocket-events'
 import { Route as DomainSuperAdminUsersManagementRouteImport } from './routes/_domain/super-admin/users-management'
 import { Route as DomainSuperAdminRolesPermissionsRouteImport } from './routes/_domain/super-admin/roles-permissions'
 import { Route as DomainSuperAdminProfileRouteImport } from './routes/_domain/super-admin/profile'
@@ -47,6 +48,12 @@ const DomainSuperAdminIndexRoute = DomainSuperAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DomainSuperAdminRoute,
 } as any)
+const DomainSuperAdminWebsocketEventsRoute =
+  DomainSuperAdminWebsocketEventsRouteImport.update({
+    id: '/websocket-events',
+    path: '/websocket-events',
+    getParentRoute: () => DomainSuperAdminRoute,
+  } as any)
 const DomainSuperAdminUsersManagementRoute =
   DomainSuperAdminUsersManagementRouteImport.update({
     id: '/users-management',
@@ -134,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/super-admin/profile': typeof DomainSuperAdminProfileRoute
   '/super-admin/roles-permissions': typeof DomainSuperAdminRolesPermissionsRoute
   '/super-admin/users-management': typeof DomainSuperAdminUsersManagementRoute
+  '/super-admin/websocket-events': typeof DomainSuperAdminWebsocketEventsRoute
   '/super-admin/': typeof DomainSuperAdminIndexRoute
   '/super-admin/category': typeof DomainSuperAdminCategoryCategoryRoute
   '/super-admin/grade': typeof DomainSuperAdminGradeGradeRoute
@@ -152,6 +160,7 @@ export interface FileRoutesByTo {
   '/super-admin/profile': typeof DomainSuperAdminProfileRoute
   '/super-admin/roles-permissions': typeof DomainSuperAdminRolesPermissionsRoute
   '/super-admin/users-management': typeof DomainSuperAdminUsersManagementRoute
+  '/super-admin/websocket-events': typeof DomainSuperAdminWebsocketEventsRoute
   '/super-admin': typeof DomainSuperAdminIndexRoute
   '/super-admin/category': typeof DomainSuperAdminCategoryCategoryRoute
   '/super-admin/grade': typeof DomainSuperAdminGradeGradeRoute
@@ -172,6 +181,7 @@ export interface FileRoutesById {
   '/_domain/super-admin/profile': typeof DomainSuperAdminProfileRoute
   '/_domain/super-admin/roles-permissions': typeof DomainSuperAdminRolesPermissionsRoute
   '/_domain/super-admin/users-management': typeof DomainSuperAdminUsersManagementRoute
+  '/_domain/super-admin/websocket-events': typeof DomainSuperAdminWebsocketEventsRoute
   '/_domain/super-admin/': typeof DomainSuperAdminIndexRoute
   '/_domain/super-admin/_category/category': typeof DomainSuperAdminCategoryCategoryRoute
   '/_domain/super-admin/_grade/grade': typeof DomainSuperAdminGradeGradeRoute
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/super-admin/profile'
     | '/super-admin/roles-permissions'
     | '/super-admin/users-management'
+    | '/super-admin/websocket-events'
     | '/super-admin/'
     | '/super-admin/category'
     | '/super-admin/grade'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/super-admin/profile'
     | '/super-admin/roles-permissions'
     | '/super-admin/users-management'
+    | '/super-admin/websocket-events'
     | '/super-admin'
     | '/super-admin/category'
     | '/super-admin/grade'
@@ -230,6 +242,7 @@ export interface FileRouteTypes {
     | '/_domain/super-admin/profile'
     | '/_domain/super-admin/roles-permissions'
     | '/_domain/super-admin/users-management'
+    | '/_domain/super-admin/websocket-events'
     | '/_domain/super-admin/'
     | '/_domain/super-admin/_category/category'
     | '/_domain/super-admin/_grade/grade'
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/super-admin/'
       preLoaderRoute: typeof DomainSuperAdminIndexRouteImport
+      parentRoute: typeof DomainSuperAdminRoute
+    }
+    '/_domain/super-admin/websocket-events': {
+      id: '/_domain/super-admin/websocket-events'
+      path: '/websocket-events'
+      fullPath: '/super-admin/websocket-events'
+      preLoaderRoute: typeof DomainSuperAdminWebsocketEventsRouteImport
       parentRoute: typeof DomainSuperAdminRoute
     }
     '/_domain/super-admin/users-management': {
@@ -390,6 +410,7 @@ interface DomainSuperAdminRouteChildren {
   DomainSuperAdminProfileRoute: typeof DomainSuperAdminProfileRoute
   DomainSuperAdminRolesPermissionsRoute: typeof DomainSuperAdminRolesPermissionsRoute
   DomainSuperAdminUsersManagementRoute: typeof DomainSuperAdminUsersManagementRoute
+  DomainSuperAdminWebsocketEventsRoute: typeof DomainSuperAdminWebsocketEventsRoute
   DomainSuperAdminIndexRoute: typeof DomainSuperAdminIndexRoute
   DomainSuperAdminCategoryCategoryRoute: typeof DomainSuperAdminCategoryCategoryRoute
   DomainSuperAdminGradeGradeRoute: typeof DomainSuperAdminGradeGradeRoute
@@ -404,6 +425,7 @@ const DomainSuperAdminRouteChildren: DomainSuperAdminRouteChildren = {
   DomainSuperAdminProfileRoute: DomainSuperAdminProfileRoute,
   DomainSuperAdminRolesPermissionsRoute: DomainSuperAdminRolesPermissionsRoute,
   DomainSuperAdminUsersManagementRoute: DomainSuperAdminUsersManagementRoute,
+  DomainSuperAdminWebsocketEventsRoute: DomainSuperAdminWebsocketEventsRoute,
   DomainSuperAdminIndexRoute: DomainSuperAdminIndexRoute,
   DomainSuperAdminCategoryCategoryRoute: DomainSuperAdminCategoryCategoryRoute,
   DomainSuperAdminGradeGradeRoute: DomainSuperAdminGradeGradeRoute,
