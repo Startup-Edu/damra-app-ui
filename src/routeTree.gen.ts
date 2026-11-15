@@ -33,9 +33,11 @@ import { Route as DomainDashboardQuestionQuestionRouteImport } from './routes/_d
 import { Route as DomainDashboardLearningpathLearningPathRouteImport } from './routes/_domain/dashboard/_learningpath/learning-path'
 import { Route as DomainDashboardGradeGradeRouteImport } from './routes/_domain/dashboard/_grade/grade'
 import { Route as DomainDashboardExamExamsRouteImport } from './routes/_domain/dashboard/_exam/exams'
+import { Route as DomainDashboardContestContestsRouteImport } from './routes/_domain/dashboard/_contest/contests'
 import { Route as DomainDashboardCategoryCategoryRouteImport } from './routes/_domain/dashboard/_category/category'
 import { Route as DomainDashboardBattleBattlesRouteImport } from './routes/_domain/dashboard/_battle/battles'
 import { Route as DomainDashboardExamExamsExamIdRouteImport } from './routes/_domain/dashboard/_exam/exams_.$examId'
+import { Route as DomainDashboardContestContestsContestIdRouteImport } from './routes/_domain/dashboard/_contest/contests_.$contestId'
 import { Route as DomainDashboardBattleBattlesBattleIdRouteImport } from './routes/_domain/dashboard/_battle/battles_.$battleId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -172,6 +174,12 @@ const DomainDashboardExamExamsRoute =
     path: '/exams',
     getParentRoute: () => DomainDashboardRoute,
   } as any)
+const DomainDashboardContestContestsRoute =
+  DomainDashboardContestContestsRouteImport.update({
+    id: '/_contest/contests',
+    path: '/contests',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
 const DomainDashboardCategoryCategoryRoute =
   DomainDashboardCategoryCategoryRouteImport.update({
     id: '/_category/category',
@@ -188,6 +196,12 @@ const DomainDashboardExamExamsExamIdRoute =
   DomainDashboardExamExamsExamIdRouteImport.update({
     id: '/_exam/exams_/$examId',
     path: '/exams/$examId',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
+const DomainDashboardContestContestsContestIdRoute =
+  DomainDashboardContestContestsContestIdRouteImport.update({
+    id: '/_contest/contests_/$contestId',
+    path: '/contests/$contestId',
     getParentRoute: () => DomainDashboardRoute,
   } as any)
 const DomainDashboardBattleBattlesBattleIdRoute =
@@ -215,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof DomainDashboardIndexRoute
   '/dashboard/battles': typeof DomainDashboardBattleBattlesRoute
   '/dashboard/category': typeof DomainDashboardCategoryCategoryRoute
+  '/dashboard/contests': typeof DomainDashboardContestContestsRoute
   '/dashboard/exams': typeof DomainDashboardExamExamsRoute
   '/dashboard/grade': typeof DomainDashboardGradeGradeRoute
   '/dashboard/learning-path': typeof DomainDashboardLearningpathLearningPathRoute
@@ -225,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
   '/dashboard/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
   '/dashboard/battles/$battleId': typeof DomainDashboardBattleBattlesBattleIdRoute
+  '/dashboard/contests/$contestId': typeof DomainDashboardContestContestsContestIdRoute
   '/dashboard/exams/$examId': typeof DomainDashboardExamExamsExamIdRoute
 }
 export interface FileRoutesByTo {
@@ -244,6 +260,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DomainDashboardIndexRoute
   '/dashboard/battles': typeof DomainDashboardBattleBattlesRoute
   '/dashboard/category': typeof DomainDashboardCategoryCategoryRoute
+  '/dashboard/contests': typeof DomainDashboardContestContestsRoute
   '/dashboard/exams': typeof DomainDashboardExamExamsRoute
   '/dashboard/grade': typeof DomainDashboardGradeGradeRoute
   '/dashboard/learning-path': typeof DomainDashboardLearningpathLearningPathRoute
@@ -254,6 +271,7 @@ export interface FileRoutesByTo {
   '/dashboard/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
   '/dashboard/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
   '/dashboard/battles/$battleId': typeof DomainDashboardBattleBattlesBattleIdRoute
+  '/dashboard/contests/$contestId': typeof DomainDashboardContestContestsContestIdRoute
   '/dashboard/exams/$examId': typeof DomainDashboardExamExamsExamIdRoute
 }
 export interface FileRoutesById {
@@ -275,6 +293,7 @@ export interface FileRoutesById {
   '/_domain/dashboard/': typeof DomainDashboardIndexRoute
   '/_domain/dashboard/_battle/battles': typeof DomainDashboardBattleBattlesRoute
   '/_domain/dashboard/_category/category': typeof DomainDashboardCategoryCategoryRoute
+  '/_domain/dashboard/_contest/contests': typeof DomainDashboardContestContestsRoute
   '/_domain/dashboard/_exam/exams': typeof DomainDashboardExamExamsRoute
   '/_domain/dashboard/_grade/grade': typeof DomainDashboardGradeGradeRoute
   '/_domain/dashboard/_learningpath/learning-path': typeof DomainDashboardLearningpathLearningPathRoute
@@ -285,6 +304,7 @@ export interface FileRoutesById {
   '/_domain/dashboard/_student-verification/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
   '/_domain/dashboard/_teacher-application/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
   '/_domain/dashboard/_battle/battles_/$battleId': typeof DomainDashboardBattleBattlesBattleIdRoute
+  '/_domain/dashboard/_contest/contests_/$contestId': typeof DomainDashboardContestContestsContestIdRoute
   '/_domain/dashboard/_exam/exams_/$examId': typeof DomainDashboardExamExamsExamIdRoute
 }
 export interface FileRouteTypes {
@@ -307,6 +327,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/dashboard/battles'
     | '/dashboard/category'
+    | '/dashboard/contests'
     | '/dashboard/exams'
     | '/dashboard/grade'
     | '/dashboard/learning-path'
@@ -317,6 +338,7 @@ export interface FileRouteTypes {
     | '/dashboard/student-verification'
     | '/dashboard/teacher-applications'
     | '/dashboard/battles/$battleId'
+    | '/dashboard/contests/$contestId'
     | '/dashboard/exams/$examId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -336,6 +358,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/battles'
     | '/dashboard/category'
+    | '/dashboard/contests'
     | '/dashboard/exams'
     | '/dashboard/grade'
     | '/dashboard/learning-path'
@@ -346,6 +369,7 @@ export interface FileRouteTypes {
     | '/dashboard/student-verification'
     | '/dashboard/teacher-applications'
     | '/dashboard/battles/$battleId'
+    | '/dashboard/contests/$contestId'
     | '/dashboard/exams/$examId'
   id:
     | '__root__'
@@ -366,6 +390,7 @@ export interface FileRouteTypes {
     | '/_domain/dashboard/'
     | '/_domain/dashboard/_battle/battles'
     | '/_domain/dashboard/_category/category'
+    | '/_domain/dashboard/_contest/contests'
     | '/_domain/dashboard/_exam/exams'
     | '/_domain/dashboard/_grade/grade'
     | '/_domain/dashboard/_learningpath/learning-path'
@@ -376,6 +401,7 @@ export interface FileRouteTypes {
     | '/_domain/dashboard/_student-verification/student-verification'
     | '/_domain/dashboard/_teacher-application/teacher-applications'
     | '/_domain/dashboard/_battle/battles_/$battleId'
+    | '/_domain/dashboard/_contest/contests_/$contestId'
     | '/_domain/dashboard/_exam/exams_/$examId'
   fileRoutesById: FileRoutesById
 }
@@ -557,6 +583,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DomainDashboardExamExamsRouteImport
       parentRoute: typeof DomainDashboardRoute
     }
+    '/_domain/dashboard/_contest/contests': {
+      id: '/_domain/dashboard/_contest/contests'
+      path: '/contests'
+      fullPath: '/dashboard/contests'
+      preLoaderRoute: typeof DomainDashboardContestContestsRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
     '/_domain/dashboard/_category/category': {
       id: '/_domain/dashboard/_category/category'
       path: '/category'
@@ -576,6 +609,13 @@ declare module '@tanstack/react-router' {
       path: '/exams/$examId'
       fullPath: '/dashboard/exams/$examId'
       preLoaderRoute: typeof DomainDashboardExamExamsExamIdRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
+    '/_domain/dashboard/_contest/contests_/$contestId': {
+      id: '/_domain/dashboard/_contest/contests_/$contestId'
+      path: '/contests/$contestId'
+      fullPath: '/dashboard/contests/$contestId'
+      preLoaderRoute: typeof DomainDashboardContestContestsContestIdRouteImport
       parentRoute: typeof DomainDashboardRoute
     }
     '/_domain/dashboard/_battle/battles_/$battleId': {
@@ -615,6 +655,7 @@ interface DomainDashboardRouteChildren {
   DomainDashboardIndexRoute: typeof DomainDashboardIndexRoute
   DomainDashboardBattleBattlesRoute: typeof DomainDashboardBattleBattlesRoute
   DomainDashboardCategoryCategoryRoute: typeof DomainDashboardCategoryCategoryRoute
+  DomainDashboardContestContestsRoute: typeof DomainDashboardContestContestsRoute
   DomainDashboardExamExamsRoute: typeof DomainDashboardExamExamsRoute
   DomainDashboardGradeGradeRoute: typeof DomainDashboardGradeGradeRoute
   DomainDashboardLearningpathLearningPathRoute: typeof DomainDashboardLearningpathLearningPathRoute
@@ -625,6 +666,7 @@ interface DomainDashboardRouteChildren {
   DomainDashboardStudentVerificationStudentVerificationRoute: typeof DomainDashboardStudentVerificationStudentVerificationRoute
   DomainDashboardTeacherApplicationTeacherApplicationsRoute: typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
   DomainDashboardBattleBattlesBattleIdRoute: typeof DomainDashboardBattleBattlesBattleIdRoute
+  DomainDashboardContestContestsContestIdRoute: typeof DomainDashboardContestContestsContestIdRoute
   DomainDashboardExamExamsExamIdRoute: typeof DomainDashboardExamExamsExamIdRoute
 }
 
@@ -637,6 +679,7 @@ const DomainDashboardRouteChildren: DomainDashboardRouteChildren = {
   DomainDashboardIndexRoute: DomainDashboardIndexRoute,
   DomainDashboardBattleBattlesRoute: DomainDashboardBattleBattlesRoute,
   DomainDashboardCategoryCategoryRoute: DomainDashboardCategoryCategoryRoute,
+  DomainDashboardContestContestsRoute: DomainDashboardContestContestsRoute,
   DomainDashboardExamExamsRoute: DomainDashboardExamExamsRoute,
   DomainDashboardGradeGradeRoute: DomainDashboardGradeGradeRoute,
   DomainDashboardLearningpathLearningPathRoute:
@@ -653,6 +696,8 @@ const DomainDashboardRouteChildren: DomainDashboardRouteChildren = {
     DomainDashboardTeacherApplicationTeacherApplicationsRoute,
   DomainDashboardBattleBattlesBattleIdRoute:
     DomainDashboardBattleBattlesBattleIdRoute,
+  DomainDashboardContestContestsContestIdRoute:
+    DomainDashboardContestContestsContestIdRoute,
   DomainDashboardExamExamsExamIdRoute: DomainDashboardExamExamsExamIdRoute,
 }
 

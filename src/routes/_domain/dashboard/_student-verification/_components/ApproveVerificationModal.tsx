@@ -10,13 +10,18 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { CheckCircle2, Loader2, GraduationCap } from 'lucide-react'
+import { useState } from 'react'
+import { Label } from '@/components/ui/label'
+import { useResetOnOpen } from '@/hooks/use-on-change'
+import { SchoolSelect } from '../../_school/_components/SchoolSelect'
 import type { StudentVerificationItem } from '../_types/studentVerification.types'
 
 interface ApproveVerificationModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   item: StudentVerificationItem | null
-  onConfirm: () => void
+  /** schoolId: the student's school (null = not set). */
+  onConfirm: (schoolId: string | null) => void
   isLoading?: boolean
 }
 
@@ -27,6 +32,8 @@ export function ApproveVerificationModal({
   onConfirm,
   isLoading = false,
 }: ApproveVerificationModalProps) {
+  const [schoolId, setSchoolId] = useState('')
+  useResetOnOpen(open, item, () => setSchoolId(''))
   if (!item) return null
 
   return (
@@ -65,12 +72,28 @@ export function ApproveVerificationModal({
           </div>
         </div>
 
+        <div className="space-y-1.5">
+          <Label htmlFor="approve-school" className="text-xs font-semibold">
+            Student's school <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
+          <SchoolSelect
+            id="approve-school"
+            value={schoolId}
+            onChange={(id) => setSchoolId(id)}
+            placeholder="Select the school on the ID card…"
+            disabled={isLoading}
+          />
+          <p className="text-[10px] text-muted-foreground">
+            Gives the student access to that school's private exams and contests.
+          </p>
+        </div>
+
         <AlertDialogFooter className="mt-2">
           <AlertDialogCancel disabled={isLoading}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             onClick={(e) => {
               e.preventDefault()
-              onConfirm()
+              onConfirm(schoolId || null)
             }}
             disabled={isLoading}
             className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium"

@@ -170,9 +170,9 @@ function StudentVerificationPage() {
     setRejectOpen(true)
   }
 
-  const handleConfirmApprove = () => {
+  const handleConfirmApprove = (schoolId: string | null) => {
     if (!approveItem) return
-    approveMutation.mutate(approveItem.id, {
+    approveMutation.mutate({ id: approveItem.id, schoolId }, {
       onSuccess: () => {
         setApproveOpen(false)
         setApproveItem(null)

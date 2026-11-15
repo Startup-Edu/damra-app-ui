@@ -22,6 +22,7 @@ export interface StudentVerificationItem {
   updated_at?: string
   user?: StudentVerificationUser
   grade?: StudentVerificationGrade
+  school?: { id: string; name_en: string; name_kh: string } | null
 }
 
 export interface ListVerificationsResponse {

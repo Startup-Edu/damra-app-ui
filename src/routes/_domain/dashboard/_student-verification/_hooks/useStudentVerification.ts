@@ -26,7 +26,8 @@ export function useApproveVerificationMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (id: string) => superAdminStudentVerificationService.approve(id),
+    mutationFn: ({ id, schoolId }: { id: string; schoolId: string | null }) =>
+      superAdminStudentVerificationService.approve(id, schoolId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'student-verifications'] })
       queryClient.invalidateQueries({ queryKey: ['admin', 'dashboard', 'stats'] })

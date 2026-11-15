@@ -58,9 +58,10 @@ export const superAdminStudentVerificationService = {
     )
   },
 
-  approve: async (id: string) => {
+  approve: async (id: string, schoolId: string | null = null) => {
     return apiClient.post<{ success: boolean; message: string }>(
-      `/admin/student-verifications/${id}/approve`
+      `/admin/student-verifications/${id}/approve`,
+      { school_id: schoolId },
     )
   },
 
