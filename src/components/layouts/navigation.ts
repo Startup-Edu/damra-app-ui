@@ -1,6 +1,7 @@
 import {
   Activity,
   BookOpen,
+  ClipboardList,
   FileQuestion,
   FolderTree,
   GraduationCap,
@@ -47,6 +48,10 @@ export const navigationGroups: NavGroup[] = [
       { name: 'Quiz Package', href: '/dashboard/quiz-packages', icon: BookOpen, perm: 'read:quiz_packages' },
       { name: 'Learning Path', href: '/dashboard/learning-path', icon: Layers, perm: 'read:learning_paths' },
     ],
+  },
+  {
+    groupName: 'Assessments',
+    items: [{ name: 'Exams', href: '/dashboard/exams', icon: ClipboardList, perm: 'read:exams' }],
   },
   {
     groupName: 'Organization',

@@ -99,3 +99,12 @@ describe('apiClient', () => {
     await expect(apiClient.delete('/things/1')).resolves.toBeNull()
   })
 })
+
+describe('filenameFromDisposition', () => {
+  it('prefers the RFC 5987 UTF-8 form and falls back to the plain one', async () => {
+    const { filenameFromDisposition } = await import('./client')
+    expect(filenameFromDisposition("attachment; filename*=UTF-8''%E1%9E%80-results.csv")).toBe('ក-results.csv')
+    expect(filenameFromDisposition('attachment; filename="exam.csv"')).toBe('exam.csv')
+    expect(filenameFromDisposition(null)).toBeUndefined()
+  })
+})
