@@ -15,6 +15,7 @@ import {
   AlertCircle,
   Clock,
   GraduationCap,
+  UserPlus,
 } from 'lucide-react'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useDashboardStatsQuery } from './_dashboard/_hooks/useDashboard'
@@ -24,6 +25,7 @@ import { UserRatioCard } from './_dashboard/_components/UserRatioCard'
 import { QuickActionsCard } from './_dashboard/_components/QuickActionsCard'
 import { WelcomeHome } from './_dashboard/_components/WelcomeHome'
 import { can } from '@/lib/permissions'
+import { useTeacherApplicationStatsQuery } from './_teacher-application/_hooks/useTeacherApplications'
 
 export const Route = createFileRoute('/_domain/dashboard/')({
   component: DashboardPage,
@@ -37,6 +39,8 @@ function DashboardPage() {
 
 function AdminOverview() {
   const { user } = useAuthStore()
+  const teacherStats = useTeacherApplicationStatsQuery(can(user, 'read:teacher_applications'))
+  const pendingTeachers = teacherStats.data?.data.pending ?? 0
   const { data, isLoading, isFetching, isError, refetch } = useDashboardStatsQuery()
 
   const [greeting] = useState(() => getGreeting())
@@ -99,6 +103,30 @@ function AdminOverview() {
           </div>
         </CardHeader>
       </Card>
+
+      {/* Pending Teacher Applications */}
+      {pendingTeachers > 0 && (
+        <Alert className="flex items-center justify-between gap-4 border-sky-500/40 bg-sky-500/10 py-3">
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/20 text-sky-700 dark:text-sky-300">
+              <UserPlus className="size-5" />
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <AlertTitle className="mb-0 text-sm font-semibold tracking-tight">
+                {pendingTeachers} teacher{pendingTeachers > 1 ? 's' : ''} awaiting approval
+              </AlertTitle>
+              <AlertDescription className="text-xs">New teacher accounts can't sign in until you approve them.</AlertDescription>
+            </div>
+          </div>
+          <AlertAction>
+            <Button size="sm" className="h-8 shrink-0" asChild>
+              <Link to="/dashboard/teacher-applications" search={{ status: 'PENDING' }}>
+                Review
+              </Link>
+            </Button>
+          </AlertAction>
+        </Alert>
+      )}
 
       {/* Pending Student Verifications Alert Banner */}
       {!isLoading && studentVerificationsData.pending > 0 && (

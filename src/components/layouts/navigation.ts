@@ -10,6 +10,7 @@ import {
   Layers,
   ShieldCheck,
   UserCheck,
+  UserPlus,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -55,6 +56,12 @@ export const navigationGroups: NavGroup[] = [
     groupName: 'Authentication',
     items: [
       { name: 'Users Management', href: '/dashboard/users-management', icon: Users, perm: 'read:users' },
+      {
+        name: 'Teacher Applications',
+        href: '/dashboard/teacher-applications',
+        icon: UserPlus,
+        perm: 'read:teacher_applications',
+      },
       {
         name: 'Student Verifications',
         href: '/dashboard/student-verification',

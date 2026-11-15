@@ -24,6 +24,7 @@ import { Route as DomainAuthResetPasswordRouteImport } from './routes/_domain/au
 import { Route as DomainAuthRegisterRouteImport } from './routes/_domain/auth/register'
 import { Route as DomainAuthLoginRouteImport } from './routes/_domain/auth/login'
 import { Route as DomainAuthForgetPasswordRouteImport } from './routes/_domain/auth/forget-password'
+import { Route as DomainDashboardTeacherApplicationTeacherApplicationsRouteImport } from './routes/_domain/dashboard/_teacher-application/teacher-applications'
 import { Route as DomainDashboardStudentVerificationStudentVerificationRouteImport } from './routes/_domain/dashboard/_student-verification/student-verification'
 import { Route as DomainDashboardSchoolSchoolsRouteImport } from './routes/_domain/dashboard/_school/schools'
 import { Route as DomainDashboardQuizpackQuizPackagesRouteImport } from './routes/_domain/dashboard/_quizpack/quiz-packages'
@@ -113,6 +114,12 @@ const DomainAuthForgetPasswordRoute =
     path: '/forget-password',
     getParentRoute: () => DomainAuthRoute,
   } as any)
+const DomainDashboardTeacherApplicationTeacherApplicationsRoute =
+  DomainDashboardTeacherApplicationTeacherApplicationsRouteImport.update({
+    id: '/_teacher-application/teacher-applications',
+    path: '/teacher-applications',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
 const DomainDashboardStudentVerificationStudentVerificationRoute =
   DomainDashboardStudentVerificationStudentVerificationRouteImport.update({
     id: '/_student-verification/student-verification',
@@ -186,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/quiz-packages': typeof DomainDashboardQuizpackQuizPackagesRoute
   '/dashboard/schools': typeof DomainDashboardSchoolSchoolsRoute
   '/dashboard/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
+  '/dashboard/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -210,6 +218,7 @@ export interface FileRoutesByTo {
   '/dashboard/quiz-packages': typeof DomainDashboardQuizpackQuizPackagesRoute
   '/dashboard/schools': typeof DomainDashboardSchoolSchoolsRoute
   '/dashboard/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
+  '/dashboard/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -236,6 +245,7 @@ export interface FileRoutesById {
   '/_domain/dashboard/_quizpack/quiz-packages': typeof DomainDashboardQuizpackQuizPackagesRoute
   '/_domain/dashboard/_school/schools': typeof DomainDashboardSchoolSchoolsRoute
   '/_domain/dashboard/_student-verification/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
+  '/_domain/dashboard/_teacher-application/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/dashboard/quiz-packages'
     | '/dashboard/schools'
     | '/dashboard/student-verification'
+    | '/dashboard/teacher-applications'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -287,6 +298,7 @@ export interface FileRouteTypes {
     | '/dashboard/quiz-packages'
     | '/dashboard/schools'
     | '/dashboard/student-verification'
+    | '/dashboard/teacher-applications'
   id:
     | '__root__'
     | '/'
@@ -312,6 +324,7 @@ export interface FileRouteTypes {
     | '/_domain/dashboard/_quizpack/quiz-packages'
     | '/_domain/dashboard/_school/schools'
     | '/_domain/dashboard/_student-verification/student-verification'
+    | '/_domain/dashboard/_teacher-application/teacher-applications'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -429,6 +442,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DomainAuthForgetPasswordRouteImport
       parentRoute: typeof DomainAuthRoute
     }
+    '/_domain/dashboard/_teacher-application/teacher-applications': {
+      id: '/_domain/dashboard/_teacher-application/teacher-applications'
+      path: '/teacher-applications'
+      fullPath: '/dashboard/teacher-applications'
+      preLoaderRoute: typeof DomainDashboardTeacherApplicationTeacherApplicationsRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
     '/_domain/dashboard/_student-verification/student-verification': {
       id: '/_domain/dashboard/_student-verification/student-verification'
       path: '/student-verification'
@@ -521,6 +541,7 @@ interface DomainDashboardRouteChildren {
   DomainDashboardQuizpackQuizPackagesRoute: typeof DomainDashboardQuizpackQuizPackagesRoute
   DomainDashboardSchoolSchoolsRoute: typeof DomainDashboardSchoolSchoolsRoute
   DomainDashboardStudentVerificationStudentVerificationRoute: typeof DomainDashboardStudentVerificationStudentVerificationRoute
+  DomainDashboardTeacherApplicationTeacherApplicationsRoute: typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
 }
 
 const DomainDashboardRouteChildren: DomainDashboardRouteChildren = {
@@ -542,6 +563,8 @@ const DomainDashboardRouteChildren: DomainDashboardRouteChildren = {
   DomainDashboardSchoolSchoolsRoute: DomainDashboardSchoolSchoolsRoute,
   DomainDashboardStudentVerificationStudentVerificationRoute:
     DomainDashboardStudentVerificationStudentVerificationRoute,
+  DomainDashboardTeacherApplicationTeacherApplicationsRoute:
+    DomainDashboardTeacherApplicationTeacherApplicationsRoute,
 }
 
 const DomainDashboardRouteWithChildren = DomainDashboardRoute._addFileChildren(
