@@ -24,7 +24,8 @@ import { VerificationStatCard } from './_dashboard/_components/VerificationStatC
 import { UserRatioCard } from './_dashboard/_components/UserRatioCard'
 import { QuickActionsCard } from './_dashboard/_components/QuickActionsCard'
 import { WelcomeHome } from './_dashboard/_components/WelcomeHome'
-import { can } from '@/lib/permissions'
+import { can, isSuperRole } from '@/lib/permissions'
+import { BattleActivityCard } from './_battle/_components/BattleActivityCard'
 import { useTeacherApplicationStatsQuery } from './_teacher-application/_hooks/useTeacherApplications'
 
 export const Route = createFileRoute('/_domain/dashboard/')({
@@ -248,6 +249,8 @@ function AdminOverview() {
           />
         </div>
       </section>
+
+      {can(user, 'read:battles') && isSuperRole(user) && <BattleActivityCard />}
 
       {/* Detailed Insights & Quick Actions Section */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">

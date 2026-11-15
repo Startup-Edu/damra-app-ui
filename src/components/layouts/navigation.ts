@@ -2,6 +2,7 @@ import {
   Activity,
   BookOpen,
   ClipboardList,
+  Swords,
   FileQuestion,
   FolderTree,
   GraduationCap,
@@ -51,7 +52,10 @@ export const navigationGroups: NavGroup[] = [
   },
   {
     groupName: 'Assessments',
-    items: [{ name: 'Exams', href: '/dashboard/exams', icon: ClipboardList, perm: 'read:exams' }],
+    items: [
+      { name: 'Exams', href: '/dashboard/exams', icon: ClipboardList, perm: 'read:exams' },
+      { name: 'Battles', href: '/dashboard/battles', icon: Swords, perm: 'read:battles', adminOnly: true },
+    ],
   },
   {
     groupName: 'Organization',

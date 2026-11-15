@@ -34,7 +34,9 @@ import { Route as DomainDashboardLearningpathLearningPathRouteImport } from './r
 import { Route as DomainDashboardGradeGradeRouteImport } from './routes/_domain/dashboard/_grade/grade'
 import { Route as DomainDashboardExamExamsRouteImport } from './routes/_domain/dashboard/_exam/exams'
 import { Route as DomainDashboardCategoryCategoryRouteImport } from './routes/_domain/dashboard/_category/category'
+import { Route as DomainDashboardBattleBattlesRouteImport } from './routes/_domain/dashboard/_battle/battles'
 import { Route as DomainDashboardExamExamsExamIdRouteImport } from './routes/_domain/dashboard/_exam/exams_.$examId'
+import { Route as DomainDashboardBattleBattlesBattleIdRouteImport } from './routes/_domain/dashboard/_battle/battles_.$battleId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -176,10 +178,22 @@ const DomainDashboardCategoryCategoryRoute =
     path: '/category',
     getParentRoute: () => DomainDashboardRoute,
   } as any)
+const DomainDashboardBattleBattlesRoute =
+  DomainDashboardBattleBattlesRouteImport.update({
+    id: '/_battle/battles',
+    path: '/battles',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
 const DomainDashboardExamExamsExamIdRoute =
   DomainDashboardExamExamsExamIdRouteImport.update({
     id: '/_exam/exams_/$examId',
     path: '/exams/$examId',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
+const DomainDashboardBattleBattlesBattleIdRoute =
+  DomainDashboardBattleBattlesBattleIdRouteImport.update({
+    id: '/_battle/battles_/$battleId',
+    path: '/battles/$battleId',
     getParentRoute: () => DomainDashboardRoute,
   } as any)
 
@@ -199,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
   '/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
   '/dashboard/': typeof DomainDashboardIndexRoute
+  '/dashboard/battles': typeof DomainDashboardBattleBattlesRoute
   '/dashboard/category': typeof DomainDashboardCategoryCategoryRoute
   '/dashboard/exams': typeof DomainDashboardExamExamsRoute
   '/dashboard/grade': typeof DomainDashboardGradeGradeRoute
@@ -209,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/schools': typeof DomainDashboardSchoolSchoolsRoute
   '/dashboard/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
   '/dashboard/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
+  '/dashboard/battles/$battleId': typeof DomainDashboardBattleBattlesBattleIdRoute
   '/dashboard/exams/$examId': typeof DomainDashboardExamExamsExamIdRoute
 }
 export interface FileRoutesByTo {
@@ -226,6 +242,7 @@ export interface FileRoutesByTo {
   '/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
   '/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
   '/dashboard': typeof DomainDashboardIndexRoute
+  '/dashboard/battles': typeof DomainDashboardBattleBattlesRoute
   '/dashboard/category': typeof DomainDashboardCategoryCategoryRoute
   '/dashboard/exams': typeof DomainDashboardExamExamsRoute
   '/dashboard/grade': typeof DomainDashboardGradeGradeRoute
@@ -236,6 +253,7 @@ export interface FileRoutesByTo {
   '/dashboard/schools': typeof DomainDashboardSchoolSchoolsRoute
   '/dashboard/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
   '/dashboard/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
+  '/dashboard/battles/$battleId': typeof DomainDashboardBattleBattlesBattleIdRoute
   '/dashboard/exams/$examId': typeof DomainDashboardExamExamsExamIdRoute
 }
 export interface FileRoutesById {
@@ -255,6 +273,7 @@ export interface FileRoutesById {
   '/_domain/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
   '/_domain/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
   '/_domain/dashboard/': typeof DomainDashboardIndexRoute
+  '/_domain/dashboard/_battle/battles': typeof DomainDashboardBattleBattlesRoute
   '/_domain/dashboard/_category/category': typeof DomainDashboardCategoryCategoryRoute
   '/_domain/dashboard/_exam/exams': typeof DomainDashboardExamExamsRoute
   '/_domain/dashboard/_grade/grade': typeof DomainDashboardGradeGradeRoute
@@ -265,6 +284,7 @@ export interface FileRoutesById {
   '/_domain/dashboard/_school/schools': typeof DomainDashboardSchoolSchoolsRoute
   '/_domain/dashboard/_student-verification/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
   '/_domain/dashboard/_teacher-application/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
+  '/_domain/dashboard/_battle/battles_/$battleId': typeof DomainDashboardBattleBattlesBattleIdRoute
   '/_domain/dashboard/_exam/exams_/$examId': typeof DomainDashboardExamExamsExamIdRoute
 }
 export interface FileRouteTypes {
@@ -285,6 +305,7 @@ export interface FileRouteTypes {
     | '/dashboard/roles-permissions'
     | '/dashboard/users-management'
     | '/dashboard/'
+    | '/dashboard/battles'
     | '/dashboard/category'
     | '/dashboard/exams'
     | '/dashboard/grade'
@@ -295,6 +316,7 @@ export interface FileRouteTypes {
     | '/dashboard/schools'
     | '/dashboard/student-verification'
     | '/dashboard/teacher-applications'
+    | '/dashboard/battles/$battleId'
     | '/dashboard/exams/$examId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -312,6 +334,7 @@ export interface FileRouteTypes {
     | '/dashboard/roles-permissions'
     | '/dashboard/users-management'
     | '/dashboard'
+    | '/dashboard/battles'
     | '/dashboard/category'
     | '/dashboard/exams'
     | '/dashboard/grade'
@@ -322,6 +345,7 @@ export interface FileRouteTypes {
     | '/dashboard/schools'
     | '/dashboard/student-verification'
     | '/dashboard/teacher-applications'
+    | '/dashboard/battles/$battleId'
     | '/dashboard/exams/$examId'
   id:
     | '__root__'
@@ -340,6 +364,7 @@ export interface FileRouteTypes {
     | '/_domain/dashboard/roles-permissions'
     | '/_domain/dashboard/users-management'
     | '/_domain/dashboard/'
+    | '/_domain/dashboard/_battle/battles'
     | '/_domain/dashboard/_category/category'
     | '/_domain/dashboard/_exam/exams'
     | '/_domain/dashboard/_grade/grade'
@@ -350,6 +375,7 @@ export interface FileRouteTypes {
     | '/_domain/dashboard/_school/schools'
     | '/_domain/dashboard/_student-verification/student-verification'
     | '/_domain/dashboard/_teacher-application/teacher-applications'
+    | '/_domain/dashboard/_battle/battles_/$battleId'
     | '/_domain/dashboard/_exam/exams_/$examId'
   fileRoutesById: FileRoutesById
 }
@@ -538,11 +564,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DomainDashboardCategoryCategoryRouteImport
       parentRoute: typeof DomainDashboardRoute
     }
+    '/_domain/dashboard/_battle/battles': {
+      id: '/_domain/dashboard/_battle/battles'
+      path: '/battles'
+      fullPath: '/dashboard/battles'
+      preLoaderRoute: typeof DomainDashboardBattleBattlesRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
     '/_domain/dashboard/_exam/exams_/$examId': {
       id: '/_domain/dashboard/_exam/exams_/$examId'
       path: '/exams/$examId'
       fullPath: '/dashboard/exams/$examId'
       preLoaderRoute: typeof DomainDashboardExamExamsExamIdRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
+    '/_domain/dashboard/_battle/battles_/$battleId': {
+      id: '/_domain/dashboard/_battle/battles_/$battleId'
+      path: '/battles/$battleId'
+      fullPath: '/dashboard/battles/$battleId'
+      preLoaderRoute: typeof DomainDashboardBattleBattlesBattleIdRouteImport
       parentRoute: typeof DomainDashboardRoute
     }
   }
@@ -573,6 +613,7 @@ interface DomainDashboardRouteChildren {
   DomainDashboardRolesPermissionsRoute: typeof DomainDashboardRolesPermissionsRoute
   DomainDashboardUsersManagementRoute: typeof DomainDashboardUsersManagementRoute
   DomainDashboardIndexRoute: typeof DomainDashboardIndexRoute
+  DomainDashboardBattleBattlesRoute: typeof DomainDashboardBattleBattlesRoute
   DomainDashboardCategoryCategoryRoute: typeof DomainDashboardCategoryCategoryRoute
   DomainDashboardExamExamsRoute: typeof DomainDashboardExamExamsRoute
   DomainDashboardGradeGradeRoute: typeof DomainDashboardGradeGradeRoute
@@ -583,6 +624,7 @@ interface DomainDashboardRouteChildren {
   DomainDashboardSchoolSchoolsRoute: typeof DomainDashboardSchoolSchoolsRoute
   DomainDashboardStudentVerificationStudentVerificationRoute: typeof DomainDashboardStudentVerificationStudentVerificationRoute
   DomainDashboardTeacherApplicationTeacherApplicationsRoute: typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
+  DomainDashboardBattleBattlesBattleIdRoute: typeof DomainDashboardBattleBattlesBattleIdRoute
   DomainDashboardExamExamsExamIdRoute: typeof DomainDashboardExamExamsExamIdRoute
 }
 
@@ -593,6 +635,7 @@ const DomainDashboardRouteChildren: DomainDashboardRouteChildren = {
   DomainDashboardRolesPermissionsRoute: DomainDashboardRolesPermissionsRoute,
   DomainDashboardUsersManagementRoute: DomainDashboardUsersManagementRoute,
   DomainDashboardIndexRoute: DomainDashboardIndexRoute,
+  DomainDashboardBattleBattlesRoute: DomainDashboardBattleBattlesRoute,
   DomainDashboardCategoryCategoryRoute: DomainDashboardCategoryCategoryRoute,
   DomainDashboardExamExamsRoute: DomainDashboardExamExamsRoute,
   DomainDashboardGradeGradeRoute: DomainDashboardGradeGradeRoute,
@@ -608,6 +651,8 @@ const DomainDashboardRouteChildren: DomainDashboardRouteChildren = {
     DomainDashboardStudentVerificationStudentVerificationRoute,
   DomainDashboardTeacherApplicationTeacherApplicationsRoute:
     DomainDashboardTeacherApplicationTeacherApplicationsRoute,
+  DomainDashboardBattleBattlesBattleIdRoute:
+    DomainDashboardBattleBattlesBattleIdRoute,
   DomainDashboardExamExamsExamIdRoute: DomainDashboardExamExamsExamIdRoute,
 }
 
