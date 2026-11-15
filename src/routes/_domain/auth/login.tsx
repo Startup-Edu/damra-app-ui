@@ -10,17 +10,24 @@ import { useAuthStore } from '@/store/useAuthStore'
 import { Label } from '@/components/ui/label'
 import { authApi } from '@/api/auth'
 import { useTheme } from '@/components/theme-provider'
+import { redirectIfAuthenticated, safeRedirectPath } from '@/lib/route-guards'
+import { getGreeting } from '@/lib/greeting'
 
-type LoginSearch = { verified?: boolean }
+type LoginSearch = { verified?: boolean; redirect?: string }
 
 export const Route = createFileRoute('/_domain/auth/login')({
-  // The API redirects here after email verification with ?verified=true|false
+  // The API redirects here after email verification with ?verified=true|false;
+  // route guards add ?redirect=<path> so users return where they were.
   validateSearch: (search: Record<string, unknown>): LoginSearch => {
     const v = search.verified
-    if (v === true || v === 'true') return { verified: true }
-    if (v === false || v === 'false') return { verified: false }
-    return {}
+    const redirect = safeRedirectPath(search.redirect)
+    return {
+      ...(v === true || v === 'true' ? { verified: true } : {}),
+      ...(v === false || v === 'false' ? { verified: false } : {}),
+      ...(redirect ? { redirect } : {}),
+    }
   },
+  beforeLoad: redirectIfAuthenticated,
   component: LoginPage,
 })
 
@@ -33,23 +40,9 @@ function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [greeting, setGreeting] = useState('Welcome back')
+  const [greeting] = useState(() => getGreeting())
 
-  // Dynamic Greeting Logic
-  useEffect(() => {
-    const hour = new Date().getHours()
-    if (hour >= 5 && hour < 12) {
-      setGreeting('Good morning')
-    } else if (hour >= 12 && hour < 17) {
-      setGreeting('Good afternoon')
-    } else if (hour >= 17 && hour < 22) {
-      setGreeting('Good evening')
-    } else {
-      setGreeting('Welcome back') // Late night fallback
-    }
-  }, [])
-
-  const { verified } = Route.useSearch()
+  const { verified, redirect } = Route.useSearch()
 
   // Show the outcome of the email-verification redirect once, then clean the URL.
   useEffect(() => {
@@ -59,7 +52,7 @@ function LoginPage() {
     } else {
       toast.error('Verification failed', { description: 'This verification link is invalid or has expired.' })
     }
-    navigate({ to: '/auth/login', search: {}, replace: true })
+    navigate({ to: '/auth/login', search: (prev) => ({ ...prev, verified: undefined }), replace: true })
   }, [verified, navigate])
 
   const toggleTheme = () => setTheme(isDark ? 'light' : 'dark')
@@ -74,7 +67,8 @@ function LoginPage() {
       })
       
       setAuth(data.data)
-      navigate({ to: '/super-admin' }) 
+      if (redirect) navigate({ href: redirect, replace: true })
+      else navigate({ to: '/dashboard', replace: true })
     },
     onError: (error) => {
       toast.error('Authentication Failed', {

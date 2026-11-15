@@ -8,7 +8,7 @@ export interface User {
   permissions: string[]
 }
 
-export interface AuthResponse<T = any> {
+export interface AuthResponse<T = unknown> {
   success: boolean
   status_code: number
   message: string
@@ -17,7 +17,7 @@ export interface AuthResponse<T = any> {
 }
 
 export const authApi = {
-  login: (credentials: Record<string, any>) =>
+  login: (credentials: { email: string; password: string }) =>
     apiClient.post<AuthResponse<User>>('/auth/login', credentials),
 
   logout: () =>
@@ -26,6 +26,4 @@ export const authApi = {
   loadUser: () =>
     apiClient.get<AuthResponse<User>>('/auth/load-user'),
 
-  updateProfile: (payload: Record<string, any>) =>
-    apiClient.post<AuthResponse<any>>('/auth/profile', payload),
 }

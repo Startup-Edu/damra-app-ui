@@ -10,33 +10,47 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DomainSuperAdminRouteImport } from './routes/_domain/super-admin'
+import { Route as SuperAdminIndexRouteImport } from './routes/super-admin/index'
+import { Route as SuperAdminSplatRouteImport } from './routes/super-admin/$'
+import { Route as DomainDashboardRouteImport } from './routes/_domain/dashboard'
 import { Route as DomainAuthRouteImport } from './routes/_domain/auth'
-import { Route as DomainSuperAdminIndexRouteImport } from './routes/_domain/super-admin/index'
-import { Route as DomainSuperAdminUsersManagementRouteImport } from './routes/_domain/super-admin/users-management'
-import { Route as DomainSuperAdminRolesPermissionsRouteImport } from './routes/_domain/super-admin/roles-permissions'
-import { Route as DomainSuperAdminProfileRouteImport } from './routes/_domain/super-admin/profile'
-import { Route as DomainSuperAdminCheckHealthRouteImport } from './routes/_domain/super-admin/check-health'
+import { Route as DomainDashboardIndexRouteImport } from './routes/_domain/dashboard/index'
+import { Route as DomainDashboardUsersManagementRouteImport } from './routes/_domain/dashboard/users-management'
+import { Route as DomainDashboardRolesPermissionsRouteImport } from './routes/_domain/dashboard/roles-permissions'
+import { Route as DomainDashboardProfileRouteImport } from './routes/_domain/dashboard/profile'
+import { Route as DomainDashboardForbiddenRouteImport } from './routes/_domain/dashboard/forbidden'
+import { Route as DomainDashboardCheckHealthRouteImport } from './routes/_domain/dashboard/check-health'
 import { Route as DomainAuthResetPasswordRouteImport } from './routes/_domain/auth/reset-password'
 import { Route as DomainAuthRegisterRouteImport } from './routes/_domain/auth/register'
 import { Route as DomainAuthLoginRouteImport } from './routes/_domain/auth/login'
 import { Route as DomainAuthForgetPasswordRouteImport } from './routes/_domain/auth/forget-password'
-import { Route as DomainSuperAdminStudentVerificationStudentVerificationRouteImport } from './routes/_domain/super-admin/_student-verification/student-verification'
-import { Route as DomainSuperAdminQuizpackQuizepackRouteImport } from './routes/_domain/super-admin/_quizpack/quizepack'
-import { Route as DomainSuperAdminQuestiontypeQuestiontypeRouteImport } from './routes/_domain/super-admin/_questiontype/questiontype'
-import { Route as DomainSuperAdminQuestionQuestionRouteImport } from './routes/_domain/super-admin/_question/question'
-import { Route as DomainSuperAdminLearningpathLearningPathRouteImport } from './routes/_domain/super-admin/_learningpath/learning-path'
-import { Route as DomainSuperAdminGradeGradeRouteImport } from './routes/_domain/super-admin/_grade/grade'
-import { Route as DomainSuperAdminCategoryCategoryRouteImport } from './routes/_domain/super-admin/_category/category'
+import { Route as DomainDashboardStudentVerificationStudentVerificationRouteImport } from './routes/_domain/dashboard/_student-verification/student-verification'
+import { Route as DomainDashboardSchoolSchoolsRouteImport } from './routes/_domain/dashboard/_school/schools'
+import { Route as DomainDashboardQuizpackQuizPackagesRouteImport } from './routes/_domain/dashboard/_quizpack/quiz-packages'
+import { Route as DomainDashboardQuestiontypeQuestionTypesRouteImport } from './routes/_domain/dashboard/_questiontype/question-types'
+import { Route as DomainDashboardQuestionQuestionRouteImport } from './routes/_domain/dashboard/_question/question'
+import { Route as DomainDashboardLearningpathLearningPathRouteImport } from './routes/_domain/dashboard/_learningpath/learning-path'
+import { Route as DomainDashboardGradeGradeRouteImport } from './routes/_domain/dashboard/_grade/grade'
+import { Route as DomainDashboardCategoryCategoryRouteImport } from './routes/_domain/dashboard/_category/category'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DomainSuperAdminRoute = DomainSuperAdminRouteImport.update({
-  id: '/_domain/super-admin',
-  path: '/super-admin',
+const SuperAdminIndexRoute = SuperAdminIndexRouteImport.update({
+  id: '/super-admin/',
+  path: '/super-admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuperAdminSplatRoute = SuperAdminSplatRouteImport.update({
+  id: '/super-admin/$',
+  path: '/super-admin/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DomainDashboardRoute = DomainDashboardRouteImport.update({
+  id: '/_domain/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DomainAuthRoute = DomainAuthRouteImport.update({
@@ -44,33 +58,39 @@ const DomainAuthRoute = DomainAuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DomainSuperAdminIndexRoute = DomainSuperAdminIndexRouteImport.update({
+const DomainDashboardIndexRoute = DomainDashboardIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => DomainSuperAdminRoute,
+  getParentRoute: () => DomainDashboardRoute,
 } as any)
-const DomainSuperAdminUsersManagementRoute =
-  DomainSuperAdminUsersManagementRouteImport.update({
+const DomainDashboardUsersManagementRoute =
+  DomainDashboardUsersManagementRouteImport.update({
     id: '/users-management',
     path: '/users-management',
-    getParentRoute: () => DomainSuperAdminRoute,
+    getParentRoute: () => DomainDashboardRoute,
   } as any)
-const DomainSuperAdminRolesPermissionsRoute =
-  DomainSuperAdminRolesPermissionsRouteImport.update({
+const DomainDashboardRolesPermissionsRoute =
+  DomainDashboardRolesPermissionsRouteImport.update({
     id: '/roles-permissions',
     path: '/roles-permissions',
-    getParentRoute: () => DomainSuperAdminRoute,
+    getParentRoute: () => DomainDashboardRoute,
   } as any)
-const DomainSuperAdminProfileRoute = DomainSuperAdminProfileRouteImport.update({
+const DomainDashboardProfileRoute = DomainDashboardProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
-  getParentRoute: () => DomainSuperAdminRoute,
+  getParentRoute: () => DomainDashboardRoute,
 } as any)
-const DomainSuperAdminCheckHealthRoute =
-  DomainSuperAdminCheckHealthRouteImport.update({
+const DomainDashboardForbiddenRoute =
+  DomainDashboardForbiddenRouteImport.update({
+    id: '/forbidden',
+    path: '/forbidden',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
+const DomainDashboardCheckHealthRoute =
+  DomainDashboardCheckHealthRouteImport.update({
     id: '/check-health',
     path: '/check-health',
-    getParentRoute: () => DomainSuperAdminRoute,
+    getParentRoute: () => DomainDashboardRoute,
   } as any)
 const DomainAuthResetPasswordRoute = DomainAuthResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -93,181 +113,213 @@ const DomainAuthForgetPasswordRoute =
     path: '/forget-password',
     getParentRoute: () => DomainAuthRoute,
   } as any)
-const DomainSuperAdminStudentVerificationStudentVerificationRoute =
-  DomainSuperAdminStudentVerificationStudentVerificationRouteImport.update({
+const DomainDashboardStudentVerificationStudentVerificationRoute =
+  DomainDashboardStudentVerificationStudentVerificationRouteImport.update({
     id: '/_student-verification/student-verification',
     path: '/student-verification',
-    getParentRoute: () => DomainSuperAdminRoute,
+    getParentRoute: () => DomainDashboardRoute,
   } as any)
-const DomainSuperAdminQuizpackQuizepackRoute =
-  DomainSuperAdminQuizpackQuizepackRouteImport.update({
-    id: '/_quizpack/quizepack',
-    path: '/quizepack',
-    getParentRoute: () => DomainSuperAdminRoute,
+const DomainDashboardSchoolSchoolsRoute =
+  DomainDashboardSchoolSchoolsRouteImport.update({
+    id: '/_school/schools',
+    path: '/schools',
+    getParentRoute: () => DomainDashboardRoute,
   } as any)
-const DomainSuperAdminQuestiontypeQuestiontypeRoute =
-  DomainSuperAdminQuestiontypeQuestiontypeRouteImport.update({
-    id: '/_questiontype/questiontype',
-    path: '/questiontype',
-    getParentRoute: () => DomainSuperAdminRoute,
+const DomainDashboardQuizpackQuizPackagesRoute =
+  DomainDashboardQuizpackQuizPackagesRouteImport.update({
+    id: '/_quizpack/quiz-packages',
+    path: '/quiz-packages',
+    getParentRoute: () => DomainDashboardRoute,
   } as any)
-const DomainSuperAdminQuestionQuestionRoute =
-  DomainSuperAdminQuestionQuestionRouteImport.update({
+const DomainDashboardQuestiontypeQuestionTypesRoute =
+  DomainDashboardQuestiontypeQuestionTypesRouteImport.update({
+    id: '/_questiontype/question-types',
+    path: '/question-types',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
+const DomainDashboardQuestionQuestionRoute =
+  DomainDashboardQuestionQuestionRouteImport.update({
     id: '/_question/question',
     path: '/question',
-    getParentRoute: () => DomainSuperAdminRoute,
+    getParentRoute: () => DomainDashboardRoute,
   } as any)
-const DomainSuperAdminLearningpathLearningPathRoute =
-  DomainSuperAdminLearningpathLearningPathRouteImport.update({
+const DomainDashboardLearningpathLearningPathRoute =
+  DomainDashboardLearningpathLearningPathRouteImport.update({
     id: '/_learningpath/learning-path',
     path: '/learning-path',
-    getParentRoute: () => DomainSuperAdminRoute,
+    getParentRoute: () => DomainDashboardRoute,
   } as any)
-const DomainSuperAdminGradeGradeRoute =
-  DomainSuperAdminGradeGradeRouteImport.update({
+const DomainDashboardGradeGradeRoute =
+  DomainDashboardGradeGradeRouteImport.update({
     id: '/_grade/grade',
     path: '/grade',
-    getParentRoute: () => DomainSuperAdminRoute,
+    getParentRoute: () => DomainDashboardRoute,
   } as any)
-const DomainSuperAdminCategoryCategoryRoute =
-  DomainSuperAdminCategoryCategoryRouteImport.update({
+const DomainDashboardCategoryCategoryRoute =
+  DomainDashboardCategoryCategoryRouteImport.update({
     id: '/_category/category',
     path: '/category',
-    getParentRoute: () => DomainSuperAdminRoute,
+    getParentRoute: () => DomainDashboardRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof DomainAuthRouteWithChildren
-  '/super-admin': typeof DomainSuperAdminRouteWithChildren
+  '/dashboard': typeof DomainDashboardRouteWithChildren
+  '/super-admin/$': typeof SuperAdminSplatRoute
+  '/super-admin/': typeof SuperAdminIndexRoute
   '/auth/forget-password': typeof DomainAuthForgetPasswordRoute
   '/auth/login': typeof DomainAuthLoginRoute
   '/auth/register': typeof DomainAuthRegisterRoute
   '/auth/reset-password': typeof DomainAuthResetPasswordRoute
-  '/super-admin/check-health': typeof DomainSuperAdminCheckHealthRoute
-  '/super-admin/profile': typeof DomainSuperAdminProfileRoute
-  '/super-admin/roles-permissions': typeof DomainSuperAdminRolesPermissionsRoute
-  '/super-admin/users-management': typeof DomainSuperAdminUsersManagementRoute
-  '/super-admin/': typeof DomainSuperAdminIndexRoute
-  '/super-admin/category': typeof DomainSuperAdminCategoryCategoryRoute
-  '/super-admin/grade': typeof DomainSuperAdminGradeGradeRoute
-  '/super-admin/learning-path': typeof DomainSuperAdminLearningpathLearningPathRoute
-  '/super-admin/question': typeof DomainSuperAdminQuestionQuestionRoute
-  '/super-admin/questiontype': typeof DomainSuperAdminQuestiontypeQuestiontypeRoute
-  '/super-admin/quizepack': typeof DomainSuperAdminQuizpackQuizepackRoute
-  '/super-admin/student-verification': typeof DomainSuperAdminStudentVerificationStudentVerificationRoute
+  '/dashboard/check-health': typeof DomainDashboardCheckHealthRoute
+  '/dashboard/forbidden': typeof DomainDashboardForbiddenRoute
+  '/dashboard/profile': typeof DomainDashboardProfileRoute
+  '/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
+  '/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
+  '/dashboard/': typeof DomainDashboardIndexRoute
+  '/dashboard/category': typeof DomainDashboardCategoryCategoryRoute
+  '/dashboard/grade': typeof DomainDashboardGradeGradeRoute
+  '/dashboard/learning-path': typeof DomainDashboardLearningpathLearningPathRoute
+  '/dashboard/question': typeof DomainDashboardQuestionQuestionRoute
+  '/dashboard/question-types': typeof DomainDashboardQuestiontypeQuestionTypesRoute
+  '/dashboard/quiz-packages': typeof DomainDashboardQuizpackQuizPackagesRoute
+  '/dashboard/schools': typeof DomainDashboardSchoolSchoolsRoute
+  '/dashboard/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof DomainAuthRouteWithChildren
+  '/super-admin/$': typeof SuperAdminSplatRoute
+  '/super-admin': typeof SuperAdminIndexRoute
   '/auth/forget-password': typeof DomainAuthForgetPasswordRoute
   '/auth/login': typeof DomainAuthLoginRoute
   '/auth/register': typeof DomainAuthRegisterRoute
   '/auth/reset-password': typeof DomainAuthResetPasswordRoute
-  '/super-admin/check-health': typeof DomainSuperAdminCheckHealthRoute
-  '/super-admin/profile': typeof DomainSuperAdminProfileRoute
-  '/super-admin/roles-permissions': typeof DomainSuperAdminRolesPermissionsRoute
-  '/super-admin/users-management': typeof DomainSuperAdminUsersManagementRoute
-  '/super-admin': typeof DomainSuperAdminIndexRoute
-  '/super-admin/category': typeof DomainSuperAdminCategoryCategoryRoute
-  '/super-admin/grade': typeof DomainSuperAdminGradeGradeRoute
-  '/super-admin/learning-path': typeof DomainSuperAdminLearningpathLearningPathRoute
-  '/super-admin/question': typeof DomainSuperAdminQuestionQuestionRoute
-  '/super-admin/questiontype': typeof DomainSuperAdminQuestiontypeQuestiontypeRoute
-  '/super-admin/quizepack': typeof DomainSuperAdminQuizpackQuizepackRoute
-  '/super-admin/student-verification': typeof DomainSuperAdminStudentVerificationStudentVerificationRoute
+  '/dashboard/check-health': typeof DomainDashboardCheckHealthRoute
+  '/dashboard/forbidden': typeof DomainDashboardForbiddenRoute
+  '/dashboard/profile': typeof DomainDashboardProfileRoute
+  '/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
+  '/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
+  '/dashboard': typeof DomainDashboardIndexRoute
+  '/dashboard/category': typeof DomainDashboardCategoryCategoryRoute
+  '/dashboard/grade': typeof DomainDashboardGradeGradeRoute
+  '/dashboard/learning-path': typeof DomainDashboardLearningpathLearningPathRoute
+  '/dashboard/question': typeof DomainDashboardQuestionQuestionRoute
+  '/dashboard/question-types': typeof DomainDashboardQuestiontypeQuestionTypesRoute
+  '/dashboard/quiz-packages': typeof DomainDashboardQuizpackQuizPackagesRoute
+  '/dashboard/schools': typeof DomainDashboardSchoolSchoolsRoute
+  '/dashboard/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_domain/auth': typeof DomainAuthRouteWithChildren
-  '/_domain/super-admin': typeof DomainSuperAdminRouteWithChildren
+  '/_domain/dashboard': typeof DomainDashboardRouteWithChildren
+  '/super-admin/$': typeof SuperAdminSplatRoute
+  '/super-admin/': typeof SuperAdminIndexRoute
   '/_domain/auth/forget-password': typeof DomainAuthForgetPasswordRoute
   '/_domain/auth/login': typeof DomainAuthLoginRoute
   '/_domain/auth/register': typeof DomainAuthRegisterRoute
   '/_domain/auth/reset-password': typeof DomainAuthResetPasswordRoute
-  '/_domain/super-admin/check-health': typeof DomainSuperAdminCheckHealthRoute
-  '/_domain/super-admin/profile': typeof DomainSuperAdminProfileRoute
-  '/_domain/super-admin/roles-permissions': typeof DomainSuperAdminRolesPermissionsRoute
-  '/_domain/super-admin/users-management': typeof DomainSuperAdminUsersManagementRoute
-  '/_domain/super-admin/': typeof DomainSuperAdminIndexRoute
-  '/_domain/super-admin/_category/category': typeof DomainSuperAdminCategoryCategoryRoute
-  '/_domain/super-admin/_grade/grade': typeof DomainSuperAdminGradeGradeRoute
-  '/_domain/super-admin/_learningpath/learning-path': typeof DomainSuperAdminLearningpathLearningPathRoute
-  '/_domain/super-admin/_question/question': typeof DomainSuperAdminQuestionQuestionRoute
-  '/_domain/super-admin/_questiontype/questiontype': typeof DomainSuperAdminQuestiontypeQuestiontypeRoute
-  '/_domain/super-admin/_quizpack/quizepack': typeof DomainSuperAdminQuizpackQuizepackRoute
-  '/_domain/super-admin/_student-verification/student-verification': typeof DomainSuperAdminStudentVerificationStudentVerificationRoute
+  '/_domain/dashboard/check-health': typeof DomainDashboardCheckHealthRoute
+  '/_domain/dashboard/forbidden': typeof DomainDashboardForbiddenRoute
+  '/_domain/dashboard/profile': typeof DomainDashboardProfileRoute
+  '/_domain/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
+  '/_domain/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
+  '/_domain/dashboard/': typeof DomainDashboardIndexRoute
+  '/_domain/dashboard/_category/category': typeof DomainDashboardCategoryCategoryRoute
+  '/_domain/dashboard/_grade/grade': typeof DomainDashboardGradeGradeRoute
+  '/_domain/dashboard/_learningpath/learning-path': typeof DomainDashboardLearningpathLearningPathRoute
+  '/_domain/dashboard/_question/question': typeof DomainDashboardQuestionQuestionRoute
+  '/_domain/dashboard/_questiontype/question-types': typeof DomainDashboardQuestiontypeQuestionTypesRoute
+  '/_domain/dashboard/_quizpack/quiz-packages': typeof DomainDashboardQuizpackQuizPackagesRoute
+  '/_domain/dashboard/_school/schools': typeof DomainDashboardSchoolSchoolsRoute
+  '/_domain/dashboard/_student-verification/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
-    | '/super-admin'
+    | '/dashboard'
+    | '/super-admin/$'
+    | '/super-admin/'
     | '/auth/forget-password'
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
-    | '/super-admin/check-health'
-    | '/super-admin/profile'
-    | '/super-admin/roles-permissions'
-    | '/super-admin/users-management'
-    | '/super-admin/'
-    | '/super-admin/category'
-    | '/super-admin/grade'
-    | '/super-admin/learning-path'
-    | '/super-admin/question'
-    | '/super-admin/questiontype'
-    | '/super-admin/quizepack'
-    | '/super-admin/student-verification'
+    | '/dashboard/check-health'
+    | '/dashboard/forbidden'
+    | '/dashboard/profile'
+    | '/dashboard/roles-permissions'
+    | '/dashboard/users-management'
+    | '/dashboard/'
+    | '/dashboard/category'
+    | '/dashboard/grade'
+    | '/dashboard/learning-path'
+    | '/dashboard/question'
+    | '/dashboard/question-types'
+    | '/dashboard/quiz-packages'
+    | '/dashboard/schools'
+    | '/dashboard/student-verification'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/super-admin/$'
+    | '/super-admin'
     | '/auth/forget-password'
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
-    | '/super-admin/check-health'
-    | '/super-admin/profile'
-    | '/super-admin/roles-permissions'
-    | '/super-admin/users-management'
-    | '/super-admin'
-    | '/super-admin/category'
-    | '/super-admin/grade'
-    | '/super-admin/learning-path'
-    | '/super-admin/question'
-    | '/super-admin/questiontype'
-    | '/super-admin/quizepack'
-    | '/super-admin/student-verification'
+    | '/dashboard/check-health'
+    | '/dashboard/forbidden'
+    | '/dashboard/profile'
+    | '/dashboard/roles-permissions'
+    | '/dashboard/users-management'
+    | '/dashboard'
+    | '/dashboard/category'
+    | '/dashboard/grade'
+    | '/dashboard/learning-path'
+    | '/dashboard/question'
+    | '/dashboard/question-types'
+    | '/dashboard/quiz-packages'
+    | '/dashboard/schools'
+    | '/dashboard/student-verification'
   id:
     | '__root__'
     | '/'
     | '/_domain/auth'
-    | '/_domain/super-admin'
+    | '/_domain/dashboard'
+    | '/super-admin/$'
+    | '/super-admin/'
     | '/_domain/auth/forget-password'
     | '/_domain/auth/login'
     | '/_domain/auth/register'
     | '/_domain/auth/reset-password'
-    | '/_domain/super-admin/check-health'
-    | '/_domain/super-admin/profile'
-    | '/_domain/super-admin/roles-permissions'
-    | '/_domain/super-admin/users-management'
-    | '/_domain/super-admin/'
-    | '/_domain/super-admin/_category/category'
-    | '/_domain/super-admin/_grade/grade'
-    | '/_domain/super-admin/_learningpath/learning-path'
-    | '/_domain/super-admin/_question/question'
-    | '/_domain/super-admin/_questiontype/questiontype'
-    | '/_domain/super-admin/_quizpack/quizepack'
-    | '/_domain/super-admin/_student-verification/student-verification'
+    | '/_domain/dashboard/check-health'
+    | '/_domain/dashboard/forbidden'
+    | '/_domain/dashboard/profile'
+    | '/_domain/dashboard/roles-permissions'
+    | '/_domain/dashboard/users-management'
+    | '/_domain/dashboard/'
+    | '/_domain/dashboard/_category/category'
+    | '/_domain/dashboard/_grade/grade'
+    | '/_domain/dashboard/_learningpath/learning-path'
+    | '/_domain/dashboard/_question/question'
+    | '/_domain/dashboard/_questiontype/question-types'
+    | '/_domain/dashboard/_quizpack/quiz-packages'
+    | '/_domain/dashboard/_school/schools'
+    | '/_domain/dashboard/_student-verification/student-verification'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DomainAuthRoute: typeof DomainAuthRouteWithChildren
-  DomainSuperAdminRoute: typeof DomainSuperAdminRouteWithChildren
+  DomainDashboardRoute: typeof DomainDashboardRouteWithChildren
+  SuperAdminSplatRoute: typeof SuperAdminSplatRoute
+  SuperAdminIndexRoute: typeof SuperAdminIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -279,11 +331,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_domain/super-admin': {
-      id: '/_domain/super-admin'
+    '/super-admin/': {
+      id: '/super-admin/'
       path: '/super-admin'
-      fullPath: '/super-admin'
-      preLoaderRoute: typeof DomainSuperAdminRouteImport
+      fullPath: '/super-admin/'
+      preLoaderRoute: typeof SuperAdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/super-admin/$': {
+      id: '/super-admin/$'
+      path: '/super-admin/$'
+      fullPath: '/super-admin/$'
+      preLoaderRoute: typeof SuperAdminSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_domain/dashboard': {
+      id: '/_domain/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DomainDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_domain/auth': {
@@ -293,40 +359,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DomainAuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_domain/super-admin/': {
-      id: '/_domain/super-admin/'
+    '/_domain/dashboard/': {
+      id: '/_domain/dashboard/'
       path: '/'
-      fullPath: '/super-admin/'
-      preLoaderRoute: typeof DomainSuperAdminIndexRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DomainDashboardIndexRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
-    '/_domain/super-admin/users-management': {
-      id: '/_domain/super-admin/users-management'
+    '/_domain/dashboard/users-management': {
+      id: '/_domain/dashboard/users-management'
       path: '/users-management'
-      fullPath: '/super-admin/users-management'
-      preLoaderRoute: typeof DomainSuperAdminUsersManagementRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+      fullPath: '/dashboard/users-management'
+      preLoaderRoute: typeof DomainDashboardUsersManagementRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
-    '/_domain/super-admin/roles-permissions': {
-      id: '/_domain/super-admin/roles-permissions'
+    '/_domain/dashboard/roles-permissions': {
+      id: '/_domain/dashboard/roles-permissions'
       path: '/roles-permissions'
-      fullPath: '/super-admin/roles-permissions'
-      preLoaderRoute: typeof DomainSuperAdminRolesPermissionsRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+      fullPath: '/dashboard/roles-permissions'
+      preLoaderRoute: typeof DomainDashboardRolesPermissionsRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
-    '/_domain/super-admin/profile': {
-      id: '/_domain/super-admin/profile'
+    '/_domain/dashboard/profile': {
+      id: '/_domain/dashboard/profile'
       path: '/profile'
-      fullPath: '/super-admin/profile'
-      preLoaderRoute: typeof DomainSuperAdminProfileRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+      fullPath: '/dashboard/profile'
+      preLoaderRoute: typeof DomainDashboardProfileRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
-    '/_domain/super-admin/check-health': {
-      id: '/_domain/super-admin/check-health'
+    '/_domain/dashboard/forbidden': {
+      id: '/_domain/dashboard/forbidden'
+      path: '/forbidden'
+      fullPath: '/dashboard/forbidden'
+      preLoaderRoute: typeof DomainDashboardForbiddenRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
+    '/_domain/dashboard/check-health': {
+      id: '/_domain/dashboard/check-health'
       path: '/check-health'
-      fullPath: '/super-admin/check-health'
-      preLoaderRoute: typeof DomainSuperAdminCheckHealthRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+      fullPath: '/dashboard/check-health'
+      preLoaderRoute: typeof DomainDashboardCheckHealthRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
     '/_domain/auth/reset-password': {
       id: '/_domain/auth/reset-password'
@@ -356,54 +429,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DomainAuthForgetPasswordRouteImport
       parentRoute: typeof DomainAuthRoute
     }
-    '/_domain/super-admin/_student-verification/student-verification': {
-      id: '/_domain/super-admin/_student-verification/student-verification'
+    '/_domain/dashboard/_student-verification/student-verification': {
+      id: '/_domain/dashboard/_student-verification/student-verification'
       path: '/student-verification'
-      fullPath: '/super-admin/student-verification'
-      preLoaderRoute: typeof DomainSuperAdminStudentVerificationStudentVerificationRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+      fullPath: '/dashboard/student-verification'
+      preLoaderRoute: typeof DomainDashboardStudentVerificationStudentVerificationRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
-    '/_domain/super-admin/_quizpack/quizepack': {
-      id: '/_domain/super-admin/_quizpack/quizepack'
-      path: '/quizepack'
-      fullPath: '/super-admin/quizepack'
-      preLoaderRoute: typeof DomainSuperAdminQuizpackQuizepackRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+    '/_domain/dashboard/_school/schools': {
+      id: '/_domain/dashboard/_school/schools'
+      path: '/schools'
+      fullPath: '/dashboard/schools'
+      preLoaderRoute: typeof DomainDashboardSchoolSchoolsRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
-    '/_domain/super-admin/_questiontype/questiontype': {
-      id: '/_domain/super-admin/_questiontype/questiontype'
-      path: '/questiontype'
-      fullPath: '/super-admin/questiontype'
-      preLoaderRoute: typeof DomainSuperAdminQuestiontypeQuestiontypeRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+    '/_domain/dashboard/_quizpack/quiz-packages': {
+      id: '/_domain/dashboard/_quizpack/quiz-packages'
+      path: '/quiz-packages'
+      fullPath: '/dashboard/quiz-packages'
+      preLoaderRoute: typeof DomainDashboardQuizpackQuizPackagesRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
-    '/_domain/super-admin/_question/question': {
-      id: '/_domain/super-admin/_question/question'
+    '/_domain/dashboard/_questiontype/question-types': {
+      id: '/_domain/dashboard/_questiontype/question-types'
+      path: '/question-types'
+      fullPath: '/dashboard/question-types'
+      preLoaderRoute: typeof DomainDashboardQuestiontypeQuestionTypesRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
+    '/_domain/dashboard/_question/question': {
+      id: '/_domain/dashboard/_question/question'
       path: '/question'
-      fullPath: '/super-admin/question'
-      preLoaderRoute: typeof DomainSuperAdminQuestionQuestionRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+      fullPath: '/dashboard/question'
+      preLoaderRoute: typeof DomainDashboardQuestionQuestionRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
-    '/_domain/super-admin/_learningpath/learning-path': {
-      id: '/_domain/super-admin/_learningpath/learning-path'
+    '/_domain/dashboard/_learningpath/learning-path': {
+      id: '/_domain/dashboard/_learningpath/learning-path'
       path: '/learning-path'
-      fullPath: '/super-admin/learning-path'
-      preLoaderRoute: typeof DomainSuperAdminLearningpathLearningPathRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+      fullPath: '/dashboard/learning-path'
+      preLoaderRoute: typeof DomainDashboardLearningpathLearningPathRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
-    '/_domain/super-admin/_grade/grade': {
-      id: '/_domain/super-admin/_grade/grade'
+    '/_domain/dashboard/_grade/grade': {
+      id: '/_domain/dashboard/_grade/grade'
       path: '/grade'
-      fullPath: '/super-admin/grade'
-      preLoaderRoute: typeof DomainSuperAdminGradeGradeRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+      fullPath: '/dashboard/grade'
+      preLoaderRoute: typeof DomainDashboardGradeGradeRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
-    '/_domain/super-admin/_category/category': {
-      id: '/_domain/super-admin/_category/category'
+    '/_domain/dashboard/_category/category': {
+      id: '/_domain/dashboard/_category/category'
       path: '/category'
-      fullPath: '/super-admin/category'
-      preLoaderRoute: typeof DomainSuperAdminCategoryCategoryRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
+      fullPath: '/dashboard/category'
+      preLoaderRoute: typeof DomainDashboardCategoryCategoryRouteImport
+      parentRoute: typeof DomainDashboardRoute
     }
   }
 }
@@ -426,47 +506,54 @@ const DomainAuthRouteWithChildren = DomainAuthRoute._addFileChildren(
   DomainAuthRouteChildren,
 )
 
-interface DomainSuperAdminRouteChildren {
-  DomainSuperAdminCheckHealthRoute: typeof DomainSuperAdminCheckHealthRoute
-  DomainSuperAdminProfileRoute: typeof DomainSuperAdminProfileRoute
-  DomainSuperAdminRolesPermissionsRoute: typeof DomainSuperAdminRolesPermissionsRoute
-  DomainSuperAdminUsersManagementRoute: typeof DomainSuperAdminUsersManagementRoute
-  DomainSuperAdminIndexRoute: typeof DomainSuperAdminIndexRoute
-  DomainSuperAdminCategoryCategoryRoute: typeof DomainSuperAdminCategoryCategoryRoute
-  DomainSuperAdminGradeGradeRoute: typeof DomainSuperAdminGradeGradeRoute
-  DomainSuperAdminLearningpathLearningPathRoute: typeof DomainSuperAdminLearningpathLearningPathRoute
-  DomainSuperAdminQuestionQuestionRoute: typeof DomainSuperAdminQuestionQuestionRoute
-  DomainSuperAdminQuestiontypeQuestiontypeRoute: typeof DomainSuperAdminQuestiontypeQuestiontypeRoute
-  DomainSuperAdminQuizpackQuizepackRoute: typeof DomainSuperAdminQuizpackQuizepackRoute
-  DomainSuperAdminStudentVerificationStudentVerificationRoute: typeof DomainSuperAdminStudentVerificationStudentVerificationRoute
+interface DomainDashboardRouteChildren {
+  DomainDashboardCheckHealthRoute: typeof DomainDashboardCheckHealthRoute
+  DomainDashboardForbiddenRoute: typeof DomainDashboardForbiddenRoute
+  DomainDashboardProfileRoute: typeof DomainDashboardProfileRoute
+  DomainDashboardRolesPermissionsRoute: typeof DomainDashboardRolesPermissionsRoute
+  DomainDashboardUsersManagementRoute: typeof DomainDashboardUsersManagementRoute
+  DomainDashboardIndexRoute: typeof DomainDashboardIndexRoute
+  DomainDashboardCategoryCategoryRoute: typeof DomainDashboardCategoryCategoryRoute
+  DomainDashboardGradeGradeRoute: typeof DomainDashboardGradeGradeRoute
+  DomainDashboardLearningpathLearningPathRoute: typeof DomainDashboardLearningpathLearningPathRoute
+  DomainDashboardQuestionQuestionRoute: typeof DomainDashboardQuestionQuestionRoute
+  DomainDashboardQuestiontypeQuestionTypesRoute: typeof DomainDashboardQuestiontypeQuestionTypesRoute
+  DomainDashboardQuizpackQuizPackagesRoute: typeof DomainDashboardQuizpackQuizPackagesRoute
+  DomainDashboardSchoolSchoolsRoute: typeof DomainDashboardSchoolSchoolsRoute
+  DomainDashboardStudentVerificationStudentVerificationRoute: typeof DomainDashboardStudentVerificationStudentVerificationRoute
 }
 
-const DomainSuperAdminRouteChildren: DomainSuperAdminRouteChildren = {
-  DomainSuperAdminCheckHealthRoute: DomainSuperAdminCheckHealthRoute,
-  DomainSuperAdminProfileRoute: DomainSuperAdminProfileRoute,
-  DomainSuperAdminRolesPermissionsRoute: DomainSuperAdminRolesPermissionsRoute,
-  DomainSuperAdminUsersManagementRoute: DomainSuperAdminUsersManagementRoute,
-  DomainSuperAdminIndexRoute: DomainSuperAdminIndexRoute,
-  DomainSuperAdminCategoryCategoryRoute: DomainSuperAdminCategoryCategoryRoute,
-  DomainSuperAdminGradeGradeRoute: DomainSuperAdminGradeGradeRoute,
-  DomainSuperAdminLearningpathLearningPathRoute:
-    DomainSuperAdminLearningpathLearningPathRoute,
-  DomainSuperAdminQuestionQuestionRoute: DomainSuperAdminQuestionQuestionRoute,
-  DomainSuperAdminQuestiontypeQuestiontypeRoute:
-    DomainSuperAdminQuestiontypeQuestiontypeRoute,
-  DomainSuperAdminQuizpackQuizepackRoute:
-    DomainSuperAdminQuizpackQuizepackRoute,
-  DomainSuperAdminStudentVerificationStudentVerificationRoute:
-    DomainSuperAdminStudentVerificationStudentVerificationRoute,
+const DomainDashboardRouteChildren: DomainDashboardRouteChildren = {
+  DomainDashboardCheckHealthRoute: DomainDashboardCheckHealthRoute,
+  DomainDashboardForbiddenRoute: DomainDashboardForbiddenRoute,
+  DomainDashboardProfileRoute: DomainDashboardProfileRoute,
+  DomainDashboardRolesPermissionsRoute: DomainDashboardRolesPermissionsRoute,
+  DomainDashboardUsersManagementRoute: DomainDashboardUsersManagementRoute,
+  DomainDashboardIndexRoute: DomainDashboardIndexRoute,
+  DomainDashboardCategoryCategoryRoute: DomainDashboardCategoryCategoryRoute,
+  DomainDashboardGradeGradeRoute: DomainDashboardGradeGradeRoute,
+  DomainDashboardLearningpathLearningPathRoute:
+    DomainDashboardLearningpathLearningPathRoute,
+  DomainDashboardQuestionQuestionRoute: DomainDashboardQuestionQuestionRoute,
+  DomainDashboardQuestiontypeQuestionTypesRoute:
+    DomainDashboardQuestiontypeQuestionTypesRoute,
+  DomainDashboardQuizpackQuizPackagesRoute:
+    DomainDashboardQuizpackQuizPackagesRoute,
+  DomainDashboardSchoolSchoolsRoute: DomainDashboardSchoolSchoolsRoute,
+  DomainDashboardStudentVerificationStudentVerificationRoute:
+    DomainDashboardStudentVerificationStudentVerificationRoute,
 }
 
-const DomainSuperAdminRouteWithChildren =
-  DomainSuperAdminRoute._addFileChildren(DomainSuperAdminRouteChildren)
+const DomainDashboardRouteWithChildren = DomainDashboardRoute._addFileChildren(
+  DomainDashboardRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DomainAuthRoute: DomainAuthRouteWithChildren,
-  DomainSuperAdminRoute: DomainSuperAdminRouteWithChildren,
+  DomainDashboardRoute: DomainDashboardRouteWithChildren,
+  SuperAdminSplatRoute: SuperAdminSplatRoute,
+  SuperAdminIndexRoute: SuperAdminIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

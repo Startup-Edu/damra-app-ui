@@ -1,4 +1,5 @@
-import { useState, useRef, useCallback, useEffect } from 'react'
+import { useState, useRef, useCallback } from 'react'
+import { useOnChange } from '@/hooks/use-on-change'
 import {
   UploadCloud,
   Image as ImageIcon,
@@ -56,7 +57,11 @@ export interface ImageUploadProps {
   className?: string
   /** Whether to allow direct URL pasting (default: true) */
   allowDirectUrl?: boolean
-  /** Auto upload to /api/files/upload upon selection & compression (default: true) */
+  /**
+   * Auto upload to /api/files/upload upon selection & compression (default: true).
+   * Uploads are PUBLIC catalogue images with a stable URL — never use this
+   * component for personal documents (ID cards etc.).
+   */
   autoUpload?: boolean
 }
 
@@ -93,12 +98,10 @@ export function ImageUpload({
 
   const inputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
+  useOnChange([value], () => {
     setManualUrl(value || '')
-    if (!value) {
-      setLocalPreview(null)
-    }
-  }, [value])
+    if (!value) setLocalPreview(null)
+  })
 
   const handleProcessFile = useCallback(
     async (rawFile: File) => {
@@ -132,9 +135,11 @@ export function ImageUpload({
         // 2. Upload to backend if autoUpload is enabled
         if (autoUpload) {
           setUploadState('uploading')
-          const uploadRes = await uploadFileApi(result.file, result.file.name)
+          // The URL is stored on a record, so it must not expire: upload as a public
+          // catalogue image and keep the stable public_url (the raw `url` is presigned).
+          const uploadRes = await uploadFileApi(result.file, result.file.name, 'public')
 
-          const returnedUrl = uploadRes.data?.url || (uploadRes as any).url
+          const returnedUrl = uploadRes.data?.public_url ?? uploadRes.data?.url
           if (uploadRes.success && returnedUrl) {
             setUploadState('success')
             onChange?.(returnedUrl)
@@ -147,9 +152,9 @@ export function ImageUpload({
           setUploadState('success')
           onChange?.(result.previewUrl)
         }
-      } catch (err: any) {
+      } catch (err) {
         console.error('Image upload/compression error:', err)
-        const errorMsg = err?.message || 'Failed to process image'
+        const errorMsg = err instanceof Error && err.message ? err.message : 'Failed to process image'
         setErrorMessage(errorMsg)
         setUploadState('error')
         toast.error(errorMsg)

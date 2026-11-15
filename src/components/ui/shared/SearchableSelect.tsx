@@ -15,7 +15,7 @@ export interface SearchableSelectOption {
   label: string
   description?: string
   disabled?: boolean
-  [key: string]: any
+  [key: string]: unknown
 }
 
 export type SortableOptionProp =
@@ -41,6 +41,15 @@ export interface SearchableSelectProps {
   estimateSize?: number
   minHeight?: number
   maxHeight?: number
+  /**
+   * Server-side search: called on every keystroke (debounce in the caller) and
+   * local filtering is skipped — `options` are expected to already match.
+   */
+  onSearchChange?: (query: string) => void
+  /** Trigger label when `value` isn't among the current `options` (server search). */
+  selectedLabel?: string
+  /** Shown in the list while the caller is fetching (server search). */
+  isLoading?: boolean
 }
 
 export function SearchableSelect({
@@ -60,20 +69,29 @@ export function SearchableSelect({
   estimateSize = 38,
   minHeight = 190, // Show at least 5 items (5 * 38 = 190px)
   maxHeight = 280,
+  onSearchChange,
+  selectedLabel,
+  isLoading = false,
 }: SearchableSelectProps) {
   const [open, setOpen] = React.useState(false)
-  const [searchQuery, setSearchQuery] = React.useState('')
+  const [searchQuery, setSearchQueryState] = React.useState('')
+  const setSearchQuery = (q: string) => {
+    setSearchQueryState(q)
+    onSearchChange?.(q)
+  }
   const [scrollElement, setScrollElement] = React.useState<HTMLDivElement | null>(null)
 
-  const selectedOption = React.useMemo(
+  const selectedOptionFound = React.useMemo(
     () => options.find((opt) => opt.value === value),
     [options, value]
   )
+  const selectedOption =
+    selectedOptionFound ?? (value && selectedLabel ? { value, label: selectedLabel } : undefined)
 
   // Filter and sort options
   const filteredOptions = React.useMemo(() => {
     let result = options
-    if (searchQuery.trim()) {
+    if (searchQuery.trim() && !onSearchChange) {
       const query = searchQuery.toLowerCase().trim()
       result = result.filter(
         (opt) =>
@@ -94,7 +112,7 @@ export function SearchableSelect({
     }
 
     return result
-  }, [options, searchQuery, sortable])
+  }, [options, searchQuery, sortable, onSearchChange])
 
   // Virtualizer setup
   const rowVirtualizer = useVirtualizer({
@@ -113,7 +131,7 @@ export function SearchableSelect({
       })
       return () => cancelAnimationFrame(raf)
     }
-  }, [open, scrollElement, searchQuery, filteredOptions.length])
+  }, [open, scrollElement, searchQuery, filteredOptions.length, rowVirtualizer])
 
   // Prevent Radix Dialog / parent scroll lock (e.g. react-remove-scroll) from suppressing wheel/touch scrolling
   React.useEffect(() => {
@@ -232,7 +250,7 @@ export function SearchableSelect({
           {/* Options Container */}
           {filteredOptions.length === 0 ? (
             <div className="py-6 text-center text-xs text-muted-foreground">
-              {emptyMessage}
+              {isLoading ? 'Searching…' : emptyMessage}
             </div>
           ) : (
             <div
