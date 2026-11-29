@@ -249,19 +249,6 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof DomainAuthLoginRoute
   '/auth/register': typeof DomainAuthRegisterRoute
   '/auth/reset-password': typeof DomainAuthResetPasswordRoute
-  '/super-admin/check-health': typeof DomainSuperAdminCheckHealthRoute
-  '/super-admin/profile': typeof DomainSuperAdminProfileRoute
-  '/super-admin/roles-permissions': typeof DomainSuperAdminRolesPermissionsRoute
-  '/super-admin/users-management': typeof DomainSuperAdminUsersManagementRoute
-  '/super-admin/websocket-events': typeof DomainSuperAdminWebsocketEventsRoute
-  '/super-admin/': typeof DomainSuperAdminIndexRoute
-  '/super-admin/category': typeof DomainSuperAdminCategoryCategoryRoute
-  '/super-admin/grade': typeof DomainSuperAdminGradeGradeRoute
-  '/super-admin/learning-path': typeof DomainSuperAdminLearningpathLearningPathRoute
-  '/super-admin/question': typeof DomainSuperAdminQuestionQuestionRoute
-  '/super-admin/questiontype': typeof DomainSuperAdminQuestiontypeQuestiontypeRoute
-  '/super-admin/quizepack': typeof DomainSuperAdminQuizpackQuizepackRoute
-  '/super-admin/student-verification': typeof DomainSuperAdminStudentVerificationStudentVerificationRoute
   '/dashboard/check-health': typeof DomainDashboardCheckHealthRoute
   '/dashboard/forbidden': typeof DomainDashboardForbiddenRoute
   '/dashboard/profile': typeof DomainDashboardProfileRoute
@@ -297,19 +284,6 @@ export interface FileRoutesByTo {
   '/auth/login': typeof DomainAuthLoginRoute
   '/auth/register': typeof DomainAuthRegisterRoute
   '/auth/reset-password': typeof DomainAuthResetPasswordRoute
-  '/super-admin/check-health': typeof DomainSuperAdminCheckHealthRoute
-  '/super-admin/profile': typeof DomainSuperAdminProfileRoute
-  '/super-admin/roles-permissions': typeof DomainSuperAdminRolesPermissionsRoute
-  '/super-admin/users-management': typeof DomainSuperAdminUsersManagementRoute
-  '/super-admin/websocket-events': typeof DomainSuperAdminWebsocketEventsRoute
-  '/super-admin': typeof DomainSuperAdminIndexRoute
-  '/super-admin/category': typeof DomainSuperAdminCategoryCategoryRoute
-  '/super-admin/grade': typeof DomainSuperAdminGradeGradeRoute
-  '/super-admin/learning-path': typeof DomainSuperAdminLearningpathLearningPathRoute
-  '/super-admin/question': typeof DomainSuperAdminQuestionQuestionRoute
-  '/super-admin/questiontype': typeof DomainSuperAdminQuestiontypeQuestiontypeRoute
-  '/super-admin/quizepack': typeof DomainSuperAdminQuizpackQuizepackRoute
-  '/super-admin/student-verification': typeof DomainSuperAdminStudentVerificationStudentVerificationRoute
   '/dashboard/check-health': typeof DomainDashboardCheckHealthRoute
   '/dashboard/forbidden': typeof DomainDashboardForbiddenRoute
   '/dashboard/profile': typeof DomainDashboardProfileRoute
@@ -347,19 +321,6 @@ export interface FileRoutesById {
   '/_domain/auth/login': typeof DomainAuthLoginRoute
   '/_domain/auth/register': typeof DomainAuthRegisterRoute
   '/_domain/auth/reset-password': typeof DomainAuthResetPasswordRoute
-  '/_domain/super-admin/check-health': typeof DomainSuperAdminCheckHealthRoute
-  '/_domain/super-admin/profile': typeof DomainSuperAdminProfileRoute
-  '/_domain/super-admin/roles-permissions': typeof DomainSuperAdminRolesPermissionsRoute
-  '/_domain/super-admin/users-management': typeof DomainSuperAdminUsersManagementRoute
-  '/_domain/super-admin/websocket-events': typeof DomainSuperAdminWebsocketEventsRoute
-  '/_domain/super-admin/': typeof DomainSuperAdminIndexRoute
-  '/_domain/super-admin/_category/category': typeof DomainSuperAdminCategoryCategoryRoute
-  '/_domain/super-admin/_grade/grade': typeof DomainSuperAdminGradeGradeRoute
-  '/_domain/super-admin/_learningpath/learning-path': typeof DomainSuperAdminLearningpathLearningPathRoute
-  '/_domain/super-admin/_question/question': typeof DomainSuperAdminQuestionQuestionRoute
-  '/_domain/super-admin/_questiontype/questiontype': typeof DomainSuperAdminQuestiontypeQuestiontypeRoute
-  '/_domain/super-admin/_quizpack/quizepack': typeof DomainSuperAdminQuizpackQuizepackRoute
-  '/_domain/super-admin/_student-verification/student-verification': typeof DomainSuperAdminStudentVerificationStudentVerificationRoute
   '/_domain/dashboard/check-health': typeof DomainDashboardCheckHealthRoute
   '/_domain/dashboard/forbidden': typeof DomainDashboardForbiddenRoute
   '/_domain/dashboard/profile': typeof DomainDashboardProfileRoute
@@ -398,19 +359,6 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
-    | '/super-admin/check-health'
-    | '/super-admin/profile'
-    | '/super-admin/roles-permissions'
-    | '/super-admin/users-management'
-    | '/super-admin/websocket-events'
-    | '/super-admin/'
-    | '/super-admin/category'
-    | '/super-admin/grade'
-    | '/super-admin/learning-path'
-    | '/super-admin/question'
-    | '/super-admin/questiontype'
-    | '/super-admin/quizepack'
-    | '/super-admin/student-verification'
     | '/dashboard/check-health'
     | '/dashboard/forbidden'
     | '/dashboard/profile'
@@ -446,19 +394,6 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
-    | '/super-admin/check-health'
-    | '/super-admin/profile'
-    | '/super-admin/roles-permissions'
-    | '/super-admin/users-management'
-    | '/super-admin/websocket-events'
-    | '/super-admin'
-    | '/super-admin/category'
-    | '/super-admin/grade'
-    | '/super-admin/learning-path'
-    | '/super-admin/question'
-    | '/super-admin/questiontype'
-    | '/super-admin/quizepack'
-    | '/super-admin/student-verification'
     | '/dashboard/check-health'
     | '/dashboard/forbidden'
     | '/dashboard/profile'
@@ -495,19 +430,6 @@ export interface FileRouteTypes {
     | '/_domain/auth/login'
     | '/_domain/auth/register'
     | '/_domain/auth/reset-password'
-    | '/_domain/super-admin/check-health'
-    | '/_domain/super-admin/profile'
-    | '/_domain/super-admin/roles-permissions'
-    | '/_domain/super-admin/users-management'
-    | '/_domain/super-admin/websocket-events'
-    | '/_domain/super-admin/'
-    | '/_domain/super-admin/_category/category'
-    | '/_domain/super-admin/_grade/grade'
-    | '/_domain/super-admin/_learningpath/learning-path'
-    | '/_domain/super-admin/_question/question'
-    | '/_domain/super-admin/_questiontype/questiontype'
-    | '/_domain/super-admin/_quizpack/quizepack'
-    | '/_domain/super-admin/_student-verification/student-verification'
     | '/_domain/dashboard/check-health'
     | '/_domain/dashboard/forbidden'
     | '/_domain/dashboard/profile'
@@ -587,15 +509,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DomainDashboardIndexRouteImport
       parentRoute: typeof DomainDashboardRoute
     }
-    '/_domain/super-admin/websocket-events': {
-      id: '/_domain/super-admin/websocket-events'
-      path: '/websocket-events'
-      fullPath: '/super-admin/websocket-events'
-      preLoaderRoute: typeof DomainSuperAdminWebsocketEventsRouteImport
-      parentRoute: typeof DomainSuperAdminRoute
-    }
-    '/_domain/super-admin/users-management': {
-      id: '/_domain/super-admin/users-management'
     '/_domain/dashboard/users-management': {
       id: '/_domain/dashboard/users-management'
       path: '/users-management'
@@ -889,4 +802,4 @@ const rootRouteChildren: RootRouteChildren = {
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()}
+  ._addFileTypes<FileRouteTypes>()
