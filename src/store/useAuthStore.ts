@@ -12,6 +12,9 @@ interface AuthState {
   loadUser: () => Promise<void>
 }
 
+// One in-flight /auth/load-user at a time (App mount + route guards share it).
+let loadUserPromise: Promise<void> | null = null
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
@@ -20,18 +23,22 @@ export const useAuthStore = create<AuthState>()(
       isLoading: true,
       setAuth: (user) => set({ user, isAuthenticated: true, isLoading: false }),
       clearAuth: () => set({ user: null, isAuthenticated: false, isLoading: false }),
-      loadUser: async () => {
-        try {
-          const result = await authApi.loadUser()
-          if (result.success && result.data) {
-            set({ user: result.data, isAuthenticated: true, isLoading: false })
-          } else {
+      loadUser: () => {
+        loadUserPromise ??= (async () => {
+          try {
+            const result = await authApi.loadUser()
+            if (result.success && result.data) {
+              set({ user: result.data, isAuthenticated: true, isLoading: false })
+            } else {
+              set({ user: null, isAuthenticated: false, isLoading: false })
+            }
+          } catch {
             set({ user: null, isAuthenticated: false, isLoading: false })
+          } finally {
+            loadUserPromise = null
           }
-        } catch (error) {
-          console.error('Failed to load user:', error)
-          set({ user: null, isAuthenticated: false, isLoading: false })
-        }
+        })()
+        return loadUserPromise
       },
     }),
     {
@@ -43,3 +50,15 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 )
+
+/**
+ * Resolves the session for route guards (`beforeLoad`). The first call after a
+ * page load verifies the cookie session with the API; later calls reuse the
+ * store. Returns the signed-in user or null.
+ */
+export async function ensureSession(): Promise<User | null> {
+  const state = useAuthStore.getState()
+  if (state.isLoading) await state.loadUser()
+  const { user, isAuthenticated } = useAuthStore.getState()
+  return isAuthenticated ? user : null
+}
