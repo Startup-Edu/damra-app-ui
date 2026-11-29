@@ -8,19 +8,47 @@ import { Input } from '@/components/ui/input'
 import { Loader2, Mail, Lock, Sun, Moon, ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import { useAuthStore } from '@/store/useAuthStore'
 import { Label } from '@/components/ui/label'
-import { authApi } from '@/api/auth'
+import { apiErrorCode, authApi } from '@/api/auth'
 import { useTheme } from '@/components/theme-provider'
+import { redirectIfAuthenticated, safeRedirectPath } from '@/lib/route-guards'
+import { getGreeting } from '@/lib/greeting'
 
-type LoginSearch = { verified?: boolean }
+/** Login refusals that mean "your account isn't ready", not "wrong password". */
+const ACCOUNT_STATE = {
+  EMAIL_NOT_VERIFIED: {
+    title: 'Verify your email first',
+    body: 'Open the verification link we emailed you. It is valid for 24 hours.',
+  },
+  APPROVAL_PENDING: {
+    title: 'Your account is awaiting approval',
+    body: 'An administrator is reviewing your teacher account. We will email you as soon as it is approved.',
+  },
+  APPROVAL_REJECTED: {
+    title: 'Your account was not approved',
+    body: '',
+  },
+  ROLE_NOT_ALLOWED: {
+    title: 'This account cannot use the dashboard',
+    body: 'Student accounts sign in through the Damra mobile app.',
+  },
+} as const
+type AccountStateCode = keyof typeof ACCOUNT_STATE
+
+type LoginSearch = { verified?: boolean; redirect?: string }
 
 export const Route = createFileRoute('/_domain/auth/login')({
-  // The API redirects here after email verification with ?verified=true|false
+  // The API redirects here after email verification with ?verified=true|false;
+  // route guards add ?redirect=<path> so users return where they were.
   validateSearch: (search: Record<string, unknown>): LoginSearch => {
     const v = search.verified
-    if (v === true || v === 'true') return { verified: true }
-    if (v === false || v === 'false') return { verified: false }
-    return {}
+    const redirect = safeRedirectPath(search.redirect)
+    return {
+      ...(v === true || v === 'true' ? { verified: true } : {}),
+      ...(v === false || v === 'false' ? { verified: false } : {}),
+      ...(redirect ? { redirect } : {}),
+    }
   },
+  beforeLoad: redirectIfAuthenticated,
   component: LoginPage,
 })
 
@@ -33,23 +61,9 @@ function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [greeting, setGreeting] = useState('Welcome back')
+  const [greeting] = useState(() => getGreeting())
 
-  // Dynamic Greeting Logic
-  useEffect(() => {
-    const hour = new Date().getHours()
-    if (hour >= 5 && hour < 12) {
-      setGreeting('Good morning')
-    } else if (hour >= 12 && hour < 17) {
-      setGreeting('Good afternoon')
-    } else if (hour >= 17 && hour < 22) {
-      setGreeting('Good evening')
-    } else {
-      setGreeting('Welcome back') // Late night fallback
-    }
-  }, [])
-
-  const { verified } = Route.useSearch()
+  const { verified, redirect } = Route.useSearch()
 
   // Show the outcome of the email-verification redirect once, then clean the URL.
   useEffect(() => {
@@ -59,10 +73,17 @@ function LoginPage() {
     } else {
       toast.error('Verification failed', { description: 'This verification link is invalid or has expired.' })
     }
-    navigate({ to: '/auth/login', search: {}, replace: true })
+    navigate({ to: '/auth/login', search: (prev) => ({ ...prev, verified: undefined }), replace: true })
   }, [verified, navigate])
 
   const toggleTheme = () => setTheme(isDark ? 'light' : 'dark')
+
+  const [blocked, setBlocked] = useState<{ code: AccountStateCode; message: string } | null>(null)
+  const resend = useMutation({
+    mutationFn: (to: string) => authApi.resendVerification(to),
+    onSuccess: () => toast.success('If the account still needs verification, a new link is on its way.'),
+    onError: (err: Error) => toast.error(err.message),
+  })
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: { email: string; password: string }) => {
@@ -74,9 +95,16 @@ function LoginPage() {
       })
       
       setAuth(data.data)
-      navigate({ to: '/super-admin' }) 
+      if (redirect) navigate({ href: redirect, replace: true })
+      else navigate({ to: '/dashboard', replace: true })
     },
     onError: (error) => {
+      const code = apiErrorCode(error)
+      // Account-state refusals get an explanatory panel instead of a toast.
+      if (code && code in ACCOUNT_STATE) {
+        setBlocked({ code: code as AccountStateCode, message: error.message })
+        return
+      }
       toast.error('Authentication Failed', {
         description: error.message,
       })
@@ -85,6 +113,7 @@ function LoginPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    setBlocked(null)
     loginMutation.mutate({ email, password })
   }
 
@@ -129,6 +158,29 @@ function LoginPage() {
                 Enter your credentials to access your account
               </p>
             </div>
+
+            {blocked && (
+              <div
+                role="alert"
+                className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-950 dark:text-amber-100"
+              >
+                <p className="text-sm font-semibold">{ACCOUNT_STATE[blocked.code].title}</p>
+                <p className="text-xs">{blocked.code === 'APPROVAL_REJECTED' ? blocked.message : ACCOUNT_STATE[blocked.code].body}</p>
+                {blocked.code === 'EMAIL_NOT_VERIFIED' && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-8"
+                    disabled={resend.isPending || !email}
+                    onClick={() => resend.mutate(email)}
+                  >
+                    {resend.isPending && <Loader2 className="mr-2 size-3.5 animate-spin" />}
+                    Resend verification email
+                  </Button>
+                )}
+              </div>
+            )}
 
             {/* Inner Form Container */}
             <div>

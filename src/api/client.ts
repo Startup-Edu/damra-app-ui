@@ -95,6 +95,54 @@ async function send(path: string, init: RequestInit, params?: Record<string, str
   }
 }
 
+/** Sends with the shared 401 → refresh → retry-once policy. */
+async function sendWithRefresh(path: string, init: RequestInit, params?: Record<string, string>): Promise<Response> {
+  let response = await send(path, init, params)
+  if (response.status === 401 && !NO_REFRESH_PATHS.some((p) => path.startsWith(p))) {
+    if (await refreshSession()) {
+      response = await send(path, init, params)
+    }
+    if (response.status === 401) onUnauthorized?.()
+  }
+  return response
+}
+
+/** `filename*=UTF-8''…` or `filename="…"` from a Content-Disposition header. */
+export function filenameFromDisposition(header: string | null): string | undefined {
+  if (!header) return undefined
+  const star = /filename\*=UTF-8''([^;]+)/i.exec(header)
+  if (star) {
+    try {
+      return decodeURIComponent(star[1].trim())
+    } catch {
+      /* fall through to the plain form */
+    }
+  }
+  const plain = /filename="?([^";]+)"?/i.exec(header)
+  return plain?.[1].trim()
+}
+
+/** GET a file (CSV export…) and hand it to the browser as a download. */
+async function download(path: string, options: RequestOptions & { fallbackName?: string } = {}): Promise<string> {
+  const { params, headers, fallbackName = 'download', ...rest } = options
+  const response = await sendWithRefresh(path, { ...rest, method: 'GET', headers: { ...headers } }, params)
+  if (!response.ok) {
+    const data = await parseBody(response)
+    throw new ApiError(errorMessage(data, response.status), response.status, data)
+  }
+  const filename = filenameFromDisposition(response.headers.get('content-disposition')) ?? fallbackName
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 0)
+  return filename
+}
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { params, headers, body, ...rest } = options
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData
@@ -106,14 +154,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     headers: isForm ? { ...headers } : { 'Content-Type': 'application/json', ...headers },
   }
 
-  let response = await send(path, init, params)
-
-  if (response.status === 401 && !NO_REFRESH_PATHS.some((p) => path.startsWith(p))) {
-    if (await refreshSession()) {
-      response = await send(path, init, params)
-    }
-    if (response.status === 401) onUnauthorized?.()
-  }
+  const response = await sendWithRefresh(path, init, params)
 
   const data = await parseBody(response)
   if (!response.ok) {
@@ -133,6 +174,7 @@ export const apiClient = {
     request<T>(path, { ...options, method: 'PATCH', body: body ? JSON.stringify(body) : undefined }),
   delete: <T>(path: string, options?: RequestOptions) =>
     request<T>(path, { ...options, method: 'DELETE' }),
+  download,
   upload: <T>(path: string, formData: FormData, options?: RequestOptions) =>
     request<T>(path, { ...options, method: 'POST', body: formData }),
 }

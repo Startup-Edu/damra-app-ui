@@ -38,6 +38,12 @@
     --chart-3: oklch(0.666 0.179 58.318);
     --chart-4: oklch(0.555 0.163 48.998);
     --chart-5: oklch(0.473 0.137 46.201);
+    /* Data-viz roles (dataviz reference palette); categorical slots in fixed order. */
+    --viz-1: #2a78d6;
+    --viz-2: #eb6834;
+    --viz-grid: #e1e0d9;
+    --viz-axis: #c3c2b7;
+    --viz-muted: #898781;
     --radius: 0.625rem;
     --sidebar: oklch(0.975 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
@@ -79,6 +85,12 @@
     --chart-3: oklch(0.666 0.179 58.318);
     --chart-4: oklch(0.555 0.163 48.998);
     --chart-5: oklch(0.473 0.137 46.201);
+    /* Data-viz roles (dataviz reference palette, stepped for the dark surface); categorical slots in fixed order. */
+    --viz-1: #3987e5;
+    --viz-2: #d95926;
+    --viz-grid: #2c2c2a;
+    --viz-axis: #383835;
+    --viz-muted: #898781;
     --sidebar: oklch(0.18 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.795 0.184 86.047);

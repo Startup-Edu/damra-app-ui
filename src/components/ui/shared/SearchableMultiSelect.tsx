@@ -16,7 +16,7 @@ export interface SearchableOption {
   label: string
   description?: string
   disabled?: boolean
-  [key: string]: any
+  [key: string]: unknown
 }
 
 export type MultiSortableOptionProp =
@@ -128,7 +128,7 @@ export function SearchableMultiSelect({
       })
       return () => cancelAnimationFrame(raf)
     }
-  }, [open, scrollElement, searchQuery, filteredOptions.length])
+  }, [open, scrollElement, searchQuery, filteredOptions.length, rowVirtualizer])
 
   // Prevent Radix Dialog / parent scroll lock (e.g. react-remove-scroll) from suppressing wheel/touch scrolling
   React.useEffect(() => {

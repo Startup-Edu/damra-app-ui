@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useOnChange } from '@/hooks/use-on-change'
 import {
   Calendar as IconCalendar,
   ChevronLeft,
@@ -252,13 +253,13 @@ export function DateRangePicker({
   })
 
   // Synchronize internal state when value or open changes
-  React.useEffect(() => {
+  useOnChange([normalizedValue, isOpen], () => {
     setInternalRange(normalizedValue)
     if (normalizedValue?.from) {
       setViewDate(normalizedValue.from)
     }
     setViewMode('days')
-  }, [normalizedValue, isOpen])
+  })
 
   // Navigation handlers
   const handlePrevMonth = () => {

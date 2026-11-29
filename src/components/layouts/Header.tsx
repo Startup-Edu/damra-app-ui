@@ -1,5 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Bell, UserCircle, LogOut, User, PanelLeft, Sun, Moon } from 'lucide-react' 
+import { useQueryClient } from '@tanstack/react-query'
+import { UserCircle, LogOut, User, PanelLeft, Sun, Moon } from 'lucide-react'
 import { useLayoutStore } from '@/store/useLayoutStore'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useTheme } from '@/components/theme-provider'
@@ -16,6 +17,7 @@ import {
 // 1. Named Export
 export function Header() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const toggleSidebar = useLayoutStore((state) => state.toggleSidebar)
   const { theme, setTheme } = useTheme()
   const isDark = theme === 'dark'
@@ -29,8 +31,10 @@ export function Header() {
     } catch (error) {
       console.error('Backend logout failed:', error)
     }
-    clearAuth() 
-    navigate({ to: '/auth/login' }) 
+    // Drop every cached response so the next account can't see this one's data.
+    queryClient.clear()
+    clearAuth()
+    navigate({ to: '/auth/login' })
   }
 
   const toggleTheme = () => setTheme(isDark ? 'light' : 'dark')
@@ -62,15 +66,6 @@ export function Header() {
             {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </button>
 
-          {/* Notifications */}
-          <button 
-            type="button"
-            aria-label="View notifications"
-            className="p-2 text-muted-foreground hover:text-foreground transition-[transform,color] duration-160 ease-[var(--ease-out)] active:scale-[0.95] rounded-md"
-          >
-            <Bell className="size-5" />
-          </button>
-          
           <div className="h-6 w-px bg-border" aria-hidden="true" />
           
           {/* User Dropdown Menu */}
@@ -100,7 +95,7 @@ export function Header() {
               
               {/* Profile Link */}
               <DropdownMenuItem asChild className="cursor-pointer font-medium">
-                <Link to="/super-admin/profile" className="flex items-center w-full">
+                <Link to="/dashboard/profile" className="flex items-center w-full">
                   <User className="mr-2 size-4" />
                   <span>My Profile</span>
                 </Link>

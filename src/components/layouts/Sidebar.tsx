@@ -1,58 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import { LayoutDashboard, Users, GraduationCap, Shield, ShieldCheck, X, PanelsTopLeft, FolderTree, Layers, BookOpen, FileQuestion, HelpCircle, UserCheck,Radio, type LucideIcon } from 'lucide-react'
+import { X, PanelsTopLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useLayoutStore } from '@/store/useLayoutStore'
+import { useAuthStore } from '@/store/useAuthStore'
 import { ScrollArea } from '@/components/ui/scroll-area'
-
-interface NavItem {
-  name: string
-  href: string
-  icon: LucideIcon
-}
-
-interface NavGroup {
-  groupName?: string
-  items: NavItem[]
-}
-
-const navigationGroups: NavGroup[] = [
-  {
-    items: [
-      { name: 'Dashboard', href: '/super-admin', icon: LayoutDashboard },
-    ]
-  },
-  {
-    groupName: 'Data and Set-Up',
-    items: [
-      { name: 'Category', href: '/super-admin/category', icon: FolderTree },
-      { name: 'Grade', href: '/super-admin/grade', icon: GraduationCap },
-      { name: 'Question Type', href: '/super-admin/questiontype', icon: FileQuestion },
-      { name: 'Question', href: '/super-admin/question', icon: HelpCircle },
-      { name: 'Quiz Package', href: '/super-admin/quizepack', icon: BookOpen },
-      { name: 'Learning Path', href: '/super-admin/learning-path', icon: Layers },
-    ]
-  },
-  {
-    groupName: 'Authentication',
-    items: [
-      { name: 'Users Management', href: '/super-admin/users-management', icon: Users },
-      { name: 'Student Verifications', href: '/super-admin/student-verification', icon: UserCheck },
-      { name: 'Roles & Permission', href: '/super-admin/roles-permissions', icon: ShieldCheck },
-    ]
-  },
-  {
-    groupName: 'System',
-    items: [
-      { name: 'Admin Portal', href: '/admin', icon: Shield },
-      { name: 'WebSocket Live Events', href: '/super-admin/websocket-events', icon: Radio },
-      { name: 'Check Health', href: '/super-admin/check-health', icon: Shield },
-      { name: 'Teacher Portal', href: '/teacher', icon: GraduationCap },
-    ]
-  }
-]
+import { visibleNavigation } from './navigation'
 
 export function Sidebar() {
   const { isSidebarOpen, setSidebarOpen } = useLayoutStore()
+  const user = useAuthStore((s) => s.user)
+  const navigationGroups = visibleNavigation(user)
 
   return (
     <>
@@ -103,8 +60,8 @@ export function Sidebar() {
                 {group.items.map((item) => (
                   <Link
                     key={item.name}
-                    to={item.href as any}
-                    activeOptions={{ exact: item.href === '/super-admin' }}
+                    to={item.href}
+                    activeOptions={{ exact: item.href === '/dashboard' }}
                     className={cn(
                       "group flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium transition-[transform,background-color,color,border-color,box-shadow] duration-160 ease-[var(--ease-out)] active:scale-[0.98]",
                       !isSidebarOpen && "lg:justify-center lg:px-2"

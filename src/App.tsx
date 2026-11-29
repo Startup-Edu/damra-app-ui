@@ -6,7 +6,8 @@ import { ApiError, setUnauthorizedHandler } from '@/api/client'
 import { routeTree } from './routeTree.gen'
 import { ThemeProvider } from '@/components/theme-provider' 
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { Toaster } from '@/components/ui/sonner' // Import your new Toaster
+import { Toaster } from '@/components/ui/sonner'
+import { PendingPage } from '@/components/status-page'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -20,7 +21,13 @@ const queryClient = new QueryClient({
     },
   },
 })
-const router = createRouter({ routeTree })
+const router = createRouter({
+  routeTree,
+  // Shown while beforeLoad guards (session check) and lazy route chunks resolve.
+  defaultPendingComponent: PendingPage,
+  defaultPendingMs: 300,
+  defaultPreload: 'intent',
+})
 
 // Session could not be refreshed: drop local auth state; route guards redirect to login.
 setUnauthorizedHandler(() => {

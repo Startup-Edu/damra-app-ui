@@ -6,6 +6,10 @@
       "destination": "https://damra-app-06cff02566f9.herokuapp.com/api/:path*"
     },
     {
+      "source": "/uploads/:path*",
+      "destination": "https://damra-app-06cff02566f9.herokuapp.com/uploads/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
