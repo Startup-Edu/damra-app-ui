@@ -10,6 +10,7 @@ export interface DateRangeFilterProps {
   onChange: (value: DateRangeValue | undefined) => void
   className?: string
   triggerClassName?: string
+  placeholder?: string
 }
 
 export function DateRangeFilter({
@@ -17,12 +18,13 @@ export function DateRangeFilter({
   onChange,
   className,
   triggerClassName = 'w-[230px] h-9 text-xs',
+  placeholder = 'Submitted Date',
 }: DateRangeFilterProps) {
   return (
     <DateRangePicker
       value={value}
       onChange={onChange}
-      placeholder="Submitted Date"
+      placeholder={placeholder}
       align="start"
       className={className}
       triggerClassName={triggerClassName}

@@ -18,7 +18,10 @@ import {
 import { DeleteModal } from '@/components/ui/delete-modal'
 import { TableEmptyStateRow, TableToolbar, DataTablePagination } from '@/components/ui/shared'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { Plus } from 'lucide-react'
+import { Plus, Wallet } from 'lucide-react'
+import { can } from '@/lib/permissions'
+import { useAuthStore } from '@/store/useAuthStore'
+import { WalletSheet } from './_ledger/_components/WalletSheet'
 import { ActionButton } from '@/components/ui/action-button'
 import { useUsersQuery, useDeleteUserMutation } from './_user/_hooks/useUsers'
 import type { UserItem } from './_user/_types/users.types'
@@ -31,6 +34,10 @@ export const Route = createFileRoute('/_domain/dashboard/users-management')({
 })
 
 function UsersManagementPage() {
+  const me = useAuthStore((s) => s.user)
+  const canReadWallets = can(me, 'read:wallets')
+  const canAdjustWallets = can(me, 'update:wallets')
+  const [walletUser, setWalletUser] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [limit] = useState(10)
   const [search, setSearch] = useState('')
@@ -231,6 +238,9 @@ function UsersManagementPage() {
                       {/* Actions Column */}
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
+                          {canReadWallets && (
+                            <ActionButton actionType="view" icon={Wallet} tooltip="Wallet" onClick={() => setWalletUser(user.id)} />
+                          )}
                           <ActionButton
                             actionType="edit"
                             tooltip="Edit User"
@@ -267,6 +277,8 @@ function UsersManagementPage() {
 
       {/* User Create/Edit Dialog Form */}
       <UserDialog open={dialogOpen} onOpenChange={setDialogOpen} user={activeUser} />
+
+      <WalletSheet userId={walletUser} onOpenChange={(o) => !o && setWalletUser(null)} canAdjust={canAdjustWallets} />
 
       {/* User Delete Confirmation Dialog */}
       <DeleteModal

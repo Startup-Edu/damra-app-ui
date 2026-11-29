@@ -26,16 +26,20 @@ import { Route as DomainAuthLoginRouteImport } from './routes/_domain/auth/login
 import { Route as DomainAuthForgetPasswordRouteImport } from './routes/_domain/auth/forget-password'
 import { Route as DomainDashboardTeacherApplicationTeacherApplicationsRouteImport } from './routes/_domain/dashboard/_teacher-application/teacher-applications'
 import { Route as DomainDashboardStudentVerificationStudentVerificationRouteImport } from './routes/_domain/dashboard/_student-verification/student-verification'
+import { Route as DomainDashboardSettingsSettingsRouteImport } from './routes/_domain/dashboard/_settings/settings'
 import { Route as DomainDashboardSchoolSchoolsRouteImport } from './routes/_domain/dashboard/_school/schools'
+import { Route as DomainDashboardReportReportsRouteImport } from './routes/_domain/dashboard/_report/reports'
 import { Route as DomainDashboardQuizpackQuizPackagesRouteImport } from './routes/_domain/dashboard/_quizpack/quiz-packages'
 import { Route as DomainDashboardQuestiontypeQuestionTypesRouteImport } from './routes/_domain/dashboard/_questiontype/question-types'
 import { Route as DomainDashboardQuestionQuestionRouteImport } from './routes/_domain/dashboard/_question/question'
+import { Route as DomainDashboardLedgerCoinLedgerRouteImport } from './routes/_domain/dashboard/_ledger/coin-ledger'
 import { Route as DomainDashboardLearningpathLearningPathRouteImport } from './routes/_domain/dashboard/_learningpath/learning-path'
 import { Route as DomainDashboardGradeGradeRouteImport } from './routes/_domain/dashboard/_grade/grade'
 import { Route as DomainDashboardExamExamsRouteImport } from './routes/_domain/dashboard/_exam/exams'
 import { Route as DomainDashboardContestContestsRouteImport } from './routes/_domain/dashboard/_contest/contests'
 import { Route as DomainDashboardCategoryCategoryRouteImport } from './routes/_domain/dashboard/_category/category'
 import { Route as DomainDashboardBattleBattlesRouteImport } from './routes/_domain/dashboard/_battle/battles'
+import { Route as DomainDashboardAuditLogAuditLogsRouteImport } from './routes/_domain/dashboard/_audit-log/audit-logs'
 import { Route as DomainDashboardExamExamsExamIdRouteImport } from './routes/_domain/dashboard/_exam/exams_.$examId'
 import { Route as DomainDashboardContestContestsContestIdRouteImport } from './routes/_domain/dashboard/_contest/contests_.$contestId'
 import { Route as DomainDashboardBattleBattlesBattleIdRouteImport } from './routes/_domain/dashboard/_battle/battles_.$battleId'
@@ -132,10 +136,22 @@ const DomainDashboardStudentVerificationStudentVerificationRoute =
     path: '/student-verification',
     getParentRoute: () => DomainDashboardRoute,
   } as any)
+const DomainDashboardSettingsSettingsRoute =
+  DomainDashboardSettingsSettingsRouteImport.update({
+    id: '/_settings/settings',
+    path: '/settings',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
 const DomainDashboardSchoolSchoolsRoute =
   DomainDashboardSchoolSchoolsRouteImport.update({
     id: '/_school/schools',
     path: '/schools',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
+const DomainDashboardReportReportsRoute =
+  DomainDashboardReportReportsRouteImport.update({
+    id: '/_report/reports',
+    path: '/reports',
     getParentRoute: () => DomainDashboardRoute,
   } as any)
 const DomainDashboardQuizpackQuizPackagesRoute =
@@ -154,6 +170,12 @@ const DomainDashboardQuestionQuestionRoute =
   DomainDashboardQuestionQuestionRouteImport.update({
     id: '/_question/question',
     path: '/question',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
+const DomainDashboardLedgerCoinLedgerRoute =
+  DomainDashboardLedgerCoinLedgerRouteImport.update({
+    id: '/_ledger/coin-ledger',
+    path: '/coin-ledger',
     getParentRoute: () => DomainDashboardRoute,
   } as any)
 const DomainDashboardLearningpathLearningPathRoute =
@@ -192,6 +214,12 @@ const DomainDashboardBattleBattlesRoute =
     path: '/battles',
     getParentRoute: () => DomainDashboardRoute,
   } as any)
+const DomainDashboardAuditLogAuditLogsRoute =
+  DomainDashboardAuditLogAuditLogsRouteImport.update({
+    id: '/_audit-log/audit-logs',
+    path: '/audit-logs',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
 const DomainDashboardExamExamsExamIdRoute =
   DomainDashboardExamExamsExamIdRouteImport.update({
     id: '/_exam/exams_/$examId',
@@ -227,16 +255,20 @@ export interface FileRoutesByFullPath {
   '/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
   '/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
   '/dashboard/': typeof DomainDashboardIndexRoute
+  '/dashboard/audit-logs': typeof DomainDashboardAuditLogAuditLogsRoute
   '/dashboard/battles': typeof DomainDashboardBattleBattlesRoute
   '/dashboard/category': typeof DomainDashboardCategoryCategoryRoute
   '/dashboard/contests': typeof DomainDashboardContestContestsRoute
   '/dashboard/exams': typeof DomainDashboardExamExamsRoute
   '/dashboard/grade': typeof DomainDashboardGradeGradeRoute
   '/dashboard/learning-path': typeof DomainDashboardLearningpathLearningPathRoute
+  '/dashboard/coin-ledger': typeof DomainDashboardLedgerCoinLedgerRoute
   '/dashboard/question': typeof DomainDashboardQuestionQuestionRoute
   '/dashboard/question-types': typeof DomainDashboardQuestiontypeQuestionTypesRoute
   '/dashboard/quiz-packages': typeof DomainDashboardQuizpackQuizPackagesRoute
+  '/dashboard/reports': typeof DomainDashboardReportReportsRoute
   '/dashboard/schools': typeof DomainDashboardSchoolSchoolsRoute
+  '/dashboard/settings': typeof DomainDashboardSettingsSettingsRoute
   '/dashboard/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
   '/dashboard/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
   '/dashboard/battles/$battleId': typeof DomainDashboardBattleBattlesBattleIdRoute
@@ -258,16 +290,20 @@ export interface FileRoutesByTo {
   '/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
   '/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
   '/dashboard': typeof DomainDashboardIndexRoute
+  '/dashboard/audit-logs': typeof DomainDashboardAuditLogAuditLogsRoute
   '/dashboard/battles': typeof DomainDashboardBattleBattlesRoute
   '/dashboard/category': typeof DomainDashboardCategoryCategoryRoute
   '/dashboard/contests': typeof DomainDashboardContestContestsRoute
   '/dashboard/exams': typeof DomainDashboardExamExamsRoute
   '/dashboard/grade': typeof DomainDashboardGradeGradeRoute
   '/dashboard/learning-path': typeof DomainDashboardLearningpathLearningPathRoute
+  '/dashboard/coin-ledger': typeof DomainDashboardLedgerCoinLedgerRoute
   '/dashboard/question': typeof DomainDashboardQuestionQuestionRoute
   '/dashboard/question-types': typeof DomainDashboardQuestiontypeQuestionTypesRoute
   '/dashboard/quiz-packages': typeof DomainDashboardQuizpackQuizPackagesRoute
+  '/dashboard/reports': typeof DomainDashboardReportReportsRoute
   '/dashboard/schools': typeof DomainDashboardSchoolSchoolsRoute
+  '/dashboard/settings': typeof DomainDashboardSettingsSettingsRoute
   '/dashboard/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
   '/dashboard/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
   '/dashboard/battles/$battleId': typeof DomainDashboardBattleBattlesBattleIdRoute
@@ -291,16 +327,20 @@ export interface FileRoutesById {
   '/_domain/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
   '/_domain/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
   '/_domain/dashboard/': typeof DomainDashboardIndexRoute
+  '/_domain/dashboard/_audit-log/audit-logs': typeof DomainDashboardAuditLogAuditLogsRoute
   '/_domain/dashboard/_battle/battles': typeof DomainDashboardBattleBattlesRoute
   '/_domain/dashboard/_category/category': typeof DomainDashboardCategoryCategoryRoute
   '/_domain/dashboard/_contest/contests': typeof DomainDashboardContestContestsRoute
   '/_domain/dashboard/_exam/exams': typeof DomainDashboardExamExamsRoute
   '/_domain/dashboard/_grade/grade': typeof DomainDashboardGradeGradeRoute
   '/_domain/dashboard/_learningpath/learning-path': typeof DomainDashboardLearningpathLearningPathRoute
+  '/_domain/dashboard/_ledger/coin-ledger': typeof DomainDashboardLedgerCoinLedgerRoute
   '/_domain/dashboard/_question/question': typeof DomainDashboardQuestionQuestionRoute
   '/_domain/dashboard/_questiontype/question-types': typeof DomainDashboardQuestiontypeQuestionTypesRoute
   '/_domain/dashboard/_quizpack/quiz-packages': typeof DomainDashboardQuizpackQuizPackagesRoute
+  '/_domain/dashboard/_report/reports': typeof DomainDashboardReportReportsRoute
   '/_domain/dashboard/_school/schools': typeof DomainDashboardSchoolSchoolsRoute
+  '/_domain/dashboard/_settings/settings': typeof DomainDashboardSettingsSettingsRoute
   '/_domain/dashboard/_student-verification/student-verification': typeof DomainDashboardStudentVerificationStudentVerificationRoute
   '/_domain/dashboard/_teacher-application/teacher-applications': typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
   '/_domain/dashboard/_battle/battles_/$battleId': typeof DomainDashboardBattleBattlesBattleIdRoute
@@ -325,16 +365,20 @@ export interface FileRouteTypes {
     | '/dashboard/roles-permissions'
     | '/dashboard/users-management'
     | '/dashboard/'
+    | '/dashboard/audit-logs'
     | '/dashboard/battles'
     | '/dashboard/category'
     | '/dashboard/contests'
     | '/dashboard/exams'
     | '/dashboard/grade'
     | '/dashboard/learning-path'
+    | '/dashboard/coin-ledger'
     | '/dashboard/question'
     | '/dashboard/question-types'
     | '/dashboard/quiz-packages'
+    | '/dashboard/reports'
     | '/dashboard/schools'
+    | '/dashboard/settings'
     | '/dashboard/student-verification'
     | '/dashboard/teacher-applications'
     | '/dashboard/battles/$battleId'
@@ -356,16 +400,20 @@ export interface FileRouteTypes {
     | '/dashboard/roles-permissions'
     | '/dashboard/users-management'
     | '/dashboard'
+    | '/dashboard/audit-logs'
     | '/dashboard/battles'
     | '/dashboard/category'
     | '/dashboard/contests'
     | '/dashboard/exams'
     | '/dashboard/grade'
     | '/dashboard/learning-path'
+    | '/dashboard/coin-ledger'
     | '/dashboard/question'
     | '/dashboard/question-types'
     | '/dashboard/quiz-packages'
+    | '/dashboard/reports'
     | '/dashboard/schools'
+    | '/dashboard/settings'
     | '/dashboard/student-verification'
     | '/dashboard/teacher-applications'
     | '/dashboard/battles/$battleId'
@@ -388,16 +436,20 @@ export interface FileRouteTypes {
     | '/_domain/dashboard/roles-permissions'
     | '/_domain/dashboard/users-management'
     | '/_domain/dashboard/'
+    | '/_domain/dashboard/_audit-log/audit-logs'
     | '/_domain/dashboard/_battle/battles'
     | '/_domain/dashboard/_category/category'
     | '/_domain/dashboard/_contest/contests'
     | '/_domain/dashboard/_exam/exams'
     | '/_domain/dashboard/_grade/grade'
     | '/_domain/dashboard/_learningpath/learning-path'
+    | '/_domain/dashboard/_ledger/coin-ledger'
     | '/_domain/dashboard/_question/question'
     | '/_domain/dashboard/_questiontype/question-types'
     | '/_domain/dashboard/_quizpack/quiz-packages'
+    | '/_domain/dashboard/_report/reports'
     | '/_domain/dashboard/_school/schools'
+    | '/_domain/dashboard/_settings/settings'
     | '/_domain/dashboard/_student-verification/student-verification'
     | '/_domain/dashboard/_teacher-application/teacher-applications'
     | '/_domain/dashboard/_battle/battles_/$battleId'
@@ -534,11 +586,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DomainDashboardStudentVerificationStudentVerificationRouteImport
       parentRoute: typeof DomainDashboardRoute
     }
+    '/_domain/dashboard/_settings/settings': {
+      id: '/_domain/dashboard/_settings/settings'
+      path: '/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof DomainDashboardSettingsSettingsRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
     '/_domain/dashboard/_school/schools': {
       id: '/_domain/dashboard/_school/schools'
       path: '/schools'
       fullPath: '/dashboard/schools'
       preLoaderRoute: typeof DomainDashboardSchoolSchoolsRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
+    '/_domain/dashboard/_report/reports': {
+      id: '/_domain/dashboard/_report/reports'
+      path: '/reports'
+      fullPath: '/dashboard/reports'
+      preLoaderRoute: typeof DomainDashboardReportReportsRouteImport
       parentRoute: typeof DomainDashboardRoute
     }
     '/_domain/dashboard/_quizpack/quiz-packages': {
@@ -560,6 +626,13 @@ declare module '@tanstack/react-router' {
       path: '/question'
       fullPath: '/dashboard/question'
       preLoaderRoute: typeof DomainDashboardQuestionQuestionRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
+    '/_domain/dashboard/_ledger/coin-ledger': {
+      id: '/_domain/dashboard/_ledger/coin-ledger'
+      path: '/coin-ledger'
+      fullPath: '/dashboard/coin-ledger'
+      preLoaderRoute: typeof DomainDashboardLedgerCoinLedgerRouteImport
       parentRoute: typeof DomainDashboardRoute
     }
     '/_domain/dashboard/_learningpath/learning-path': {
@@ -602,6 +675,13 @@ declare module '@tanstack/react-router' {
       path: '/battles'
       fullPath: '/dashboard/battles'
       preLoaderRoute: typeof DomainDashboardBattleBattlesRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
+    '/_domain/dashboard/_audit-log/audit-logs': {
+      id: '/_domain/dashboard/_audit-log/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/dashboard/audit-logs'
+      preLoaderRoute: typeof DomainDashboardAuditLogAuditLogsRouteImport
       parentRoute: typeof DomainDashboardRoute
     }
     '/_domain/dashboard/_exam/exams_/$examId': {
@@ -653,16 +733,20 @@ interface DomainDashboardRouteChildren {
   DomainDashboardRolesPermissionsRoute: typeof DomainDashboardRolesPermissionsRoute
   DomainDashboardUsersManagementRoute: typeof DomainDashboardUsersManagementRoute
   DomainDashboardIndexRoute: typeof DomainDashboardIndexRoute
+  DomainDashboardAuditLogAuditLogsRoute: typeof DomainDashboardAuditLogAuditLogsRoute
   DomainDashboardBattleBattlesRoute: typeof DomainDashboardBattleBattlesRoute
   DomainDashboardCategoryCategoryRoute: typeof DomainDashboardCategoryCategoryRoute
   DomainDashboardContestContestsRoute: typeof DomainDashboardContestContestsRoute
   DomainDashboardExamExamsRoute: typeof DomainDashboardExamExamsRoute
   DomainDashboardGradeGradeRoute: typeof DomainDashboardGradeGradeRoute
   DomainDashboardLearningpathLearningPathRoute: typeof DomainDashboardLearningpathLearningPathRoute
+  DomainDashboardLedgerCoinLedgerRoute: typeof DomainDashboardLedgerCoinLedgerRoute
   DomainDashboardQuestionQuestionRoute: typeof DomainDashboardQuestionQuestionRoute
   DomainDashboardQuestiontypeQuestionTypesRoute: typeof DomainDashboardQuestiontypeQuestionTypesRoute
   DomainDashboardQuizpackQuizPackagesRoute: typeof DomainDashboardQuizpackQuizPackagesRoute
+  DomainDashboardReportReportsRoute: typeof DomainDashboardReportReportsRoute
   DomainDashboardSchoolSchoolsRoute: typeof DomainDashboardSchoolSchoolsRoute
+  DomainDashboardSettingsSettingsRoute: typeof DomainDashboardSettingsSettingsRoute
   DomainDashboardStudentVerificationStudentVerificationRoute: typeof DomainDashboardStudentVerificationStudentVerificationRoute
   DomainDashboardTeacherApplicationTeacherApplicationsRoute: typeof DomainDashboardTeacherApplicationTeacherApplicationsRoute
   DomainDashboardBattleBattlesBattleIdRoute: typeof DomainDashboardBattleBattlesBattleIdRoute
@@ -677,6 +761,7 @@ const DomainDashboardRouteChildren: DomainDashboardRouteChildren = {
   DomainDashboardRolesPermissionsRoute: DomainDashboardRolesPermissionsRoute,
   DomainDashboardUsersManagementRoute: DomainDashboardUsersManagementRoute,
   DomainDashboardIndexRoute: DomainDashboardIndexRoute,
+  DomainDashboardAuditLogAuditLogsRoute: DomainDashboardAuditLogAuditLogsRoute,
   DomainDashboardBattleBattlesRoute: DomainDashboardBattleBattlesRoute,
   DomainDashboardCategoryCategoryRoute: DomainDashboardCategoryCategoryRoute,
   DomainDashboardContestContestsRoute: DomainDashboardContestContestsRoute,
@@ -684,12 +769,15 @@ const DomainDashboardRouteChildren: DomainDashboardRouteChildren = {
   DomainDashboardGradeGradeRoute: DomainDashboardGradeGradeRoute,
   DomainDashboardLearningpathLearningPathRoute:
     DomainDashboardLearningpathLearningPathRoute,
+  DomainDashboardLedgerCoinLedgerRoute: DomainDashboardLedgerCoinLedgerRoute,
   DomainDashboardQuestionQuestionRoute: DomainDashboardQuestionQuestionRoute,
   DomainDashboardQuestiontypeQuestionTypesRoute:
     DomainDashboardQuestiontypeQuestionTypesRoute,
   DomainDashboardQuizpackQuizPackagesRoute:
     DomainDashboardQuizpackQuizPackagesRoute,
+  DomainDashboardReportReportsRoute: DomainDashboardReportReportsRoute,
   DomainDashboardSchoolSchoolsRoute: DomainDashboardSchoolSchoolsRoute,
+  DomainDashboardSettingsSettingsRoute: DomainDashboardSettingsSettingsRoute,
   DomainDashboardStudentVerificationStudentVerificationRoute:
     DomainDashboardStudentVerificationStudentVerificationRoute,
   DomainDashboardTeacherApplicationTeacherApplicationsRoute:

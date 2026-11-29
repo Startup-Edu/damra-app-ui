@@ -19,6 +19,7 @@ import { useRolesQuery, useDeleteRoleMutation } from '../_hooks/useRolesPermissi
 import type { RoleItem } from '../_types/rolesPermissions.types'
 import { RoleDialog } from './RoleDialog'
 import { ManagePermissionsDialog } from './ManagePermissionsDialog'
+import { formatDateTime } from '@/lib/datetime'
 
 export function RolesTab() {
   const [page, setPage] = useState(1)
@@ -167,7 +168,7 @@ export function RolesTab() {
                         </span>
                       </TableCell>
                       <TableCell className="text-muted-foreground text-xs">
-                        {role.created_at}
+                        {formatDateTime(role.created_at)}
                       </TableCell>
                       <TableCell>
                         {role.is_active ? (

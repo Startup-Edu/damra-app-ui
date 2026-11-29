@@ -3,6 +3,10 @@ import {
   BookOpen,
   ClipboardList,
   Swords,
+  Coins,
+  ChartLine,
+  ScrollText,
+  Settings,
   Trophy,
   FileQuestion,
   FolderTree,
@@ -64,6 +68,13 @@ export const navigationGroups: NavGroup[] = [
     items: [{ name: 'Schools', href: '/dashboard/schools', icon: School, perm: 'read:schools' }],
   },
   {
+    groupName: 'Insights',
+    items: [
+      { name: 'Reports', href: '/dashboard/reports', icon: ChartLine, perm: 'read:reports', adminOnly: true },
+      { name: 'Coin Ledger', href: '/dashboard/coin-ledger', icon: Coins, perm: 'read:wallets' },
+    ],
+  },
+  {
     groupName: 'Authentication',
     items: [
       { name: 'Users Management', href: '/dashboard/users-management', icon: Users, perm: 'read:users' },
@@ -84,7 +95,11 @@ export const navigationGroups: NavGroup[] = [
   },
   {
     groupName: 'System',
-    items: [{ name: 'Check Health', href: '/dashboard/check-health', icon: Activity, adminOnly: true }],
+    items: [
+      { name: 'Settings', href: '/dashboard/settings', icon: Settings, adminOnly: true },
+      { name: 'Audit Log', href: '/dashboard/audit-logs', icon: ScrollText, perm: 'read:auditlogs', adminOnly: true },
+      { name: 'Check Health', href: '/dashboard/check-health', icon: Activity, adminOnly: true },
+    ],
   },
 ]
 
