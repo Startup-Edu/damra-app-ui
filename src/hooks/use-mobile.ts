@@ -1,18 +1,30 @@
 import * as React from "react"
 
 const MOBILE_BREAKPOINT = 768
-const QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`
+/** Matches the layout's `lg:` breakpoint, where the sidebar stops being a drawer. */
+export const DESKTOP_QUERY = "(min-width: 1024px)"
 
-function subscribe(onChange: () => void) {
-  const mql = window.matchMedia(QUERY)
-  mql.addEventListener("change", onChange)
-  return () => mql.removeEventListener("change", onChange)
+/** Subscribes to a CSS media query; `false` during SSR. */
+export function useMediaQuery(query: string): boolean {
+  const subscribe = React.useCallback(
+    (onChange: () => void) => {
+      const mql = window.matchMedia(query)
+      mql.addEventListener("change", onChange)
+      return () => mql.removeEventListener("change", onChange)
+    },
+    [query],
+  )
+  return React.useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false,
+  )
 }
 
 export function useIsMobile() {
-  return React.useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(QUERY).matches,
-    () => false,
-  )
+  return useMediaQuery(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
+}
+
+export function useIsDesktop() {
+  return useMediaQuery(DESKTOP_QUERY)
 }

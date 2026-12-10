@@ -4,6 +4,8 @@ import { UserCircle, LogOut, User, PanelLeft, Sun, Moon } from 'lucide-react'
 import { useLayoutStore } from '@/store/useLayoutStore'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useTheme } from '@/components/theme-provider'
+import { useIsDesktop } from '@/hooks/use-mobile'
+import { SIDEBAR_ID } from '@/components/layouts/navigation'
 import { authApi } from '@/api/auth'
 import {
   DropdownMenu,
@@ -19,6 +21,11 @@ export function Header() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const toggleSidebar = useLayoutStore((state) => state.toggleSidebar)
+  const collapsed = useLayoutStore((state) => state.collapsed)
+  const mobileOpen = useLayoutStore((state) => state.mobileOpen)
+  const isDesktop = useIsDesktop()
+  const sidebarExpanded = isDesktop ? !collapsed : mobileOpen
+  const toggleLabel = isDesktop ? (collapsed ? 'Expand sidebar' : 'Collapse sidebar') : mobileOpen ? 'Close menu' : 'Open menu'
   const { theme, setTheme } = useTheme()
   const isDark = theme === 'dark'
   
@@ -45,12 +52,14 @@ export function Header() {
       {/* Sidebar Toggle */}
       <button 
         type="button"
-        onClick={toggleSidebar} 
-        aria-label="Toggle sidebar"
-        className="p-2 -m-2 text-muted-foreground hover:text-foreground transition-[transform,color] duration-160 ease-[var(--ease-out)] active:scale-[0.95] rounded-md"
+        onClick={toggleSidebar}
+        aria-label={toggleLabel}
+        aria-controls={SIDEBAR_ID}
+        aria-expanded={sidebarExpanded}
+        title={toggleLabel}
+        className="p-2 -m-2 text-muted-foreground hover:text-foreground transition-[transform,color] duration-160 ease-out active:scale-[0.95] rounded-md"
       >
-        <span className="sr-only">Toggle sidebar</span>
-        <PanelLeft className="size-5" />
+        <PanelLeft className="size-5" aria-hidden />
       </button>
 
       <div className="flex flex-1 gap-x-4 self-stretch lg:gap-x-6 justify-end items-center">
@@ -61,7 +70,7 @@ export function Header() {
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-            className="p-2 text-muted-foreground hover:text-foreground transition-[transform,color] duration-160 ease-[var(--ease-out)] active:scale-[0.95] rounded-md"
+            className="p-2 text-muted-foreground hover:text-foreground transition-[transform,color] duration-160 ease-out active:scale-[0.95] rounded-md"
           >
             {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </button>
@@ -73,7 +82,7 @@ export function Header() {
             <DropdownMenuTrigger asChild>
               <button 
                 type="button"
-                className="flex items-center gap-x-2 p-1.5 text-sm font-medium text-foreground/90 hover:text-foreground transition-[transform,color] duration-160 ease-[var(--ease-out)] active:scale-[0.98] outline-none rounded-md"
+                className="flex items-center gap-x-2 p-1.5 text-sm font-medium text-foreground/90 hover:text-foreground transition-[transform,color] duration-160 ease-out active:scale-[0.98] outline-none rounded-md"
               >
                 <UserCircle className="size-7 text-muted-foreground" />
                 <span className="hidden lg:block">
