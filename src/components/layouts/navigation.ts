@@ -114,3 +114,6 @@ export function visibleNavigation(user: User | null): NavGroup[] {
     .map((g) => ({ ...g, items: g.items.filter((i) => isVisible(i, user)) }))
     .filter((g) => g.items.length > 0)
 }
+
+/** DOM id of the sidebar, for the header toggle's aria-controls. */
+export const SIDEBAR_ID = 'app-sidebar'

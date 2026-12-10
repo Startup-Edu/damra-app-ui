@@ -5,23 +5,22 @@ import { useLayoutStore } from '@/store/useLayoutStore'
 import { cn } from '@/lib/utils'
 
 export function DefaultLayout({ children }: { children?: React.ReactNode }) {
-  const isSidebarOpen = useLayoutStore((state) => state.isSidebarOpen)
+  const collapsed = useLayoutStore((state) => state.collapsed)
 
   return (
     <div className="flex min-h-screen w-full">
       <Sidebar />
-      
-      <div 
+
+      <div
         className={cn(
-          "flex flex-col flex-1 transition-all duration-300 ease-in-out min-w-0",
-          isSidebarOpen ? "lg:ml-64" : "lg:ml-20"
+          // Same duration/easing as the sidebar's width so the two edges move together.
+          'flex min-w-0 flex-1 flex-col transition-[margin] duration-200 ease-out motion-reduce:transition-none',
+          collapsed ? 'lg:ml-20' : 'lg:ml-64',
         )}
       >
         <Header />
-        
-        <main className="flex-1 p-4 sm:p-6">
-          {children || <Outlet />}
-        </main>
+
+        <main className="flex-1 p-4 sm:p-6">{children || <Outlet />}</main>
       </div>
     </div>
   )
