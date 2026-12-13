@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useCreateUserMutation, useUpdateUserMutation, useRolesDropdownQuery } from '../_hooks/useUsers'
+import { buildCreateUserPayload, buildUpdateUserPayload } from '../_lib/userPayload'
 import type { UserItem } from '../_types/users.types'
 import { Loader2, Camera, User, AlertTriangle } from 'lucide-react'
 
@@ -121,14 +122,11 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
     }
 
     if (isEditing && user) {
-      const payload = {
-        email: email.trim(),
-        name: name.trim(),
-        roleIds: [roleId],
-        isActive,
-      }
       updateMutation.mutate(
-        { id: user.id, data: payload },
+        {
+          id: user.id,
+          data: buildUpdateUserPayload({ email, name, roleId, isActive }),
+        },
         {
           onSuccess: (res) => {
             if (res.success) onOpenChange(false)
@@ -136,18 +134,14 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
         }
       )
     } else {
-      const payload = {
-        email: email.trim(),
-        name: name.trim(),
-        password,
-        roleIds: [roleId],
-        isActive,
-      }
-      createMutation.mutate(payload, {
-        onSuccess: (res) => {
-          if (res.success) onOpenChange(false)
-        },
-      })
+      createMutation.mutate(
+        buildCreateUserPayload({ email, name, password, roleId, isActive }),
+        {
+          onSuccess: (res) => {
+            if (res.success) onOpenChange(false)
+          },
+        }
+      )
     }
   }
 

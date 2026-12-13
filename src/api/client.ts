@@ -49,22 +49,29 @@ async function parseBody(response: Response): Promise<unknown> {
   return { message: text }
 }
 
-type Issue = { message?: string }
+type Issue = { message?: string; path?: string | string[] }
 type ErrorBody = {
   message?: unknown
   details?: Issue[]
   error?: Issue[] | { body?: Issue[]; query?: Issue[]; details?: Issue[] }
 } | null
 
+/** "role_id: Invalid input…" — keeps the failing field visible in the toast. */
+function issueText(issue?: Issue): string {
+  if (!issue?.message) return ''
+  const path = Array.isArray(issue.path) ? issue.path.join('.') : issue.path
+  return path ? `${path}: ${issue.message}` : issue.message
+}
+
 function errorMessage(raw: unknown, status: number): string {
   const data = (raw && typeof raw === 'object' ? raw : null) as ErrorBody
   const nested = data?.error && !Array.isArray(data.error) ? data.error : undefined
   const fromBody =
-    (Array.isArray(data?.error) && data.error[0]?.message) ||
-    nested?.body?.[0]?.message ||
-    nested?.query?.[0]?.message ||
-    nested?.details?.[0]?.message ||
-    data?.details?.[0]?.message ||
+    issueText(Array.isArray(data?.error) ? data.error[0] : undefined) ||
+    issueText(nested?.body?.[0]) ||
+    issueText(nested?.query?.[0]) ||
+    issueText(nested?.details?.[0]) ||
+    issueText(data?.details?.[0]) ||
     (typeof data?.message === 'string' && !data.message.trimStart().startsWith('<') ? data.message : '')
   if (fromBody) return fromBody
   if (status === 502 || status === 503 || status === 504) return 'The server is unavailable. Please try again shortly.'
