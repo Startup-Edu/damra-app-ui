@@ -31,18 +31,26 @@ export interface ListUsersResponse {
   empty: boolean
 }
 
+/**
+ * Payloads for POST/PATCH /admin/users.
+ *
+ * The web API takes a single `roleId` (see `createUserSchema` / `updateSchema`),
+ * NOT a `roleIds` array. `password` is required on create; `email` is required
+ * on both create and update.
+ */
 export interface CreateUserDTO {
   name: string
   email: string
-  password?: string
-  roleIds?: string[]
+  password: string
+  roleId: string
   isActive?: boolean
 }
 
 export interface UpdateUserDTO {
   name?: string
-  email?: string
+  email: string
   password?: string
-  roleIds?: string[]
+  roleId: string
   isActive?: boolean
+  resetPassword?: boolean
 }

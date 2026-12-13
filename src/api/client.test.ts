@@ -80,8 +80,25 @@ describe('apiClient', () => {
     })
     const err = await apiClient.post('/things', {}).catch((e: unknown) => e)
     expect(err).toBeInstanceOf(ApiError)
-    expect((err as ApiError).message).toBe('Slug already used')
+    expect((err as ApiError).message).toBe('slug: Slug already used')
     expect((err as ApiError).status).toBe(409)
+  })
+
+  it('names the nested body field (the 400 validation shape the API returns)', async () => {
+    mockFetch({
+      '/api/admin/users': [
+        {
+          status: 400,
+          body: {
+            message: 'Validation error',
+            error: { body: [{ path: 'role_id', message: 'Invalid input: expected string, received undefined' }] },
+          },
+        },
+      ],
+    })
+    await expect(apiClient.post('/admin/users', {})).rejects.toThrow(
+      'role_id: Invalid input: expected string, received undefined',
+    )
   })
 
   it('turns proxy HTML error pages into a readable message', async () => {
