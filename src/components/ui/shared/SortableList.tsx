@@ -119,6 +119,7 @@ function SortableRow({
         type="button"
         {...attributes}
         {...listeners}
+        data-base-ui-swipe-ignore=""
         aria-label={`Reorder ${label}`}
         className="flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground active:cursor-grabbing pointer-coarse:size-11"
       >

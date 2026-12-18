@@ -80,8 +80,8 @@ export const Confirmation: Story = {
 export const PlainDialog: Story = {
   render: () => (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="secondary">View details</Button>
+      <DialogTrigger render={<Button variant="secondary" />}>
+        View details
       </DialogTrigger>
       <DialogContent size="md">
         <DialogHeader>
@@ -114,8 +114,8 @@ export const PlainDialog: Story = {
 export const SidePanel: Story = {
   render: () => (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="secondary">Open wallet</Button>
+      <SheetTrigger render={<Button variant="secondary" />}>
+        Open wallet
       </SheetTrigger>
       <SheetContent>
         <SheetHeader>

@@ -19,7 +19,7 @@ export interface FormDialogProps {
   onOpenChange: (open: boolean) => void
   title: string
   description?: React.ReactNode
-  /** sm 440, md 560, lg 720, xl 960. Phones always get the full screen. */
+  /** sm 440, md 560, lg 720, xl 960. On phones it is a sheet from the bottom. */
   size?: DialogSize
   onSubmit: () => unknown
   /** Asks before closing when there are unsaved changes. */
@@ -101,60 +101,59 @@ export function FormDialog({
   }
 
   return (
-    <>
-      <Dialog
-        open={open}
-        onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}
-      >
-        <DialogContent
-          size={size}
-          {...(description ? {} : { "aria-describedby": undefined })}
+    <Dialog
+      open={open}
+      onOpenChange={(next, details) => {
+        if (!next && (isPending || isDirty)) details.cancel()
+        if (next) onOpenChange(true)
+        else requestClose()
+      }}
+    >
+      <DialogContent size={size}>
+        <form
+          ref={formRef}
+          noValidate
+          onSubmit={handleSubmit}
+          className="flex min-h-0 flex-1 flex-col"
         >
-          <form
-            ref={formRef}
-            noValidate
-            onSubmit={handleSubmit}
-            className="flex min-h-0 flex-1 flex-col"
-          >
-            <DialogHeader>
-              <DialogTitle>{title}</DialogTitle>
-              {description && (
-                <DialogDescription>{description}</DialogDescription>
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            {description && (
+              <DialogDescription>{description}</DialogDescription>
+            )}
+          </DialogHeader>
+          <DialogBody>
+            {/* Locks every field while saving. */}
+            <fieldset disabled={isPending} className="min-w-0 space-y-5">
+              {error && (
+                <div ref={errorRef}>
+                  <Alert variant="destructive">{error}</Alert>
+                </div>
               )}
-            </DialogHeader>
-            <DialogBody>
-              {/* Locks every field while saving. */}
-              <fieldset disabled={isPending} className="min-w-0 space-y-5">
-                {error && (
-                  <div ref={errorRef}>
-                    <Alert variant="destructive">{error}</Alert>
-                  </div>
-                )}
-                {children}
-              </fieldset>
-            </DialogBody>
-            <DialogFooter>
-              {footerStart && <div className="sm:mr-auto">{footerStart}</div>}
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={requestClose}
-                disabled={isPending}
-              >
-                {cancelLabel}
-              </Button>
-              <Button
-                type="submit"
-                variant={submitVariant}
-                loading={isPending}
-                disabled={submitDisabled}
-              >
-                {submitLabel}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+              {children}
+            </fieldset>
+          </DialogBody>
+          <DialogFooter>
+            {footerStart && <div className="sm:mr-auto">{footerStart}</div>}
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={requestClose}
+              disabled={isPending}
+            >
+              {cancelLabel}
+            </Button>
+            <Button
+              type="submit"
+              variant={submitVariant}
+              loading={isPending}
+              disabled={submitDisabled}
+            >
+              {submitLabel}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
       <ConfirmationModal
         open={open && confirmDiscard}
         onOpenChange={setConfirmDiscard}
@@ -167,6 +166,6 @@ export function FormDialog({
           onOpenChange(false)
         }}
       />
-    </>
+    </Dialog>
   )
 }

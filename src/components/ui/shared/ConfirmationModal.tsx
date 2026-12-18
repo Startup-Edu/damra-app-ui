@@ -1,15 +1,15 @@
 import * as React from "react"
 
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
 export interface ConfirmationModalProps {
   open: boolean
@@ -39,22 +39,36 @@ export function ConfirmationModal({
   onConfirm,
   isPending = false,
 }: ConfirmationModalProps) {
+  const cancelRef = React.useRef<HTMLButtonElement>(null)
+
   return (
-    <AlertDialog
+    <Dialog
       open={open}
-      onOpenChange={(next) => {
-        if (!isPending) onOpenChange(next)
+      // A tap beside it must not count as an answer.
+      disablePointerDismissal
+      onOpenChange={(next, details) => {
+        if (isPending) details.cancel()
+        else onOpenChange(next)
       }}
     >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>
+      <DialogContent
+        size="sm"
+        role="alertdialog"
+        showCloseButton={false}
+        initialFocus={cancelRef}
+      >
+        <DialogHeader className="gap-2 group-data-size/dialog:pr-6">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose
+            ref={cancelRef}
+            disabled={isPending}
+            render={<Button variant="secondary" />}
+          >
             {cancelText}
-          </AlertDialogCancel>
+          </DialogClose>
           <Button
             variant={
               variant === "destructive" || variant === "warning"
@@ -66,8 +80,8 @@ export function ConfirmationModal({
           >
             {confirmText}
           </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

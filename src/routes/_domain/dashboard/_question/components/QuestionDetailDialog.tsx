@@ -83,7 +83,7 @@ export function QuestionDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="!flex h-[88vh] max-h-[90vh] w-[95vw] !flex-col !gap-0 overflow-hidden !p-0 sm:max-w-[900px] md:max-w-[900px]">
+      <DialogContent size="xl" className="h-full">
         <DialogHeader className="shrink-0 space-y-1.5 border-b p-6 pb-2">
           <div className="flex items-center gap-2">
             <DialogTitle className="text-base font-bold">

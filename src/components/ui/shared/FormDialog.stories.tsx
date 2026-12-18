@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { SearchableSelect } from "./SearchableSelect"
 import { FormDialog, type FormDialogProps } from "./FormDialog"
 
 function Example({
   long,
+  children,
   ...props
 }: Partial<FormDialogProps> & { long?: boolean }) {
   const [open, setOpen] = useState(false)
@@ -45,6 +47,7 @@ function Example({
               <Textarea />
             </Field>
           ))}
+        {children}
       </FormDialog>
     </>
   )
@@ -72,7 +75,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Every create and edit form. On phones it fills the screen. */
+/** Every create and edit form. On phones it is a sheet from the bottom. */
 export const Default: Story = { play: open }
 
 /** The lines above and below the fields appear only while more can be scrolled. */
@@ -119,6 +122,97 @@ export const UnsavedChanges: Story = {
     await expect(
       screen.getByRole("textbox", { name: /Name \(English\)/ })
     ).toHaveValue("Sisowath")
+  },
+}
+
+/** Drags the sheet down by its title, like a thumb would. */
+async function dragDown() {
+  const title = screen.getByRole("heading", { name: "Add school" })
+  // Wait until the sheet has slid in.
+  await Promise.all(document.getAnimations().map((a) => a.finished))
+  const { x, y } = title.getBoundingClientRect()
+  const touch = (type: string, dy: number) => {
+    const points = [
+      new Touch({
+        identifier: 1,
+        target: title,
+        clientX: x + 5,
+        clientY: y + 5 + dy,
+      }),
+    ]
+    title.dispatchEvent(
+      new TouchEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        touches: type === "touchend" ? [] : points,
+        changedTouches: points,
+      })
+    )
+    return new Promise(requestAnimationFrame)
+  }
+  await touch("touchstart", 0)
+  for (let dy = 20; dy <= 300; dy += 20) await touch("touchmove", dy)
+  await touch("touchend", 300)
+}
+
+const phone = { viewport: { value: "phone" } }
+
+/** On a phone the sheet can be dragged away. */
+export const PhoneDrag: Story = {
+  globals: phone,
+  play: async (context) => {
+    await open(context)
+    await dragDown()
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  },
+}
+
+/** With unsaved changes it springs back and asks. */
+export const PhoneDragWithChanges: Story = {
+  globals: phone,
+  play: async (context) => {
+    await open(context)
+    await context.userEvent.type(
+      screen.getByRole("textbox", { name: /Name \(English\)/ }),
+      "Sisowath"
+    )
+    await dragDown()
+    await screen.findByRole("alertdialog", { name: "Discard changes?" })
+  },
+}
+
+/** Escape, or a click beside an open list, closes the list and not the form. */
+export const ListInsideForm: Story = {
+  render: () => (
+    <Example>
+      <Field label="Province">
+        <SearchableSelect
+          value=""
+          onChange={() => {}}
+          options={[
+            { value: "pp", label: "Phnom Penh" },
+            { value: "sr", label: "Siem Reap" },
+          ]}
+        />
+      </Field>
+    </Example>
+  ),
+  play: async (context) => {
+    await open(context)
+    const select = screen.getByRole("combobox", { name: /Province/ })
+    await context.userEvent.click(select)
+    await screen.findByRole("option", { name: "Siem Reap" })
+    await context.userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull())
+    await expect(screen.getByRole("dialog")).toBeVisible()
+
+    await context.userEvent.click(select)
+    await screen.findByRole("option", { name: "Siem Reap" })
+    await context.userEvent.click(
+      document.querySelector("[data-base-ui-swipe-ignore]")!
+    )
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull())
+    await expect(screen.getByRole("dialog")).toBeVisible()
   },
 }
 

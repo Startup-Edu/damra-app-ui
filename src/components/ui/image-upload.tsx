@@ -389,7 +389,7 @@ export function ImageUpload({
       {errorMessage && <Alert variant="destructive">{errorMessage}</Alert>}
 
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent size="lg" aria-describedby={undefined}>
+        <DialogContent size="lg">
           <DialogHeader>
             <DialogTitle>Image preview</DialogTitle>
           </DialogHeader>

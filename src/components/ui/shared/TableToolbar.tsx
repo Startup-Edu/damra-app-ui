@@ -108,7 +108,7 @@ export function TableToolbar({
 
       {filters && isMobile && (
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-          <SheetContent side="bottom" aria-describedby={undefined}>
+          <SheetContent>
             <SheetHeader>
               <SheetTitle>Filters</SheetTitle>
             </SheetHeader>
@@ -117,9 +117,7 @@ export function TableToolbar({
             </SheetBody>
             <SheetFooter className="flex-row justify-end">
               {reset}
-              <SheetClose asChild>
-                <Button>Show results</Button>
-              </SheetClose>
+              <SheetClose render={<Button />}>Show results</SheetClose>
             </SheetFooter>
           </SheetContent>
         </Sheet>

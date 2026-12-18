@@ -171,7 +171,11 @@ export function UserDialog({ open, onOpenChange, user }: UserDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          data-base-ui-swipe-ignore=""
+          onSubmit={handleSubmit}
+          className="space-y-4"
+        >
           {isEditing && (
             <div className="flex flex-col items-center gap-2 pb-2">
               <div

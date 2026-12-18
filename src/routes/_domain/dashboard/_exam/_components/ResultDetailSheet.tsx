@@ -50,7 +50,7 @@ export function ResultDetailSheet({ examId, registrationId, onClose }: Props) {
 
   return (
     <Sheet open={!!registrationId} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="data-[side=right]:sm:max-w-xl">
+      <SheetContent className="sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>{r?.user.name ?? "Attempt"}</SheetTitle>
           <SheetDescription>

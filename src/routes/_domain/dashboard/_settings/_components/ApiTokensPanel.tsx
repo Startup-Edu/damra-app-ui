@@ -154,7 +154,11 @@ function CreateTokenDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-        <form onSubmit={submit} className="space-y-4">
+        <form
+          data-base-ui-swipe-ignore=""
+          onSubmit={submit}
+          className="space-y-4"
+        >
           <DialogHeader>
             <DialogTitle>New API token</DialogTitle>
             <DialogDescription>

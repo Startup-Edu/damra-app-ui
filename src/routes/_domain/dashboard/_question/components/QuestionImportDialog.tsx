@@ -181,7 +181,7 @@ export function QuestionImportDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="!flex max-h-[90vh] w-[95vw] !flex-col !gap-0 overflow-hidden !p-0 shadow-xl sm:max-w-[960px] md:max-w-[960px]">
+      <DialogContent size="xl">
         {/* Header */}
         <DialogHeader className="shrink-0 border-b border-border p-6 pb-4">
           <div className="flex items-center justify-between">
@@ -209,7 +209,10 @@ export function QuestionImportDialog({
         </DialogHeader>
 
         {/* Body Container */}
-        <div className="custom-scrollbar min-h-0 w-full flex-1 overflow-y-auto p-6">
+        <div
+          data-base-ui-swipe-ignore=""
+          className="custom-scrollbar min-h-0 w-full flex-1 overflow-y-auto p-6"
+        >
           {step === "configure" ? (
             <div className="space-y-6">
               <ImportPresetsCard
@@ -268,7 +271,7 @@ export function QuestionImportDialog({
 
         {/* Footer (Only shown during configure step) */}
         {step === "configure" && (
-          <DialogFooter className="flex shrink-0 items-center justify-between border-t border-border bg-muted/40 p-6">
+          <DialogFooter className="border-t border-border bg-muted/40">
             <Button
               type="button"
               variant="outline"

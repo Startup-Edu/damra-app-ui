@@ -24,7 +24,8 @@ Press "Add grade" to open it.
 | `lg` | 720px | Two columns with long content, or a picture |
 | `xl` | 960px | Picking from a large list                   |
 
-Phones always get the full screen.
+On phones every size is the same sheet from the bottom: as tall as its content, up
+to about 92% of the screen, with the buttons always in view, also above the keyboard.
 
 ## Fields
 
@@ -46,6 +47,15 @@ Phones always get the full screen.
 
 Pass `isDirty`, and closing with unsaved changes asks first. Pass `isPending`, and
 everything locks while it saves.
+
+On a phone people can also drag the sheet down. With unsaved changes it springs back
+and asks, and while saving it stays where it is. Dragging is an extra: the X, Cancel
+and Escape always work.
+
+- Something inside that is itself dragged, such as a sort handle, needs `data-base-ui-swipe-ignore=""`. Lists that scroll don't.
+- A `Dialog` you build without `FormDialog` refuses a close with `details.cancel()` in `onOpenChange`.
+
+<Canvas of={FormDialogStories.PhoneDragWithChanges} sourceState="none" />
 
 ## Starter
 

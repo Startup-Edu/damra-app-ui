@@ -129,7 +129,11 @@ export function PermissionDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5 py-4">
+        <form
+          data-base-ui-swipe-ignore=""
+          onSubmit={handleSubmit}
+          className="space-y-5 py-4"
+        >
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="perm-resource" className="text-xs font-semibold">

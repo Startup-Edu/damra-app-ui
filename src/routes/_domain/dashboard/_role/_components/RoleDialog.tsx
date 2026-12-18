@@ -93,7 +93,11 @@ export function RoleDialog({ open, onOpenChange, role }: RoleDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5 py-4">
+        <form
+          data-base-ui-swipe-ignore=""
+          onSubmit={handleSubmit}
+          className="space-y-5 py-4"
+        >
           <div className="space-y-2">
             <Label htmlFor="role-name" className="text-xs font-semibold">
               Role Name

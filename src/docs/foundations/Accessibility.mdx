@@ -24,6 +24,7 @@ Automatic checks can't judge everything. Go through the rest by hand.
 | --------------------- | -------------------------------------------------------- |
 | `Field`               | Connects the label, hint and error to the control        |
 | `FormDialog`          | Moves focus to the first error, protects unsaved changes |
+| `Dialog`, `Sheet`     | Keeps focus inside and gives it back after closing       |
 | `SearchableSelect`    | Arrow keys, Home, End, Enter, Escape                     |
 | `DataTable`           | Makes clickable rows reachable by keyboard               |
 | `ActionButton`        | Gives an icon a name and a tooltip                       |
@@ -32,6 +33,7 @@ Automatic checks can't judge everything. Go through the rest by hand.
 ## What stays your job
 
 - One `h1` per page (`PageHeader` has it), and headings in order below it.
+- Nothing that only works by dragging: a sheet also has an X, a sortable list also has up and down buttons.
 - A name for every control outside a `Field`: use `aria-label`.
 - Buttons do something, links go somewhere. Never put `onClick` on a `div`.
 - Alternative text for pictures that say something, and `alt=""` for those that don't.

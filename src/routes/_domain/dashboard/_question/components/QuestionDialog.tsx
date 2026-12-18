@@ -592,7 +592,7 @@ export function QuestionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="!flex max-h-[90vh] w-[95vw] !flex-col !gap-0 overflow-hidden !p-0 shadow-xl sm:max-w-[960px] md:max-w-[960px]">
+      <DialogContent size="xl">
         <DialogHeader className="shrink-0 space-y-1.5 p-6 pb-2">
           <DialogTitle className="text-lg font-bold">
             {isEditing ? "Modify Question Details" : "Create New Question"}
@@ -604,6 +604,7 @@ export function QuestionDialog({
           </DialogDescription>
         </DialogHeader>
         <form
+          data-base-ui-swipe-ignore=""
           onSubmit={(e) => {
             e.preventDefault()
             e.stopPropagation()

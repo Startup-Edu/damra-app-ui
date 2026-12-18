@@ -174,7 +174,7 @@ export function ManagePermissionsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[88vh] max-h-[90vh] w-[95vw] flex-col gap-0 overflow-hidden p-0 sm:max-w-250 lg:max-w-275">
+      <DialogContent size="xl" className="h-full">
         <DialogHeader className="gap-1.5 px-6 pt-6">
           <div className="flex items-center gap-2">
             <DialogTitle className="text-lg font-bold">

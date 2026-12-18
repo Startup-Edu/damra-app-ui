@@ -48,7 +48,11 @@ export function CancelContestDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-115">
-        <form onSubmit={submit} className="space-y-4">
+        <form
+          data-base-ui-swipe-ignore=""
+          onSubmit={submit}
+          className="space-y-4"
+        >
           <DialogHeader>
             <DialogTitle>Cancel “{contest?.title}”</DialogTitle>
             <DialogDescription>

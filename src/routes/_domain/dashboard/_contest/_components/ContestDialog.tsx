@@ -192,7 +192,7 @@ export function ContestDialog({ open, onOpenChange, contest }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-160">
+      <DialogContent size="lg">
         <DialogHeader className="shrink-0 space-y-1 border-b border-border px-6 py-4">
           <DialogTitle className="text-base font-bold">
             {contest ? "Edit contest" : "New contest"}
@@ -203,6 +203,7 @@ export function ContestDialog({ open, onOpenChange, contest }: Props) {
           </DialogDescription>
         </DialogHeader>
         <form
+          data-base-ui-swipe-ignore=""
           onSubmit={submit}
           className="flex min-h-0 flex-1 flex-col overflow-hidden"
           noValidate
@@ -448,7 +449,7 @@ export function ContestDialog({ open, onOpenChange, contest }: Props) {
               </div>
             )}
           </div>
-          <DialogFooter className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-muted/20 px-6 py-3">
+          <DialogFooter className="border-t border-border bg-muted/20">
             <Button
               type="button"
               variant="outline"
