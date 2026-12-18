@@ -83,7 +83,7 @@ export function PathBuilderDialog({
         onOpenChange={onOpenChange}
         size="lg"
         title={`Quiz packages in ${learningPath?.title_en ?? "this path"}`}
-        description="Students unlock these one after another, from top to bottom."
+        description="Students see them in this order."
         onSubmit={() =>
           save(
             ordered.map((p) => p.id),

@@ -22,7 +22,6 @@ const toDraft = (q: QuestionTypeConfigItem | null) => ({
   nameKh: q?.name_kh ?? "",
   descriptionEn: q?.description_en ?? "",
   descriptionKh: q?.description_kh ?? "",
-  iconUrl: q?.icon_url ?? "",
   sortOrder: String(q?.sort_order ?? 0),
   isActive: q?.is_active ?? true,
 })
@@ -52,7 +51,6 @@ export function QuestiontypeDialog({
       nameKh: draft.nameKh.trim(),
       descriptionEn: draft.descriptionEn.trim() || null,
       descriptionKh: draft.descriptionKh.trim() || null,
-      iconUrl: draft.iconUrl.trim() || null,
       sortOrder: Number(draft.sortOrder),
       isActive: draft.isActive,
     }
@@ -117,13 +115,6 @@ export function QuestiontypeDialog({
           <Input
             value={draft.descriptionKh}
             onChange={(e) => set({ descriptionKh: e.target.value })}
-          />
-        </Field>
-        <Field label="Icon link" error={errors.iconUrl}>
-          <Input
-            placeholder="https://"
-            value={draft.iconUrl}
-            onChange={(e) => set({ iconUrl: e.target.value })}
           />
         </Field>
         <Field

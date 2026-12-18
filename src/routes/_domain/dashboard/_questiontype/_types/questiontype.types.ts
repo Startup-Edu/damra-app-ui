@@ -5,7 +5,6 @@ export interface QuestionTypeConfigItem {
   name_kh: string
   description_en: string | null
   description_kh: string | null
-  icon_url: string | null
   is_active: boolean
   sort_order: number
   created_at: string
@@ -34,7 +33,6 @@ export interface CreateQuestionTypeDTO {
   nameKh: string
   descriptionEn?: string | null
   descriptionKh?: string | null
-  iconUrl?: string | null
   isActive?: boolean
   sortOrder?: number
 }
@@ -45,7 +43,6 @@ export interface UpdateQuestionTypeDTO {
   nameKh?: string
   descriptionEn?: string | null
   descriptionKh?: string | null
-  iconUrl?: string | null
   isActive?: boolean
   sortOrder?: number
 }

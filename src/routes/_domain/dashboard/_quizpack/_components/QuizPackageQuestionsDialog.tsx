@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react"
+import { X } from "lucide-react"
+
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -8,7 +10,6 @@ import {
   FormDialog,
   SearchableSelect,
   SearchInput,
-  SortableList,
 } from "@/components/ui/shared"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useOnChange } from "@/hooks/use-on-change"
@@ -52,14 +53,11 @@ function QuestionSummary({ question }: { question: QuestionItem }) {
   )
 }
 
-/** The package's questions in order, whichever way the API sent them. */
+/** The package's questions, whichever way the API sent them. */
 function attachedQuestions(pkg: QuizPackageItem | undefined): QuestionItem[] {
   const attached =
     pkg?.questions ??
-    [...(pkg?.package_questions ?? [])]
-      .sort((a, b) => a.sequence_order - b.sequence_order)
-      .map((pq) => pq.question)
-      .filter(Boolean)
+    (pkg?.package_questions ?? []).map((pq) => pq.question).filter(Boolean)
   return [...new Map(attached.map((q) => [q.id, q])).values()]
 }
 
@@ -119,11 +117,11 @@ export function QuizPackageQuestionsDialog({
       onOpenChange={onOpenChange}
       size="lg"
       title={`Questions in ${quizpack.title}`}
-      description="Pick questions, then put them in the order students should get them."
+      description="Students get them in a random order."
       onSubmit={handleSubmit}
       isDirty={
         !!pkg &&
-        selected.map((q) => q.id).join() !== attached.map((q) => q.id).join()
+        (selected.length !== attached.length || !attached.every(isSelected))
       }
       isPending={sync.isPending}
       submitLabel="Save questions"
@@ -139,7 +137,7 @@ export function QuizPackageQuestionsDialog({
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList>
             <TabsTrigger value="pick">Pick questions</TabsTrigger>
-            <TabsTrigger value="order" count={selected.length}>
+            <TabsTrigger value="selected" count={selected.length}>
               Selected
             </TabsTrigger>
           </TabsList>
@@ -210,22 +208,33 @@ export function QuizPackageQuestionsDialog({
             )}
           </TabsContent>
 
-          <TabsContent value="order">
+          <TabsContent value="selected">
             {selected.length === 0 ? (
               <EmptyState
                 title="No questions picked yet"
-                description="Pick some first, then put them in order here."
                 actionLabel="Pick questions"
                 onAction={() => setTab("pick")}
               />
             ) : (
-              <SortableList
-                items={selected}
-                onReorder={setSelected}
-                onRemove={(q) => remove([q])}
-                getLabel={labelOf}
-                renderItem={(q) => <QuestionSummary question={q} />}
-              />
+              <ul className="divide-y divide-border/60">
+                {selected.map((q) => (
+                  <li key={q.id} className="flex items-center gap-2 py-2">
+                    <div className="min-w-0 flex-1 text-sm">
+                      <QuestionSummary question={q} />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="text-muted-foreground"
+                      aria-label={`Remove ${labelOf(q)}`}
+                      onClick={() => remove([q])}
+                    >
+                      <X />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             )}
           </TabsContent>
         </Tabs>

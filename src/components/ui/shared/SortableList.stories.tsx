@@ -1,7 +1,14 @@
 import { useState } from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, waitFor } from "storybook/test"
+import { expect, screen, waitFor } from "storybook/test"
 
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { CheckRow } from "./CheckRow"
 import { SortableList } from "./SortableList"
 
@@ -54,27 +61,29 @@ export const Pick: Story = {
   },
 }
 
+function Packages() {
+  const [items, setItems] = useState(PACKAGES)
+  return (
+    <div className="max-w-lg">
+      <SortableList
+        items={items}
+        onReorder={setItems}
+        onRemove={(item) => setItems(items.filter((i) => i !== item))}
+        getLabel={(item) => item.title}
+        renderItem={(item) => (
+          <>
+            <div className="font-medium">{item.title}</div>
+            <div className="text-xs text-muted-foreground">{item.facts}</div>
+          </>
+        )}
+      />
+    </div>
+  )
+}
+
 /** Putting picked things in order. Drag, use the arrow buttons, or the keyboard. */
 export const Order: Story = {
-  render: function Render() {
-    const [items, setItems] = useState(PACKAGES)
-    return (
-      <div className="max-w-lg">
-        <SortableList
-          items={items}
-          onReorder={setItems}
-          onRemove={(item) => setItems(items.filter((i) => i !== item))}
-          getLabel={(item) => item.title}
-          renderItem={(item) => (
-            <>
-              <div className="font-medium">{item.title}</div>
-              <div className="text-xs text-muted-foreground">{item.facts}</div>
-            </>
-          )}
-        />
-      </div>
-    )
-  },
+  render: () => <Packages />,
   play: async ({ canvas, userEvent }) => {
     const order = () =>
       canvas
@@ -104,5 +113,36 @@ export const Order: Story = {
       canvas.getByRole("button", { name: "Remove Geometry" })
     )
     await expect(order()).toEqual(["Fractions", "សមីការ"])
+  },
+}
+
+/** The arrow keys also work inside a dialog. */
+export const OrderInDialog: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent size="md">
+        <DialogHeader>
+          <DialogTitle>Arrange packages</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <Packages />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ userEvent }) => {
+    const first = () => screen.getAllByRole("button", { name: /^Reorder/ })[0]
+    await screen.findByRole("dialog", { name: "Arrange packages" })
+    first().focus()
+    await userEvent.keyboard(" ")
+    await waitFor(() =>
+      expect(document.body).toHaveTextContent("was moved over droppable area a")
+    )
+    await userEvent.keyboard("{ArrowDown}")
+    await waitFor(() =>
+      expect(document.body).toHaveTextContent("was moved over droppable area b")
+    )
+    await userEvent.keyboard(" ")
+    await waitFor(() => expect(first()).toHaveAccessibleName("Reorder សមីការ"))
   },
 }

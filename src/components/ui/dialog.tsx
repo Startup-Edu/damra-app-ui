@@ -117,6 +117,8 @@ function DialogContent({
                 : "grid gap-4 p-6 max-sm:overflow-y-auto sm:max-w-md",
               className
             )}
+            // Base UI keeps the arrow keys to itself; a sortable list needs them.
+            onKeyDown={(event) => event.preventBaseUIHandler()}
             {...props}
           >
             {/* Dragging is an extra: the X, Escape and Cancel do the same. */}
