@@ -82,7 +82,7 @@ export function DataTablePagination({
       aria-label="Pagination"
       data-slot="data-table-pagination"
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5",
+        "flex flex-wrap items-center justify-between gap-3 border-t border-border/60 px-4 py-3 text-sm sm:px-5",
         className
       )}
     >

@@ -65,7 +65,7 @@ export function ChartCard({
         ) : table ? (
           <div className="max-h-65 overflow-auto rounded-md border">
             <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-muted text-left text-muted-foreground">
+              <thead className="sticky top-0 bg-card text-left text-muted-foreground shadow-[0_1px_0_var(--border)]">
                 <tr>
                   <th className="px-2 py-1.5 font-medium">Day</th>
                   {series.map((s) => (
