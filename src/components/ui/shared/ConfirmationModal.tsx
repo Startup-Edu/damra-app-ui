@@ -1,4 +1,4 @@
-import * as React from 'react'
+import * as React from "react"
 import {
   AlertDialog,
   AlertDialogContent,
@@ -7,11 +7,15 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogCancel,
-} from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
-import { Loader2, AlertTriangle, Info, HelpCircle } from 'lucide-react'
+} from "@/components/ui/alert-dialog"
+import { Button } from "@/components/ui/button"
+import { Loader2, AlertTriangle, Info, HelpCircle } from "lucide-react"
 
-export type ConfirmationModalVariant = 'destructive' | 'warning' | 'info' | 'default'
+export type ConfirmationModalVariant =
+  | "destructive"
+  | "warning"
+  | "info"
+  | "default"
 
 export interface ConfirmationModalProps {
   open: boolean
@@ -29,50 +33,61 @@ export interface ConfirmationModalProps {
 export function ConfirmationModal({
   open,
   onOpenChange,
-  title = 'Confirm Action',
+  title = "Confirm Action",
   description,
-  variant = 'warning',
+  variant = "warning",
   icon,
   confirmText,
-  cancelText = 'Cancel',
+  cancelText = "Cancel",
   onConfirm,
   isPending = false,
 }: ConfirmationModalProps) {
   // Determine variant styling and default text/icons
   const getVariantStyles = () => {
     switch (variant) {
-      case 'destructive':
+      case "destructive":
         return {
-          icon: icon || <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400" />,
-          iconBg: 'bg-rose-500/10 border-rose-500/20',
-          buttonVariant: 'destructive' as const,
-          defaultConfirmText: 'Delete',
+          icon: icon || (
+            <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+          ),
+          iconBg: "bg-rose-500/10 border-rose-500/20",
+          buttonVariant: "destructive" as const,
+          defaultConfirmText: "Delete",
         }
-      case 'warning':
+      case "warning":
         return {
-          icon: icon || <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />,
-          iconBg: 'bg-amber-500/10 border-amber-500/20',
-          buttonVariant: 'destructive' as const,
-          defaultConfirmText: 'Confirm',
+          icon: icon || (
+            <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+          ),
+          iconBg: "bg-amber-500/10 border-amber-500/20",
+          buttonVariant: "destructive" as const,
+          defaultConfirmText: "Confirm",
         }
-      case 'info':
+      case "info":
         return {
-          icon: icon || <Info className="h-5 w-5 text-blue-600 dark:text-blue-400" />,
-          iconBg: 'bg-blue-500/10 border-blue-500/20',
-          buttonVariant: 'default' as const,
-          defaultConfirmText: 'Confirm',
+          icon: icon || (
+            <Info className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          ),
+          iconBg: "bg-blue-500/10 border-blue-500/20",
+          buttonVariant: "default" as const,
+          defaultConfirmText: "Confirm",
         }
       default:
         return {
           icon: icon || <HelpCircle className="h-5 w-5 text-primary" />,
-          iconBg: 'bg-primary/10 border-primary/20',
-          buttonVariant: 'default' as const,
-          defaultConfirmText: 'Confirm',
+          iconBg: "bg-primary/10 border-primary/20",
+          buttonVariant: "default" as const,
+          defaultConfirmText: "Confirm",
         }
     }
   }
 
-  const { icon: defaultIcon, iconBg, buttonVariant, defaultConfirmText } = getVariantStyles()
+  const {
+    icon: defaultIcon,
+    iconBg,
+    buttonVariant,
+    defaultConfirmText,
+  } = getVariantStyles()
   const finalConfirmText = confirmText || defaultConfirmText
 
   return (
@@ -80,17 +95,21 @@ export function ConfirmationModal({
       <AlertDialogContent className="sm:max-w-[440px]">
         <AlertDialogHeader className="space-y-3">
           <div className="flex items-center gap-3">
-            <div className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 ${iconBg}`}>
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${iconBg}`}
+            >
               {defaultIcon}
             </div>
-            <AlertDialogTitle className="text-base font-bold">{title}</AlertDialogTitle>
+            <AlertDialogTitle className="text-base font-bold">
+              {title}
+            </AlertDialogTitle>
           </div>
-          <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed pt-1">
+          <AlertDialogDescription className="pt-1 text-xs leading-relaxed text-muted-foreground">
             {description}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <AlertDialogFooter className="pt-3 border-t">
+        <AlertDialogFooter className="border-t pt-3">
           <AlertDialogCancel disabled={isPending} className="h-9 text-xs">
             {cancelText}
           </AlertDialogCancel>

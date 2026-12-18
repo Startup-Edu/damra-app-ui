@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useResetOnOpen } from '@/hooks/use-on-change'
+import { useState } from "react"
+import { useResetOnOpen } from "@/hooks/use-on-change"
 import {
   Dialog,
   DialogContent,
@@ -7,17 +7,17 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import {
   useCreateQuestionTypeMutation,
   useUpdateQuestionTypeMutation,
-} from '../_hooks/useQuestiontype'
-import type { QuestionTypeConfigItem } from '../_types/questiontype.types'
-import { Loader2, AlertTriangle } from 'lucide-react'
+} from "../_hooks/useQuestiontype"
+import type { QuestionTypeConfigItem } from "../_types/questiontype.types"
+import { Loader2, AlertTriangle } from "lucide-react"
 
 interface QuestiontypeDialogProps {
   open: boolean
@@ -25,17 +25,21 @@ interface QuestiontypeDialogProps {
   questiontype: QuestionTypeConfigItem | null
 }
 
-export function QuestiontypeDialog({ open, onOpenChange, questiontype }: QuestiontypeDialogProps) {
-  const [code, setCode] = useState('')
-  const [nameEn, setNameEn] = useState('')
-  const [nameKh, setNameKh] = useState('')
-  const [descriptionEn, setDescriptionEn] = useState('')
-  const [descriptionKh, setDescriptionKh] = useState('')
-  const [iconUrl, setIconUrl] = useState('')
+export function QuestiontypeDialog({
+  open,
+  onOpenChange,
+  questiontype,
+}: QuestiontypeDialogProps) {
+  const [code, setCode] = useState("")
+  const [nameEn, setNameEn] = useState("")
+  const [nameKh, setNameKh] = useState("")
+  const [descriptionEn, setDescriptionEn] = useState("")
+  const [descriptionKh, setDescriptionKh] = useState("")
+  const [iconUrl, setIconUrl] = useState("")
   const [sortOrder, setSortOrder] = useState<number>(0)
   const [isActive, setIsActive] = useState(true)
 
-  const [validationError, setValidationError] = useState('')
+  const [validationError, setValidationError] = useState("")
 
   const createMutation = useCreateQuestionTypeMutation()
   const updateMutation = useUpdateQuestionTypeMutation()
@@ -44,34 +48,36 @@ export function QuestiontypeDialog({ open, onOpenChange, questiontype }: Questio
   const isLoading = createMutation.isPending || updateMutation.isPending
 
   useResetOnOpen(open, questiontype, () => {
-      if (questiontype) {
-        setCode(questiontype.code)
-        setNameEn(questiontype.name_en)
-        setNameKh(questiontype.name_kh)
-        setDescriptionEn(questiontype.description_en || '')
-        setDescriptionKh(questiontype.description_kh || '')
-        setIconUrl(questiontype.icon_url || '')
-        setSortOrder(questiontype.sort_order)
-        setIsActive(questiontype.is_active)
-      } else {
-        setCode('')
-        setNameEn('')
-        setNameKh('')
-        setDescriptionEn('')
-        setDescriptionKh('')
-        setIconUrl('')
-        setSortOrder(0)
-        setIsActive(true)
-      }
-      setValidationError('')
-    })
+    if (questiontype) {
+      setCode(questiontype.code)
+      setNameEn(questiontype.name_en)
+      setNameKh(questiontype.name_kh)
+      setDescriptionEn(questiontype.description_en || "")
+      setDescriptionKh(questiontype.description_kh || "")
+      setIconUrl(questiontype.icon_url || "")
+      setSortOrder(questiontype.sort_order)
+      setIsActive(questiontype.is_active)
+    } else {
+      setCode("")
+      setNameEn("")
+      setNameKh("")
+      setDescriptionEn("")
+      setDescriptionKh("")
+      setIconUrl("")
+      setSortOrder(0)
+      setIsActive(true)
+    }
+    setValidationError("")
+  })
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setValidationError('')
+    setValidationError("")
 
     if (!code.trim() || !nameEn.trim() || !nameKh.trim()) {
-      setValidationError('Code, English name, and Khmer name are required fields')
+      setValidationError(
+        "Code, English name, and Khmer name are required fields"
+      )
       return
     }
 
@@ -94,7 +100,7 @@ export function QuestiontypeDialog({ open, onOpenChange, questiontype }: Questio
             if (res.success) onOpenChange(false)
           },
           // ApiError.message carries the first field error from the API.
-          onError: (err) => setValidationError(err.message ?? 'Request failed'),
+          onError: (err) => setValidationError(err.message ?? "Request failed"),
         }
       )
     } else {
@@ -103,22 +109,22 @@ export function QuestiontypeDialog({ open, onOpenChange, questiontype }: Questio
           if (res.success) onOpenChange(false)
         },
         // ApiError.message carries the first field error from the API.
-          onError: (err) => setValidationError(err.message ?? 'Request failed'),
+        onError: (err) => setValidationError(err.message ?? "Request failed"),
       })
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <DialogContent className="custom-scrollbar max-h-[90vh] overflow-y-auto sm:max-w-[500px]">
         <DialogHeader className="border-b pb-4">
           <DialogTitle className="text-lg font-bold">
-            {isEditing ? 'Modify Question Type' : 'Create Question Type'}
+            {isEditing ? "Modify Question Type" : "Create Question Type"}
           </DialogTitle>
           <DialogDescription className="text-xs">
             {isEditing
-              ? 'Update the question type schema code, display names, and icon properties.'
-              : 'Add a new question type configuration for interactive quiz rendering.'}
+              ? "Update the question type schema code, display names, and icon properties."
+              : "Add a new question type configuration for interactive quiz rendering."}
           </DialogDescription>
         </DialogHeader>
 
@@ -135,7 +141,9 @@ export function QuestiontypeDialog({ open, onOpenChange, questiontype }: Questio
               disabled={isLoading || isEditing}
               className="font-mono uppercase"
             />
-            <p className="text-[11px] text-muted-foreground">Unique uppercase code key used in JSON schemas.</p>
+            <p className="text-[11px] text-muted-foreground">
+              Unique uppercase code key used in JSON schemas.
+            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -224,13 +232,14 @@ export function QuestiontypeDialog({ open, onOpenChange, questiontype }: Questio
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/40 mt-2">
+          <div className="mt-2 flex items-center justify-between rounded-lg border border-border bg-muted/40 p-3">
             <div className="space-y-0.5">
               <Label htmlFor="qtype-status" className="text-xs">
                 Active Status
               </Label>
               <p className="text-[11px] text-muted-foreground">
-                Inactive question types cannot be chosen when authoring new questions.
+                Inactive question types cannot be chosen when authoring new
+                questions.
               </p>
             </div>
             <Switch
@@ -242,13 +251,15 @@ export function QuestiontypeDialog({ open, onOpenChange, questiontype }: Questio
           </div>
 
           {validationError && (
-            <div className="flex items-start gap-2 p-3 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive">
-              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
-              <p className="text-xs font-medium leading-tight">{validationError}</p>
+            <div className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              <p className="text-xs leading-tight font-medium">
+                {validationError}
+              </p>
             </div>
           )}
 
-          <DialogFooter className="pt-3 border-t border-border">
+          <DialogFooter className="border-t border-border pt-3">
             <Button
               type="button"
               variant="outline"
@@ -259,7 +270,7 @@ export function QuestiontypeDialog({ open, onOpenChange, questiontype }: Questio
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 size-3.5 animate-spin" />}
-              {isEditing ? 'Save Changes' : 'Create Type'}
+              {isEditing ? "Save Changes" : "Create Type"}
             </Button>
           </DialogFooter>
         </form>

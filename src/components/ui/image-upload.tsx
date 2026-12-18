@@ -1,5 +1,5 @@
-import { useState, useRef, useCallback } from 'react'
-import { useOnChange } from '@/hooks/use-on-change'
+import { useState, useRef, useCallback } from "react"
+import { useOnChange } from "@/hooks/use-on-change"
 import {
   UploadCloud,
   Image as ImageIcon,
@@ -11,26 +11,26 @@ import {
   Eye,
   FileImage,
   Sparkles,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
+} from "@/components/ui/dialog"
 import {
   compressImage,
   formatBytes,
   isImageFile,
   type CompressionOptions,
   type CompressionResult,
-} from '@/utils/image-compression'
-import { uploadFileApi } from '@/api/files'
-import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
+} from "@/utils/image-compression"
+import { uploadFileApi } from "@/api/files"
+import { toast } from "sonner"
+import { cn } from "@/lib/utils"
 
 export interface ImageUploadProps {
   /** Current image URL */
@@ -50,7 +50,7 @@ export interface ImageUploadProps {
   /** Compression settings */
   compression?: CompressionOptions
   /** Aspect ratio hint for preview box (default: 'square') */
-  aspectRatio?: 'square' | 'video' | 'banner' | 'auto'
+  aspectRatio?: "square" | "video" | "banner" | "auto"
   /** Disabled state */
   disabled?: boolean
   /** Custom class for root container */
@@ -65,7 +65,7 @@ export interface ImageUploadProps {
   autoUpload?: boolean
 }
 
-type UploadState = 'idle' | 'compressing' | 'uploading' | 'success' | 'error'
+type UploadState = "idle" | "compressing" | "uploading" | "success" | "error"
 
 export function ImageUpload({
   value,
@@ -79,9 +79,9 @@ export function ImageUpload({
     maxWidth: 600,
     maxHeight: 600,
     quality: 0.82,
-    format: 'image/webp',
+    format: "image/webp",
   },
-  aspectRatio = 'square',
+  aspectRatio = "square",
   disabled = false,
   className,
   allowDirectUrl = true,
@@ -89,17 +89,18 @@ export function ImageUpload({
 }: ImageUploadProps) {
   const [localPreview, setLocalPreview] = useState<string | null>(null)
   const [dragActive, setDragActive] = useState(false)
-  const [uploadState, setUploadState] = useState<UploadState>('idle')
+  const [uploadState, setUploadState] = useState<UploadState>("idle")
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [compressionStats, setCompressionStats] = useState<CompressionResult | null>(null)
+  const [compressionStats, setCompressionStats] =
+    useState<CompressionResult | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [urlMode, setUrlMode] = useState(false)
-  const [manualUrl, setManualUrl] = useState(value || '')
+  const [manualUrl, setManualUrl] = useState(value || "")
 
   const inputRef = useRef<HTMLInputElement>(null)
 
   useOnChange([value], () => {
-    setManualUrl(value || '')
+    setManualUrl(value || "")
     if (!value) setLocalPreview(null)
   })
 
@@ -108,7 +109,7 @@ export function ImageUpload({
       setErrorMessage(null)
 
       if (!isImageFile(rawFile)) {
-        const msg = 'Selected file must be an image (PNG, JPG, WebP, SVG, GIF).'
+        const msg = "Selected file must be an image (PNG, JPG, WebP, SVG, GIF)."
         setErrorMessage(msg)
         toast.error(msg)
         return
@@ -122,7 +123,7 @@ export function ImageUpload({
       }
 
       try {
-        setUploadState('compressing')
+        setUploadState("compressing")
 
         // 1. Client-side browser compression
         const result = await compressImage(rawFile, compression)
@@ -134,33 +135,47 @@ export function ImageUpload({
 
         // 2. Upload to backend if autoUpload is enabled
         if (autoUpload) {
-          setUploadState('uploading')
+          setUploadState("uploading")
           // The URL is stored on a record, so it must not expire: upload as a public
           // catalogue image and keep the stable public_url (the raw `url` is presigned).
-          const uploadRes = await uploadFileApi(result.file, result.file.name, 'public')
+          const uploadRes = await uploadFileApi(
+            result.file,
+            result.file.name,
+            "public"
+          )
 
           const returnedUrl = uploadRes.data?.public_url ?? uploadRes.data?.url
           if (uploadRes.success && returnedUrl) {
-            setUploadState('success')
+            setUploadState("success")
             onChange?.(returnedUrl)
-            toast.success('Image compressed and uploaded successfully!')
+            toast.success("Image compressed and uploaded successfully!")
           } else {
-            throw new Error(uploadRes.message || 'Upload failed')
+            throw new Error(uploadRes.message || "Upload failed")
           }
         } else {
           // If not auto-uploading, set preview URL as temporary value
-          setUploadState('success')
+          setUploadState("success")
           onChange?.(result.previewUrl)
         }
       } catch (err) {
-        console.error('Image upload/compression error:', err)
-        const errorMsg = err instanceof Error && err.message ? err.message : 'Failed to process image'
+        console.error("Image upload/compression error:", err)
+        const errorMsg =
+          err instanceof Error && err.message
+            ? err.message
+            : "Failed to process image"
         setErrorMessage(errorMsg)
-        setUploadState('error')
+        setUploadState("error")
         toast.error(errorMsg)
       }
     },
-    [autoUpload, compression, maxSizeMB, onChange, onCompressionComplete, onFileSelect]
+    [
+      autoUpload,
+      compression,
+      maxSizeMB,
+      onChange,
+      onCompressionComplete,
+      onFileSelect,
+    ]
   )
 
   const handleDrag = useCallback(
@@ -169,9 +184,9 @@ export function ImageUpload({
       e.stopPropagation()
       if (disabled) return
 
-      if (e.type === 'dragenter' || e.type === 'dragover') {
+      if (e.type === "dragenter" || e.type === "dragover") {
         setDragActive(true)
-      } else if (e.type === 'dragleave') {
+      } else if (e.type === "dragleave") {
         setDragActive(false)
       }
     },
@@ -198,7 +213,7 @@ export function ImageUpload({
     }
     // reset input value so re-uploading the same file triggers change
     if (inputRef.current) {
-      inputRef.current.value = ''
+      inputRef.current.value = ""
     }
   }
 
@@ -207,10 +222,10 @@ export function ImageUpload({
     setLocalPreview(null)
     setCompressionStats(null)
     setErrorMessage(null)
-    setUploadState('idle')
+    setUploadState("idle")
     onChange?.(null)
     onFileSelect?.(null)
-    setManualUrl('')
+    setManualUrl("")
   }
 
   const handleManualUrlApply = () => {
@@ -225,35 +240,37 @@ export function ImageUpload({
       onChange?.(manualUrl.trim())
       setErrorMessage(null)
       setCompressionStats(null)
-      toast.success('Image URL applied.')
+      toast.success("Image URL applied.")
     } catch {
-      setErrorMessage('Please enter a valid HTTP/HTTPS URL.')
+      setErrorMessage("Please enter a valid HTTP/HTTPS URL.")
     }
   }
 
   const ratioClass = {
-    square: 'aspect-square max-w-[200px]',
-    video: 'aspect-video max-w-[320px]',
-    banner: 'aspect-[3/1] max-w-[400px]',
-    auto: 'min-h-[140px]',
+    square: "aspect-square max-w-[200px]",
+    video: "aspect-video max-w-[320px]",
+    banner: "aspect-[3/1] max-w-[400px]",
+    auto: "min-h-[140px]",
   }[aspectRatio]
 
   const displayUrl = localPreview || value
   const hasImage = Boolean(displayUrl)
 
   return (
-    <div className={cn('space-y-2', className)}>
+    <div className={cn("space-y-2", className)}>
       {/* Header & Controls */}
       <div className="flex items-center justify-between">
         <div>
           {label && (
-            <label className="text-[11px] font-semibold text-foreground flex items-center gap-1.5">
+            <label className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
               <FileImage className="size-3.5 text-primary" />
               {label}
             </label>
           )}
           {description && (
-            <p className="text-[10px] text-muted-foreground mt-0.5">{description}</p>
+            <p className="mt-0.5 text-[10px] text-muted-foreground">
+              {description}
+            </p>
           )}
         </div>
 
@@ -265,21 +282,21 @@ export function ImageUpload({
             className="h-6 px-2 text-[10px] text-muted-foreground hover:text-foreground"
             onClick={() => setUrlMode((prev) => !prev)}
           >
-            <LinkIcon className="size-3 mr-1" />
-            {urlMode ? 'Upload Mode' : 'Paste URL'}
+            <LinkIcon className="mr-1 size-3" />
+            {urlMode ? "Upload Mode" : "Paste URL"}
           </Button>
         )}
       </div>
 
       {/* Manual URL Input mode */}
       {urlMode ? (
-        <div className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/30 animate-fade-in">
+        <div className="animate-fade-in flex items-center gap-2 rounded-lg border border-border bg-muted/30 p-2">
           <Input
             placeholder="https://example.com/icon.webp"
             value={manualUrl}
             onChange={(e) => setManualUrl(e.target.value)}
             disabled={disabled}
-            className="h-8 text-xs font-mono"
+            className="h-8 font-mono text-xs"
           />
           <Button
             type="button"
@@ -296,7 +313,7 @@ export function ImageUpload({
       {/* Main Upload / Preview Area */}
       {hasImage ? (
         /* Populated Preview Card */
-        <div className="relative flex items-center gap-3 p-3 rounded-xl border border-border bg-card/60 backdrop-blur-xs shadow-xs animate-fade-in">
+        <div className="animate-fade-in relative flex items-center gap-3 rounded-xl border border-border bg-card/60 p-3 shadow-xs backdrop-blur-xs">
           {/* Hidden File Input */}
           <input
             ref={inputRef}
@@ -309,46 +326,47 @@ export function ImageUpload({
 
           {/* Thumbnail */}
           <div
-            className="relative size-16 rounded-lg bg-muted/40 border border-border flex items-center justify-center overflow-hidden shrink-0 cursor-pointer group"
+            className="group relative flex size-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/40"
             onClick={() => setPreviewOpen(true)}
             title="Click to view full preview"
           >
             <img
-              src={displayUrl || ''}
+              src={displayUrl || ""}
               alt="Uploaded preview"
-              className="w-full h-full object-contain p-1 transition-transform group-hover:scale-110"
+              className="h-full w-full object-contain p-1 transition-transform group-hover:scale-110"
               onError={() => {
                 if (!localPreview) {
-                  setErrorMessage('Unable to preview image from URL.')
+                  setErrorMessage("Unable to preview image from URL.")
                 }
               }}
             />
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+            <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-white opacity-0 transition-opacity group-hover:opacity-100">
               <Eye className="size-4" />
             </div>
           </div>
 
           {/* Details & Compression Stats */}
-          <div className="flex-1 min-w-0 space-y-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-semibold text-foreground truncate max-w-[180px]">
-                {compressionStats?.file.name || 'Category Icon'}
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="max-w-[180px] truncate text-xs font-semibold text-foreground">
+                {compressionStats?.file.name || "Category Icon"}
               </span>
               {compressionStats && compressionStats.savedPercentage > 0 && (
-                <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white text-[9px] px-1.5 py-0 h-4 font-mono">
+                <Badge className="h-4 bg-emerald-600 px-1.5 py-0 font-mono text-[9px] text-white hover:bg-emerald-600">
                   -{compressionStats.savedPercentage}%
                 </Badge>
               )}
             </div>
 
-            <div className="text-[10px] text-muted-foreground font-mono">
+            <div className="font-mono text-[10px] text-muted-foreground">
               {compressionStats ? (
                 <span>
-                  {formatBytes(compressionStats.originalSizeBytes)} →{' '}
+                  {formatBytes(compressionStats.originalSizeBytes)} →{" "}
                   <span className="font-semibold text-foreground">
                     {formatBytes(compressionStats.compressedSizeBytes)}
                   </span>
-                  {compressionStats.width > 0 && ` (${compressionStats.width}×${compressionStats.height}px)`}
+                  {compressionStats.width > 0 &&
+                    ` (${compressionStats.width}×${compressionStats.height}px)`}
                 </span>
               ) : (
                 <span>Active image icon</span>
@@ -360,7 +378,7 @@ export function ImageUpload({
                 <button
                   type="button"
                   onClick={() => setPreviewOpen(true)}
-                  className="text-primary hover:underline flex items-center gap-1 font-medium cursor-pointer"
+                  className="flex cursor-pointer items-center gap-1 font-medium text-primary hover:underline"
                 >
                   <Eye className="size-3" /> View
                 </button>
@@ -369,7 +387,7 @@ export function ImageUpload({
                   href={displayUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-muted-foreground hover:text-foreground flex items-center gap-1"
+                  className="flex items-center gap-1 text-muted-foreground hover:text-foreground"
                 >
                   Open in tab <ExternalLink className="size-2.5" />
                 </a>
@@ -378,12 +396,12 @@ export function ImageUpload({
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="h-8 text-xs px-2.5 gap-1.5"
+              className="h-8 gap-1.5 px-2.5 text-xs"
               onClick={() => inputRef.current?.click()}
               disabled={disabled}
             >
@@ -395,7 +413,7 @@ export function ImageUpload({
               type="button"
               variant="ghost"
               size="sm"
-              className="size-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+              className="size-8 p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               onClick={handleRemove}
               disabled={disabled}
               title="Remove icon"
@@ -405,11 +423,13 @@ export function ImageUpload({
           </div>
 
           {/* Loading overlay during compression / upload */}
-          {(uploadState === 'compressing' || uploadState === 'uploading') && (
-            <div className="absolute inset-0 bg-background/90 backdrop-blur-xs rounded-xl flex items-center justify-center gap-2 z-10">
-              <RefreshCw className="size-4 text-primary animate-spin" />
+          {(uploadState === "compressing" || uploadState === "uploading") && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-xl bg-background/90 backdrop-blur-xs">
+              <RefreshCw className="size-4 animate-spin text-primary" />
               <span className="text-xs font-medium">
-                {uploadState === 'compressing' ? 'Compressing...' : 'Uploading...'}
+                {uploadState === "compressing"
+                  ? "Compressing..."
+                  : "Uploading..."}
               </span>
             </div>
           )}
@@ -418,12 +438,12 @@ export function ImageUpload({
         /* Dropzone when no image is selected */
         <div
           className={cn(
-            'relative group rounded-xl border-2 border-dashed transition-all duration-200 overflow-hidden p-4 cursor-pointer',
+            "group relative cursor-pointer overflow-hidden rounded-xl border-2 border-dashed p-4 transition-all duration-200",
             ratioClass,
             dragActive
-              ? 'border-primary bg-primary/5 ring-4 ring-primary/10 scale-[1.01]'
-              : 'border-border/80 hover:border-primary/50 bg-muted/20 hover:bg-muted/30',
-            disabled && 'opacity-60 cursor-not-allowed hover:border-border'
+              ? "scale-[1.01] border-primary bg-primary/5 ring-4 ring-primary/10"
+              : "border-border/80 bg-muted/20 hover:border-primary/50 hover:bg-muted/30",
+            disabled && "cursor-not-allowed opacity-60 hover:border-border"
           )}
           onDragEnter={handleDrag}
           onDragLeave={handleDrag}
@@ -444,40 +464,44 @@ export function ImageUpload({
             onChange={handleFileInputChange}
           />
 
-          <div className="flex flex-col items-center justify-center text-center py-2 px-2">
+          <div className="flex flex-col items-center justify-center px-2 py-2 text-center">
             <div
               className={cn(
-                'size-9 rounded-full flex items-center justify-center transition-colors mb-1.5',
+                "mb-1.5 flex size-9 items-center justify-center rounded-full transition-colors",
                 dragActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary'
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary"
               )}
             >
               <UploadCloud className="size-4.5" />
             </div>
 
             <p className="text-xs font-semibold text-foreground">
-              {dragActive ? 'Drop image here' : 'Click to upload or drag & drop'}
+              {dragActive
+                ? "Drop image here"
+                : "Click to upload or drag & drop"}
             </p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">
+            <p className="mt-0.5 text-[10px] text-muted-foreground">
               PNG, JPG, WebP, SVG (Auto-compressed in browser)
             </p>
-            <div className="flex items-center gap-1 mt-1.5">
+            <div className="mt-1.5 flex items-center gap-1">
               <Badge
                 variant="outline"
-                className="text-[9px] px-1.5 py-0 border-primary/20 text-primary font-mono"
+                className="border-primary/20 px-1.5 py-0 font-mono text-[9px] text-primary"
               >
-                <Sparkles className="size-2.5 mr-1 inline" />
+                <Sparkles className="mr-1 inline size-2.5" />
                 Browser Compressed
               </Badge>
             </div>
           </div>
 
-          {(uploadState === 'compressing' || uploadState === 'uploading') && (
-            <div className="absolute inset-0 bg-background/90 backdrop-blur-xs flex flex-col items-center justify-center z-10 p-4">
-              <RefreshCw className="size-5 text-primary animate-spin mb-1.5" />
+          {(uploadState === "compressing" || uploadState === "uploading") && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/90 p-4 backdrop-blur-xs">
+              <RefreshCw className="mb-1.5 size-5 animate-spin text-primary" />
               <p className="text-xs font-semibold text-foreground">
-                {uploadState === 'compressing' ? 'Compressing image...' : 'Uploading file...'}
+                {uploadState === "compressing"
+                  ? "Compressing image..."
+                  : "Uploading file..."}
               </p>
             </div>
           )}
@@ -486,9 +510,11 @@ export function ImageUpload({
 
       {/* Error notification */}
       {errorMessage && (
-        <div className="flex items-start gap-2 p-2 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs animate-fade-in">
-          <AlertCircle className="size-3.5 shrink-0 mt-0.5" />
-          <p className="text-[11px] font-medium leading-tight">{errorMessage}</p>
+        <div className="animate-fade-in flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-2 text-xs text-destructive">
+          <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+          <p className="text-[11px] leading-tight font-medium">
+            {errorMessage}
+          </p>
         </div>
       )}
 
@@ -496,17 +522,17 @@ export function ImageUpload({
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle className="text-sm font-semibold flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 text-sm font-semibold">
               <ImageIcon className="size-4" />
               Image Preview
             </DialogTitle>
           </DialogHeader>
-          <div className="w-full max-h-[60vh] flex items-center justify-center p-4 bg-muted/30 rounded-lg overflow-hidden border">
+          <div className="flex max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-lg border bg-muted/30 p-4">
             {displayUrl && (
               <img
                 src={displayUrl}
                 alt="Full preview"
-                className="max-h-[50vh] max-w-full object-contain rounded"
+                className="max-h-[50vh] max-w-full rounded object-contain"
               />
             )}
           </div>

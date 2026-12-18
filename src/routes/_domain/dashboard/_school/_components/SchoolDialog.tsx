@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { AlertTriangle, Loader2 } from 'lucide-react'
+import { useState } from "react"
+import { AlertTriangle, Loader2 } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -7,18 +7,18 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import { Textarea } from '@/components/ui/textarea'
-import { SearchableSelect } from '@/components/ui/shared'
-import { ImageUpload } from '@/components/ui/image-upload'
-import { useResetOnOpen } from '@/hooks/use-on-change'
-import { CAMBODIA_PROVINCES } from '@/lib/provinces'
-import { useSaveSchoolMutation } from '../_hooks/useSchools'
-import type { SchoolItem, SchoolPayload } from '../_types/school.types'
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
+import { SearchableSelect } from "@/components/ui/shared"
+import { ImageUpload } from "@/components/ui/image-upload"
+import { useResetOnOpen } from "@/hooks/use-on-change"
+import { CAMBODIA_PROVINCES } from "@/lib/provinces"
+import { useSaveSchoolMutation } from "../_hooks/useSchools"
+import type { SchoolItem, SchoolPayload } from "../_types/school.types"
 
 interface SchoolDialogProps {
   open: boolean
@@ -26,54 +26,61 @@ interface SchoolDialogProps {
   school: SchoolItem | null
 }
 
-type Draft = Record<Exclude<keyof SchoolPayload, 'isActive'>, string> & { isActive: boolean }
+type Draft = Record<Exclude<keyof SchoolPayload, "isActive">, string> & {
+  isActive: boolean
+}
 
 const EMPTY: Draft = {
-  nameEn: '',
-  nameKh: '',
-  province: '',
-  address: '',
-  contactNumber: '',
-  email: '',
-  website: '',
-  logoUrl: '',
+  nameEn: "",
+  nameKh: "",
+  province: "",
+  address: "",
+  contactNumber: "",
+  email: "",
+  website: "",
+  logoUrl: "",
   isActive: true,
 }
 
 const fromSchool = (s: SchoolItem): Draft => ({
   nameEn: s.name_en,
   nameKh: s.name_kh,
-  province: s.province ?? '',
-  address: s.address ?? '',
-  contactNumber: s.contact_number ?? '',
-  email: s.email ?? '',
-  website: s.website ?? '',
-  logoUrl: s.logo_url ?? '',
+  province: s.province ?? "",
+  address: s.address ?? "",
+  contactNumber: s.contact_number ?? "",
+  email: s.email ?? "",
+  website: s.website ?? "",
+  logoUrl: s.logo_url ?? "",
   isActive: s.is_active,
 })
 
 const PROVINCE_OPTIONS = CAMBODIA_PROVINCES.map((p) => ({ value: p, label: p }))
 
-export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) {
+export function SchoolDialog({
+  open,
+  onOpenChange,
+  school,
+}: SchoolDialogProps) {
   const [draft, setDraft] = useState<Draft>(EMPTY)
-  const [error, setError] = useState('')
+  const [error, setError] = useState("")
   const save = useSaveSchoolMutation()
   const isEditing = !!school
   const busy = save.isPending
 
   useResetOnOpen(open, school, () => {
     setDraft(school ? fromSchool(school) : EMPTY)
-    setError('')
+    setError("")
   })
 
-  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }))
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
+    setDraft((d) => ({ ...d, [key]: value }))
   const orNull = (v: string) => v.trim() || null
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setError('')
+    setError("")
     if (!draft.nameEn.trim() || !draft.nameKh.trim()) {
-      setError('Both English and Khmer names are required.')
+      setError("Both English and Khmer names are required.")
       return
     }
     const payload: SchoolPayload = {
@@ -92,8 +99,8 @@ export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) 
       {
         onSuccess: () => onOpenChange(false),
         // ApiError.message carries the first field error from the API.
-        onError: (err) => setError(err.message || 'Failed to save school'),
-      },
+        onError: (err) => setError(err.message || "Failed to save school"),
+      }
     )
   }
 
@@ -101,36 +108,48 @@ export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[560px]">
         <DialogHeader className="shrink-0 space-y-1 border-b border-border bg-background px-6 py-4">
-          <DialogTitle className="text-base font-bold">{isEditing ? 'Edit School' : 'Add School'}</DialogTitle>
+          <DialogTitle className="text-base font-bold">
+            {isEditing ? "Edit School" : "Add School"}
+          </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Teachers pick their school when they sign up; exams, contests and quiz packages can be limited to one school.
+            Teachers pick their school when they sign up; exams, contests and
+            quiz packages can be limited to one school.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <form
+          onSubmit={handleSubmit}
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
+        >
           <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto px-6 py-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="school-name-en" className="text-[11px] font-semibold">
+                <Label
+                  htmlFor="school-name-en"
+                  className="text-[11px] font-semibold"
+                >
                   English Name <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="school-name-en"
                   placeholder="e.g. Sisowath High School"
                   value={draft.nameEn}
-                  onChange={(e) => set('nameEn', e.target.value)}
+                  onChange={(e) => set("nameEn", e.target.value)}
                   disabled={busy}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="school-name-kh" className="text-[11px] font-semibold">
+                <Label
+                  htmlFor="school-name-kh"
+                  className="text-[11px] font-semibold"
+                >
                   Khmer Name <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="school-name-kh"
                   placeholder="e.g. វិទ្យាល័យស៊ីសុវត្ថិ"
                   value={draft.nameKh}
-                  onChange={(e) => set('nameKh', e.target.value)}
+                  onChange={(e) => set("nameKh", e.target.value)}
                   disabled={busy}
                 />
               </div>
@@ -138,24 +157,32 @@ export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) 
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="school-province" className="text-[11px] font-semibold">
+                <Label
+                  htmlFor="school-province"
+                  className="text-[11px] font-semibold"
+                >
                   Province
                 </Label>
                 <SearchableSelect
                   id="school-province"
                   options={PROVINCE_OPTIONS}
                   value={draft.province}
-                  onChange={(v) => set('province', v)}
+                  onChange={(v) => set("province", v)}
                   placeholder="Select a province…"
                   searchPlaceholder="Search provinces…"
                   disabled={busy}
                   triggerClassName="w-full"
                   contentClassName="w-[var(--radix-popover-trigger-width)] min-w-[220px]"
                 />
-                <p className="text-[9px] text-muted-foreground">Names must be unique within a province.</p>
+                <p className="text-[9px] text-muted-foreground">
+                  Names must be unique within a province.
+                </p>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="school-phone" className="text-[11px] font-semibold">
+                <Label
+                  htmlFor="school-phone"
+                  className="text-[11px] font-semibold"
+                >
                   Contact Number
                 </Label>
                 <Input
@@ -163,7 +190,7 @@ export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) 
                   inputMode="tel"
                   placeholder="e.g. 023 123 456"
                   value={draft.contactNumber}
-                  onChange={(e) => set('contactNumber', e.target.value)}
+                  onChange={(e) => set("contactNumber", e.target.value)}
                   disabled={busy}
                 />
               </div>
@@ -171,7 +198,10 @@ export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) 
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="school-email" className="text-[11px] font-semibold">
+                <Label
+                  htmlFor="school-email"
+                  className="text-[11px] font-semibold"
+                >
                   Email
                 </Label>
                 <Input
@@ -179,12 +209,15 @@ export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) 
                   type="email"
                   placeholder="office@school.edu.kh"
                   value={draft.email}
-                  onChange={(e) => set('email', e.target.value)}
+                  onChange={(e) => set("email", e.target.value)}
                   disabled={busy}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="school-website" className="text-[11px] font-semibold">
+                <Label
+                  htmlFor="school-website"
+                  className="text-[11px] font-semibold"
+                >
                   Website
                 </Label>
                 <Input
@@ -192,14 +225,17 @@ export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) 
                   type="url"
                   placeholder="https://"
                   value={draft.website}
-                  onChange={(e) => set('website', e.target.value)}
+                  onChange={(e) => set("website", e.target.value)}
                   disabled={busy}
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="school-address" className="text-[11px] font-semibold">
+              <Label
+                htmlFor="school-address"
+                className="text-[11px] font-semibold"
+              >
                 Address
               </Label>
               <Textarea
@@ -207,7 +243,7 @@ export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) 
                 rows={2}
                 placeholder="Street, commune, district"
                 value={draft.address}
-                onChange={(e) => set('address', e.target.value)}
+                onChange={(e) => set("address", e.target.value)}
                 disabled={busy}
               />
             </div>
@@ -216,16 +252,24 @@ export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) 
               label="School Logo"
               description="PNG, JPG or WebP. Compressed in the browser before upload."
               value={draft.logoUrl}
-              onChange={(url) => set('logoUrl', url || '')}
+              onChange={(url) => set("logoUrl", url || "")}
               disabled={busy}
               aspectRatio="square"
               maxSizeMB={5}
-              compression={{ maxWidth: 400, maxHeight: 400, quality: 0.85, format: 'image/webp' }}
+              compression={{
+                maxWidth: 400,
+                maxHeight: 400,
+                quality: 0.85,
+                format: "image/webp",
+              }}
             />
 
             <div className="mt-2 flex items-center justify-between rounded-lg border border-border bg-muted/40 p-3">
               <div className="space-y-0.5">
-                <Label htmlFor="school-active" className="text-[11px] font-semibold">
+                <Label
+                  htmlFor="school-active"
+                  className="text-[11px] font-semibold"
+                >
                   Active
                 </Label>
                 <p className="text-[10px] text-muted-foreground">
@@ -235,7 +279,7 @@ export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) 
               <Switch
                 id="school-active"
                 checked={draft.isActive}
-                onCheckedChange={(v) => set('isActive', v)}
+                onCheckedChange={(v) => set("isActive", v)}
                 disabled={busy}
               />
             </div>
@@ -252,12 +296,17 @@ export function SchoolDialog({ open, onOpenChange, school }: SchoolDialogProps) 
           </div>
 
           <DialogFooter className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-muted/20 px-6 py-3">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={busy}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={busy}>
               {busy && <Loader2 className="mr-2 size-3.5 animate-spin" />}
-              {isEditing ? 'Save Changes' : 'Create School'}
+              {isEditing ? "Save Changes" : "Create School"}
             </Button>
           </DialogFooter>
         </form>

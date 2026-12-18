@@ -7,7 +7,7 @@ function Card({
   size = "default",
   variant = "default",
   ...props
-}: React.ComponentProps<"div"> & { 
+}: React.ComponentProps<"div"> & {
   size?: "default" | "sm"
   variant?: "default" | "glass"
 }) {
@@ -17,8 +17,9 @@ function Card({
       data-size={size}
       data-variant={variant}
       className={cn(
-        "group/card flex flex-col gap-4 overflow-hidden rounded-xl border border-border bg-card py-5 text-xs/relaxed text-card-foreground shadow-xs has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 has-[[data-slot=table-toolbar]]:gap-0 has-[[data-slot=table-toolbar]]:py-0 has-[table]:gap-0 has-[table]:py-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
-        variant === "glass" && "border-border/50 bg-card/70 backdrop-blur-2xl shadow-[0_8px_40px_rgb(0,0,0,0.08)] dark:shadow-[0_8px_40px_rgb(0,0,0,0.2)] rounded-2xl border",
+        "group/card flex flex-col gap-4 overflow-hidden rounded-xl border border-border bg-card py-5 text-xs/relaxed text-card-foreground shadow-xs has-[[data-slot=table-toolbar]]:gap-0 has-[[data-slot=table-toolbar]]:py-0 has-[table]:gap-0 has-[table]:py-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+        variant === "glass" &&
+          "rounded-2xl border border-border/50 bg-card/70 shadow-[0_8px_40px_rgb(0,0,0,0.08)] backdrop-blur-2xl dark:shadow-[0_8px_40px_rgb(0,0,0,0.2)]",
         className
       )}
       {...props}

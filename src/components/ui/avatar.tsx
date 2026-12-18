@@ -17,7 +17,7 @@ export function Avatar({ name, className, ...props }: AvatarProps) {
     <div
       data-slot="avatar"
       className={cn(
-        "flex items-center justify-center h-9 w-9 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-semibold uppercase shrink-0",
+        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-xs font-semibold text-primary uppercase",
         className
       )}
       {...props}

@@ -1,4 +1,4 @@
-import * as React from 'react'
+import * as React from "react"
 import {
   Inbox,
   SearchX,
@@ -7,15 +7,18 @@ import {
   RotateCcw,
   RefreshCw,
   type LucideIcon,
-} from 'lucide-react'
-import { Button, type ButtonProps } from '@/components/ui/button'
-import { TableRow, TableCell } from '@/components/ui/table'
-import { cn } from '@/lib/utils'
+} from "lucide-react"
+import { Button, type ButtonProps } from "@/components/ui/button"
+import { TableRow, TableCell } from "@/components/ui/table"
+import { cn } from "@/lib/utils"
 
-export type TableEmptyStateVariant = 'empty' | 'search' | 'filter' | 'error'
-export type TableEmptyStateSize = 'sm' | 'default' | 'lg'
+export type TableEmptyStateVariant = "empty" | "search" | "filter" | "error"
+export type TableEmptyStateSize = "sm" | "default" | "lg"
 
-export interface TableEmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+export interface TableEmptyStateProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "title"
+> {
   /**
    * The semantic scenario for the empty state.
    * - 'empty': The dataset is genuinely empty.
@@ -123,66 +126,78 @@ interface VariantPreset {
 
 const VARIANT_PRESETS: Record<TableEmptyStateVariant, VariantPreset> = {
   empty: {
-    defaultTitle: 'No data found',
-    getDefaultDescription: () => 'There are no records to display yet.',
+    defaultTitle: "No data found",
+    getDefaultDescription: () => "There are no records to display yet.",
     defaultIcon: Inbox,
     defaultActionLabel: undefined,
     defaultActionIcon: undefined,
-    iconContainerClass: 'bg-muted/60 border-border/60 text-muted-foreground ring-muted/20',
-    iconColorClass: 'text-muted-foreground',
+    iconContainerClass:
+      "bg-muted/60 border-border/60 text-muted-foreground ring-muted/20",
+    iconColorClass: "text-muted-foreground",
   },
   search: {
-    defaultTitle: 'No results found',
+    defaultTitle: "No results found",
     getDefaultDescription: (query) =>
       query
         ? `We couldn't find anything matching "${query}". Check for spelling or try different keywords.`
         : "We couldn't find anything matching your search criteria.",
     defaultIcon: SearchX,
-    defaultActionLabel: 'Clear search',
+    defaultActionLabel: "Clear search",
     defaultActionIcon: RotateCcw,
-    iconContainerClass: 'bg-primary/10 border-primary/20 text-primary ring-primary/10',
-    iconColorClass: 'text-primary',
+    iconContainerClass:
+      "bg-primary/10 border-primary/20 text-primary ring-primary/10",
+    iconColorClass: "text-primary",
   },
   filter: {
-    defaultTitle: 'No matching records',
+    defaultTitle: "No matching records",
     getDefaultDescription: () =>
-      'No records match the active filter criteria. Try adjusting or resetting your filters.',
+      "No records match the active filter criteria. Try adjusting or resetting your filters.",
     defaultIcon: FilterX,
-    defaultActionLabel: 'Reset filters',
+    defaultActionLabel: "Reset filters",
     defaultActionIcon: RotateCcw,
-    iconContainerClass: 'bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400 ring-amber-500/10',
-    iconColorClass: 'text-amber-600 dark:text-amber-400',
+    iconContainerClass:
+      "bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400 ring-amber-500/10",
+    iconColorClass: "text-amber-600 dark:text-amber-400",
   },
   error: {
-    defaultTitle: 'Failed to load data',
+    defaultTitle: "Failed to load data",
     getDefaultDescription: () =>
-      'An unexpected error occurred while fetching records. Please check your connection and try again.',
+      "An unexpected error occurred while fetching records. Please check your connection and try again.",
     defaultIcon: AlertCircle,
-    defaultActionLabel: 'Try again',
+    defaultActionLabel: "Try again",
     defaultActionIcon: RefreshCw,
-    iconContainerClass: 'bg-rose-500/10 border-rose-500/20 text-rose-500 ring-rose-500/10',
-    iconColorClass: 'text-rose-500',
+    iconContainerClass:
+      "bg-rose-500/10 border-rose-500/20 text-rose-500 ring-rose-500/10",
+    iconColorClass: "text-rose-500",
   },
 }
 
-const SIZE_CONFIGS: Record<TableEmptyStateSize, { containerPadding: string; iconBoxSize: string; iconSize: string; titleText: string }> = {
+const SIZE_CONFIGS: Record<
+  TableEmptyStateSize,
+  {
+    containerPadding: string
+    iconBoxSize: string
+    iconSize: string
+    titleText: string
+  }
+> = {
   sm: {
-    containerPadding: 'py-8 px-4',
-    iconBoxSize: 'h-12 w-12 rounded-full',
-    iconSize: 'h-6 w-6',
-    titleText: 'text-xs',
+    containerPadding: "py-8 px-4",
+    iconBoxSize: "h-12 w-12 rounded-full",
+    iconSize: "h-6 w-6",
+    titleText: "text-xs",
   },
   default: {
-    containerPadding: 'py-14 px-6',
-    iconBoxSize: 'h-14 w-14 rounded-full',
-    iconSize: 'h-7 w-7',
-    titleText: 'text-sm',
+    containerPadding: "py-14 px-6",
+    iconBoxSize: "h-14 w-14 rounded-full",
+    iconSize: "h-7 w-7",
+    titleText: "text-sm",
   },
   lg: {
-    containerPadding: 'py-20 px-8',
-    iconBoxSize: 'h-16 w-16 rounded-full',
-    iconSize: 'h-8 w-8',
-    titleText: 'text-base',
+    containerPadding: "py-20 px-8",
+    iconBoxSize: "h-16 w-16 rounded-full",
+    iconSize: "h-8 w-8",
+    titleText: "text-base",
   },
 }
 
@@ -190,8 +205,8 @@ const SIZE_CONFIGS: Record<TableEmptyStateSize, { containerPadding: string; icon
  * Standalone Empty State presentation component for data tables, lists, and cards.
  */
 export function TableEmptyState({
-  variant = 'empty',
-  size = 'default',
+  variant = "empty",
+  size = "default",
   title,
   description,
   searchQuery,
@@ -211,7 +226,8 @@ export function TableEmptyState({
   const sizeConfig = SIZE_CONFIGS[size] || SIZE_CONFIGS.default
 
   const displayTitle = title ?? preset.defaultTitle
-  const displayDescription = description ?? preset.getDefaultDescription(searchQuery)
+  const displayDescription =
+    description ?? preset.getDefaultDescription(searchQuery)
   const handlePrimaryAction = onAction ?? onClear
 
   // Resolve Icon
@@ -222,8 +238,14 @@ export function TableEmptyState({
       return icon
     }
 
-    const IconComponent = (typeof icon === 'function' ? icon : preset.defaultIcon) as LucideIcon
-    return <IconComponent className={cn(sizeConfig.iconSize, preset.iconColorClass)} />
+    const IconComponent = (
+      typeof icon === "function" ? icon : preset.defaultIcon
+    ) as LucideIcon
+    return (
+      <IconComponent
+        className={cn(sizeConfig.iconSize, preset.iconColorClass)}
+      />
+    )
   }
 
   // Resolve Action Button Icon
@@ -231,8 +253,12 @@ export function TableEmptyState({
     if (React.isValidElement(actionIcon)) {
       return actionIcon
     }
-    const ActionIconComponent = (typeof actionIcon === 'function' ? actionIcon : preset.defaultActionIcon) as LucideIcon | undefined
-    return ActionIconComponent ? <ActionIconComponent className="mr-1.5 h-3.5 w-3.5" /> : null
+    const ActionIconComponent = (
+      typeof actionIcon === "function" ? actionIcon : preset.defaultActionIcon
+    ) as LucideIcon | undefined
+    return ActionIconComponent ? (
+      <ActionIconComponent className="mr-1.5 h-3.5 w-3.5" />
+    ) : null
   }
 
   const effectiveActionLabel = actionLabel ?? preset.defaultActionLabel
@@ -242,7 +268,7 @@ export function TableEmptyState({
       role="status"
       aria-live="polite"
       className={cn(
-        'flex flex-col items-center justify-center text-center select-none animate-in fade-in-50 duration-200',
+        "flex animate-in flex-col items-center justify-center text-center duration-200 fade-in-50 select-none",
         sizeConfig.containerPadding,
         className
       )}
@@ -252,7 +278,7 @@ export function TableEmptyState({
       {icon !== false && (
         <div
           className={cn(
-            'flex items-center justify-center border ring-4 mb-3.5 transition-transform duration-200 hover:scale-105',
+            "mb-3.5 flex items-center justify-center border ring-4 transition-transform duration-200 hover:scale-105",
             sizeConfig.iconBoxSize,
             preset.iconContainerClass
           )}
@@ -262,20 +288,25 @@ export function TableEmptyState({
       )}
 
       {/* Heading */}
-      <h3 className={cn('font-semibold text-foreground tracking-tight', sizeConfig.titleText)}>
+      <h3
+        className={cn(
+          "font-semibold tracking-tight text-foreground",
+          sizeConfig.titleText
+        )}
+      >
         {displayTitle}
       </h3>
 
       {/* Description */}
       {displayDescription && (
-        <p className="text-xs text-muted-foreground max-w-sm leading-relaxed mt-1">
+        <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
           {displayDescription}
         </p>
       )}
 
       {/* Action Buttons */}
       {(action || handlePrimaryAction || secondaryAction) && (
-        <div className="flex items-center justify-center gap-2 mt-4 flex-wrap">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {action ? (
             action
           ) : handlePrimaryAction && effectiveActionLabel ? (
@@ -284,7 +315,7 @@ export function TableEmptyState({
               variant="outline"
               size="sm"
               onClick={handlePrimaryAction}
-              className="h-8! text-xs font-medium shadow-xs hover:bg-accent cursor-pointer transition-colors"
+              className="h-8! cursor-pointer text-xs font-medium shadow-xs transition-colors hover:bg-accent"
               {...actionButtonProps}
             >
               {renderActionIcon()}
@@ -297,7 +328,9 @@ export function TableEmptyState({
       )}
 
       {/* Custom Nested Children */}
-      {children && <div className="mt-4 w-full flex justify-center">{children}</div>}
+      {children && (
+        <div className="mt-4 flex w-full justify-center">{children}</div>
+      )}
     </div>
   )
 }
@@ -313,10 +346,10 @@ export function TableEmptyStateRow({
   ...emptyStateProps
 }: TableEmptyStateRowProps) {
   return (
-    <TableRow className={cn('hover:bg-transparent', rowClassName)}>
+    <TableRow className={cn("hover:bg-transparent", rowClassName)}>
       <TableCell
         colSpan={colSpan}
-        className={cn('p-0 border-0 align-middle', cellClassName)}
+        className={cn("border-0 p-0 align-middle", cellClassName)}
       >
         <TableEmptyState {...emptyStateProps} />
       </TableCell>

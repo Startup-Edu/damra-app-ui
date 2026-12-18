@@ -1,8 +1,14 @@
-import { Link } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { useAuthStore } from '@/store/useAuthStore'
-import { visibleNavigation } from '@/components/layouts/navigation'
+import { Link } from "@tanstack/react-router"
+import { ArrowRight } from "lucide-react"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { useAuthStore } from "@/store/useAuthStore"
+import { visibleNavigation } from "@/components/layouts/navigation"
 
 /**
  * Home for signed-in users without `read:dashboard` (e.g. teachers): a greeting
@@ -12,13 +18,15 @@ export function WelcomeHome() {
   const user = useAuthStore((s) => s.user)
   const shortcuts = visibleNavigation(user)
     .flatMap((g) => g.items)
-    .filter((i) => i.href !== '/dashboard')
+    .filter((i) => i.href !== "/dashboard")
 
   return (
     <div className="flex flex-col gap-6 pb-8 text-foreground">
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl font-bold tracking-tight">Welcome, {user?.name || 'there'}!</CardTitle>
+          <CardTitle className="text-2xl font-bold tracking-tight">
+            Welcome, {user?.name || "there"}!
+          </CardTitle>
           <CardDescription>Pick up where you left off.</CardDescription>
         </CardHeader>
       </Card>
@@ -26,7 +34,8 @@ export function WelcomeHome() {
       {shortcuts.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            Your account doesn't have access to any dashboard sections yet. Ask an administrator to assign a role.
+            Your account doesn't have access to any dashboard sections yet. Ask
+            an administrator to assign a role.
           </CardContent>
         </Card>
       ) : (

@@ -1,11 +1,11 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { requirePermission } from '@/lib/route-guards'
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { PageHeader } from '@/components/ui/page-header'
-import { Skeleton } from '@/components/ui/skeleton'
+import { createFileRoute } from "@tanstack/react-router"
+import { requirePermission } from "@/lib/route-guards"
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { PageHeader } from "@/components/ui/page-header"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
   TableHeader,
@@ -13,37 +13,49 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '@/components/ui/table'
-import { Plus } from 'lucide-react'
-import { ActionButton } from '@/components/ui/action-button'
-import { DeleteModal } from '@/components/ui/delete-modal'
-import { TableEmptyStateRow, TableToolbar, DataTablePagination } from '@/components/ui/shared'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { useQuestionTypesQuery, useDeleteQuestionTypeMutation } from './_hooks/useQuestiontype'
-import type { QuestionTypeConfigItem as QuestionTypeItem } from './_types/questiontype.types'
-import { QuestiontypeDialog } from './_components/QuestiontypeDialog'
-import { toast } from 'sonner'
+} from "@/components/ui/table"
+import { Plus } from "lucide-react"
+import { ActionButton } from "@/components/ui/action-button"
+import { DeleteModal } from "@/components/ui/delete-modal"
+import {
+  TableEmptyStateRow,
+  TableToolbar,
+  DataTablePagination,
+} from "@/components/ui/shared"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import {
+  useQuestionTypesQuery,
+  useDeleteQuestionTypeMutation,
+} from "./_hooks/useQuestiontype"
+import type { QuestionTypeConfigItem as QuestionTypeItem } from "./_types/questiontype.types"
+import { QuestiontypeDialog } from "./_components/QuestiontypeDialog"
+import { toast } from "sonner"
 
-export const Route = createFileRoute('/_domain/dashboard/_questiontype/question-types')({
-  beforeLoad: requirePermission('read:question_types'),
+export const Route = createFileRoute(
+  "/_domain/dashboard/_questiontype/question-types"
+)({
+  beforeLoad: requirePermission("read:question_types"),
   component: QuestionTypesPage,
 })
 
 function QuestionTypesPage() {
   const [page, setPage] = useState(1)
   const [limit] = useState(10)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
 
   // Dialog triggers
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [activeQuestiontype, setActiveQuestiontype] = useState<QuestionTypeItem | null>(null)
+  const [activeQuestiontype, setActiveQuestiontype] =
+    useState<QuestionTypeItem | null>(null)
 
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
-  const [questiontypeToDelete, setQuestiontypeToDelete] = useState<QuestionTypeItem | null>(null)
+  const [questiontypeToDelete, setQuestiontypeToDelete] =
+    useState<QuestionTypeItem | null>(null)
 
   // Fetch question types
-  const { data, isLoading, isFetching, isError, refetch } = useQuestionTypesQuery(page, limit, debouncedSearch)
+  const { data, isLoading, isFetching, isError, refetch } =
+    useQuestionTypesQuery(page, limit, debouncedSearch)
   const deleteMutation = useDeleteQuestionTypeMutation()
 
   const questionTypes = data?.data || []
@@ -100,7 +112,7 @@ function QuestionTypesPage() {
           }}
           onRefresh={() => {
             refetch().then(() => {
-              toast.success('Question types list refreshed successfully')
+              toast.success("Question types list refreshed successfully")
             })
           }}
           isRefreshing={isFetching}
@@ -117,7 +129,9 @@ function QuestionTypesPage() {
                   <TableHead>Description</TableHead>
                   <TableHead>Sort Order</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right w-[120px]">Actions</TableHead>
+                  <TableHead className="w-[120px] text-right">
+                    Actions
+                  </TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -165,7 +179,7 @@ function QuestionTypesPage() {
                       variant="search"
                       searchQuery={debouncedSearch}
                       onClear={() => {
-                        setSearch('')
+                        setSearch("")
                         setPage(1)
                       }}
                     />
@@ -189,7 +203,10 @@ function QuestionTypesPage() {
                     <TableRow key={qt.id}>
                       {/* Code */}
                       <TableCell>
-                        <Badge variant="outline" className="font-semibold text-xs uppercase font-mono">
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-xs font-semibold uppercase"
+                        >
                           {qt.code}
                         </Badge>
                       </TableCell>
@@ -205,7 +222,7 @@ function QuestionTypesPage() {
                       </TableCell>
 
                       {/* Description */}
-                      <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate">
+                      <TableCell className="max-w-[200px] truncate text-xs text-muted-foreground">
                         {qt.description_en || <span>-</span>}
                       </TableCell>
 
@@ -217,13 +234,9 @@ function QuestionTypesPage() {
                       {/* Status Column */}
                       <TableCell>
                         {qt.is_active ? (
-                          <Badge variant="success">
-                            Active
-                          </Badge>
+                          <Badge variant="success">Active</Badge>
                         ) : (
-                          <Badge variant="destructive">
-                            Inactive
-                          </Badge>
+                          <Badge variant="destructive">Inactive</Badge>
                         )}
                       </TableCell>
 
@@ -264,7 +277,11 @@ function QuestionTypesPage() {
       </Card>
 
       {/* Question Type Create/Edit Dialog Form */}
-      <QuestiontypeDialog open={dialogOpen} onOpenChange={setDialogOpen} questiontype={activeQuestiontype} />
+      <QuestiontypeDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        questiontype={activeQuestiontype}
+      />
 
       {/* Question Type Delete Confirmation Dialog */}
       <DeleteModal
@@ -272,8 +289,12 @@ function QuestionTypesPage() {
         onOpenChange={setDeleteAlertOpen}
         description={
           <>
-            This will permanently delete the question type <span className="font-semibold text-destructive">"{questiontypeToDelete?.name_en}"</span> ({questiontypeToDelete?.code}).
-            All questions of this type will be affected. This operation cannot be undone.
+            This will permanently delete the question type{" "}
+            <span className="font-semibold text-destructive">
+              "{questiontypeToDelete?.name_en}"
+            </span>{" "}
+            ({questiontypeToDelete?.code}). All questions of this type will be
+            affected. This operation cannot be undone.
           </>
         }
         onConfirm={handleDeleteConfirm}

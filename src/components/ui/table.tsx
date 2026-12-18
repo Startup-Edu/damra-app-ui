@@ -22,7 +22,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        "bg-muted/80 dark:bg-muted/40 border-b border-border [&_tr]:border-b-0 [&_tr]:bg-transparent [&_tr]:hover:bg-transparent",
+        "border-b border-border bg-muted/80 dark:bg-muted/40 [&_tr]:border-b-0 [&_tr]:bg-transparent [&_tr]:hover:bg-transparent",
         className
       )}
       {...props}
@@ -71,7 +71,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-4 first:pl-6 last:pr-6 text-left align-middle text-[11px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap [&:has([role=checkbox])]:pr-0 select-none",
+        "h-10 px-4 text-left align-middle text-[11px] font-bold tracking-wider whitespace-nowrap text-muted-foreground uppercase select-none first:pl-6 last:pr-6 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -84,7 +84,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-4 py-3.5 first:pl-6 last:pr-6 align-middle text-xs text-foreground whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "px-4 py-3.5 align-middle text-xs whitespace-nowrap text-foreground first:pl-6 last:pr-6 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

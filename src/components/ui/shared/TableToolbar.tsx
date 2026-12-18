@@ -1,8 +1,8 @@
-import * as React from 'react'
-import { Button } from '@/components/ui/button'
-import { SearchInput } from '@/components/ui/search-input'
-import { RefreshCw, Loader2 } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import * as React from "react"
+import { Button } from "@/components/ui/button"
+import { SearchInput } from "@/components/ui/search-input"
+import { RefreshCw, Loader2 } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 export interface TableToolbarProps {
   searchValue?: string
@@ -22,8 +22,8 @@ export function TableToolbar({
   searchValue,
   onSearchChange,
   onSearchClear,
-  searchPlaceholder = 'Search records...',
-  searchClassName = 'max-w-xs min-w-[200px] flex-1',
+  searchPlaceholder = "Search records...",
+  searchClassName = "max-w-xs min-w-[200px] flex-1",
   filters,
   actions,
   onRefresh,
@@ -37,16 +37,16 @@ export function TableToolbar({
     <div
       data-slot="table-toolbar"
       className={cn(
-        'flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 sm:px-5 border-b border-border',
+        "flex flex-col justify-between gap-3 border-b border-border px-4 py-3.5 sm:flex-row sm:items-center sm:px-5",
         className
       )}
     >
       {/* Left side: Search input + custom filters */}
-      <div className="flex flex-1 flex-wrap items-center gap-2.5 min-w-0">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
         {showSearch && (
           <SearchInput
             placeholder={searchPlaceholder}
-            value={searchValue || ''}
+            value={searchValue || ""}
             onChange={(e) => onSearchChange(e.target.value)}
             onClear={onSearchClear}
             containerClassName={searchClassName}
@@ -59,7 +59,7 @@ export function TableToolbar({
       </div>
 
       {/* Right side: Refresh control + Primary Actions */}
-      <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+      <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
         {onRefresh && (
           <Button
             variant="outline"

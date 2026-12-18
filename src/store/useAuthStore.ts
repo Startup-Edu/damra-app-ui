@@ -1,7 +1,7 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { authApi } from '@/api/auth'
-import type { User } from '@/api/auth'
+import { create } from "zustand"
+import { persist } from "zustand/middleware"
+import { authApi } from "@/api/auth"
+import type { User } from "@/api/auth"
 
 interface AuthState {
   user: User | null
@@ -22,13 +22,18 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       isLoading: true,
       setAuth: (user) => set({ user, isAuthenticated: true, isLoading: false }),
-      clearAuth: () => set({ user: null, isAuthenticated: false, isLoading: false }),
+      clearAuth: () =>
+        set({ user: null, isAuthenticated: false, isLoading: false }),
       loadUser: () => {
         loadUserPromise ??= (async () => {
           try {
             const result = await authApi.loadUser()
             if (result.success && result.data) {
-              set({ user: result.data, isAuthenticated: true, isLoading: false })
+              set({
+                user: result.data,
+                isAuthenticated: true,
+                isLoading: false,
+              })
             } else {
               set({ user: null, isAuthenticated: false, isLoading: false })
             }
@@ -42,7 +47,7 @@ export const useAuthStore = create<AuthState>()(
       },
     }),
     {
-      name: 'damra-auth', // Key used in localStorage
+      name: "damra-auth", // Key used in localStorage
       partialize: (state) => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,

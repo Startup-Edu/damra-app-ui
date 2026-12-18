@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react'
-import { useResetOnOpen } from '@/hooks/use-on-change'
+import { useState, useMemo } from "react"
+import { useResetOnOpen } from "@/hooks/use-on-change"
 import {
   Dialog,
   DialogContent,
@@ -7,20 +7,20 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import { SearchableSelect } from '@/components/ui/shared'
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
+import { SearchableSelect } from "@/components/ui/shared"
 import {
   useCreateQuizPackageMutation,
   useUpdateQuizPackageMutation,
-} from '../_hooks/useQuizpack'
-import { useCategoriesQuery } from '../../_category/_hooks/useCategory'
-import type { QuizPackageItem } from '../_types/quizpack.types'
-import { SchoolSelect } from '../../_school/_components/SchoolSelect'
-import { Loader2, AlertTriangle } from 'lucide-react'
+} from "../_hooks/useQuizpack"
+import { useCategoriesQuery } from "../../_category/_hooks/useCategory"
+import type { QuizPackageItem } from "../_types/quizpack.types"
+import { SchoolSelect } from "../../_school/_components/SchoolSelect"
+import { Loader2, AlertTriangle } from "lucide-react"
 
 interface QuizpackDialogProps {
   open: boolean
@@ -28,29 +28,45 @@ interface QuizpackDialogProps {
   quizpack: QuizPackageItem | null
 }
 
-export function QuizpackDialog({ open, onOpenChange, quizpack }: QuizpackDialogProps) {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [categoryId, setCategoryId] = useState('')
-  const [schoolId, setSchoolId] = useState('')
+export function QuizpackDialog({
+  open,
+  onOpenChange,
+  quizpack,
+}: QuizpackDialogProps) {
+  const [title, setTitle] = useState("")
+  const [description, setDescription] = useState("")
+  const [categoryId, setCategoryId] = useState("")
+  const [schoolId, setSchoolId] = useState("")
   const [isFree, setIsFree] = useState(true)
-  const [priceCoins, setPriceCoins] = useState<number | ''>(0)
-  const [questionsPerSession, setQuestionsPerSession] = useState<number | ''>('')
+  const [priceCoins, setPriceCoins] = useState<number | "">(0)
+  const [questionsPerSession, setQuestionsPerSession] = useState<number | "">(
+    ""
+  )
   const [isActive, setIsActive] = useState(true)
 
-  const [validationError, setValidationError] = useState('')
+  const [validationError, setValidationError] = useState("")
 
   const createMutation = useCreateQuizPackageMutation()
   const updateMutation = useUpdateQuizPackageMutation()
 
   // Fetch categories for direct standalone assignment
-  const { data: categoriesResponse, isLoading: categoriesLoading } = useCategoriesQuery(1, 100, '', true)
-  const categories = useMemo(() => categoriesResponse?.data ?? [], [categoriesResponse])
+  const { data: categoriesResponse, isLoading: categoriesLoading } =
+    useCategoriesQuery(1, 100, "", true)
+  const categories = useMemo(
+    () => categoriesResponse?.data ?? [],
+    [categoriesResponse]
+  )
 
   const categoryOptions = useMemo(() => {
-    const sorted = [...categories].sort((a, b) => (a.name_en || '').localeCompare(b.name_en || ''))
+    const sorted = [...categories].sort((a, b) =>
+      (a.name_en || "").localeCompare(b.name_en || "")
+    )
     return [
-      { value: 'none', label: 'None (General Package)', description: 'General / Unassigned' },
+      {
+        value: "none",
+        label: "None (General Package)",
+        description: "General / Unassigned",
+      },
       ...sorted.map((c) => ({
         value: c.id,
         label: c.name_en,
@@ -60,53 +76,55 @@ export function QuizpackDialog({ open, onOpenChange, quizpack }: QuizpackDialogP
   }, [categories])
 
   const isEditing = !!quizpack
-  const isLoading = createMutation.isPending || updateMutation.isPending || categoriesLoading
+  const isLoading =
+    createMutation.isPending || updateMutation.isPending || categoriesLoading
 
   useResetOnOpen(open, quizpack, () => {
-      if (quizpack) {
-        setTitle(quizpack.title)
-        setDescription(quizpack.description || '')
-        setCategoryId(quizpack.category_id || 'none')
-        setSchoolId(quizpack.school_id || '')
-        setIsFree(quizpack.is_free)
-        setPriceCoins(quizpack.price_coins)
-        setQuestionsPerSession(quizpack.questions_per_session ?? '')
-        setIsActive(quizpack.is_active)
-      } else {
-        setTitle('')
-        setDescription('')
-        setCategoryId('none')
-        setSchoolId('')
-        setIsFree(true)
-        setPriceCoins(0)
-        setQuestionsPerSession('')
-        setIsActive(true)
-      }
-      setValidationError('')
-    })
+    if (quizpack) {
+      setTitle(quizpack.title)
+      setDescription(quizpack.description || "")
+      setCategoryId(quizpack.category_id || "none")
+      setSchoolId(quizpack.school_id || "")
+      setIsFree(quizpack.is_free)
+      setPriceCoins(quizpack.price_coins)
+      setQuestionsPerSession(quizpack.questions_per_session ?? "")
+      setIsActive(quizpack.is_active)
+    } else {
+      setTitle("")
+      setDescription("")
+      setCategoryId("none")
+      setSchoolId("")
+      setIsFree(true)
+      setPriceCoins(0)
+      setQuestionsPerSession("")
+      setIsActive(true)
+    }
+    setValidationError("")
+  })
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setValidationError('')
+    setValidationError("")
 
     if (!title.trim()) {
-      setValidationError('Quiz package title is required')
+      setValidationError("Quiz package title is required")
       return
     }
 
-    if (!isFree && (priceCoins === '' || Number(priceCoins) <= 0)) {
-      setValidationError('Paid packages require a valid coin price (> 0)')
+    if (!isFree && (priceCoins === "" || Number(priceCoins) <= 0)) {
+      setValidationError("Paid packages require a valid coin price (> 0)")
       return
     }
 
     const payload = {
       title: title.trim(),
       description: description.trim() || null,
-      categoryId: categoryId === 'none' ? null : categoryId,
+      categoryId: categoryId === "none" ? null : categoryId,
       schoolId: schoolId || null,
       isFree,
       priceCoins: isFree ? 0 : Number(priceCoins),
-      questionsPerSession: questionsPerSession === '' ? null : Number(questionsPerSession),
+      questionsPerSession:
+        questionsPerSession === "" ? null : Number(questionsPerSession),
       isActive,
     }
 
@@ -118,7 +136,7 @@ export function QuizpackDialog({ open, onOpenChange, quizpack }: QuizpackDialogP
             if (res.success) onOpenChange(false)
           },
           // ApiError.message carries the first field error from the API.
-          onError: (err) => setValidationError(err.message ?? 'Request failed'),
+          onError: (err) => setValidationError(err.message ?? "Request failed"),
         }
       )
     } else {
@@ -127,26 +145,32 @@ export function QuizpackDialog({ open, onOpenChange, quizpack }: QuizpackDialogP
           if (res.success) onOpenChange(false)
         },
         // ApiError.message carries the first field error from the API.
-          onError: (err) => setValidationError(err.message ?? 'Request failed'),
+        onError: (err) => setValidationError(err.message ?? "Request failed"),
       })
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0 overflow-hidden">
-        <DialogHeader className="p-6 pb-3.5 border-b shrink-0">
+      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden p-0 sm:max-w-[500px]">
+        <DialogHeader className="shrink-0 border-b p-6 pb-3.5">
           <DialogTitle className="text-lg font-bold">
-            {isEditing ? 'Modify Quiz Package' : 'Create Standalone Quiz Package'}
+            {isEditing
+              ? "Modify Quiz Package"
+              : "Create Standalone Quiz Package"}
           </DialogTitle>
           <DialogDescription className="text-xs">
             {isEditing
-              ? 'Update the standalone quiz package configuration, pricing, and category alignment.'
-              : 'Add a new standalone practice quiz package bundle.'}
+              ? "Update the standalone quiz package configuration, pricing, and category alignment."
+              : "Add a new standalone practice quiz package bundle."}
           </DialogDescription>
         </DialogHeader>
 
-        <form id="quizpack-form" onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-6 flex flex-col gap-6">
+        <form
+          id="quizpack-form"
+          onSubmit={handleSubmit}
+          className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6"
+        >
           {/* Title */}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="quizpack-title" className="text-xs">
@@ -184,10 +208,14 @@ export function QuizpackDialog({ open, onOpenChange, quizpack }: QuizpackDialogP
               id="quizpack-category"
               options={categoryOptions}
               value={categoryId}
-              onChange={(val) => setCategoryId(val || 'none')}
+              onChange={(val) => setCategoryId(val || "none")}
               placeholder="Select Category..."
               searchPlaceholder="Search category..."
-              emptyMessage={categoriesLoading ? 'Loading categories...' : 'No categories found.'}
+              emptyMessage={
+                categoriesLoading
+                  ? "Loading categories..."
+                  : "No categories found."
+              }
               disabled={isLoading}
               clearable={true}
               triggerClassName="w-full"
@@ -208,22 +236,27 @@ export function QuizpackDialog({ open, onOpenChange, quizpack }: QuizpackDialogP
               placeholder="All schools (public package)"
               disabled={isLoading}
             />
-            <p className="text-[10px] text-muted-foreground">Leave empty to make the package available to every student.</p>
+            <p className="text-[10px] text-muted-foreground">
+              Leave empty to make the package available to every student.
+            </p>
           </div>
 
           {/* Pricing & Session Size */}
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="quizpack-price" className="text-xs">
-                Coin Price {!isFree && <span className="text-destructive">*</span>}
+                Coin Price{" "}
+                {!isFree && <span className="text-destructive">*</span>}
               </Label>
               <Input
                 id="quizpack-price"
                 type="number"
                 min={0}
-                placeholder={isFree ? '0 (Free)' : 'e.g. 50'}
+                placeholder={isFree ? "0 (Free)" : "e.g. 50"}
                 value={isFree ? 0 : priceCoins}
-                onChange={(e) => setPriceCoins(e.target.value ? Number(e.target.value) : '')}
+                onChange={(e) =>
+                  setPriceCoins(e.target.value ? Number(e.target.value) : "")
+                }
                 disabled={isLoading || isFree}
               />
             </div>
@@ -238,14 +271,18 @@ export function QuizpackDialog({ open, onOpenChange, quizpack }: QuizpackDialogP
                 min={1}
                 placeholder="System default (10)"
                 value={questionsPerSession}
-                onChange={(e) => setQuestionsPerSession(e.target.value ? Number(e.target.value) : '')}
+                onChange={(e) =>
+                  setQuestionsPerSession(
+                    e.target.value ? Number(e.target.value) : ""
+                  )
+                }
                 disabled={isLoading}
               />
             </div>
           </div>
 
           {/* Is Free Toggle */}
-          <div className="flex items-center justify-between p-3 rounded-lg bg-muted/40 border border-border">
+          <div className="flex items-center justify-between rounded-lg border border-border bg-muted/40 p-3">
             <div className="flex flex-col gap-0.5">
               <Label htmlFor="quizpack-free" className="text-xs">
                 Free Package
@@ -266,7 +303,7 @@ export function QuizpackDialog({ open, onOpenChange, quizpack }: QuizpackDialogP
           </div>
 
           {/* Active Status Toggle */}
-          <div className="flex items-center justify-between p-3 rounded-lg bg-muted/40 border border-border">
+          <div className="flex items-center justify-between rounded-lg border border-border bg-muted/40 p-3">
             <div className="flex flex-col gap-0.5">
               <Label htmlFor="quizpack-status" className="text-xs">
                 Active Status
@@ -284,14 +321,16 @@ export function QuizpackDialog({ open, onOpenChange, quizpack }: QuizpackDialogP
           </div>
 
           {validationError && (
-            <div className="flex items-start gap-2 p-3 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive">
-              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
-              <p className="text-xs font-medium leading-tight">{validationError}</p>
+            <div className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              <p className="text-xs leading-tight font-medium">
+                {validationError}
+              </p>
             </div>
           )}
         </form>
 
-        <DialogFooter className="p-6 pt-3 border-t border-border shrink-0">
+        <DialogFooter className="shrink-0 border-t border-border p-6 pt-3">
           <Button
             type="button"
             variant="outline"
@@ -300,13 +339,9 @@ export function QuizpackDialog({ open, onOpenChange, quizpack }: QuizpackDialogP
           >
             Cancel
           </Button>
-          <Button
-            type="submit"
-            form="quizpack-form"
-            disabled={isLoading}
-          >
+          <Button type="submit" form="quizpack-form" disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 size-3.5 animate-spin" />}
-            {isEditing ? 'Save Changes' : 'Create Package'}
+            {isEditing ? "Save Changes" : "Create Package"}
           </Button>
         </DialogFooter>
       </DialogContent>

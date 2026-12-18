@@ -1,11 +1,16 @@
-import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
-import { superAdminQuestionService } from '../_services/question.service'
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  keepPreviousData,
+} from "@tanstack/react-query"
+import { superAdminQuestionService } from "../_services/question.service"
 import type {
   CreateQuestionDTO,
   UpdateQuestionDTO,
   BulkImportQuestionsDTO,
-} from '../_types/question.types'
-import { toast } from 'sonner'
+} from "../_types/question.types"
+import { toast } from "sonner"
 
 export function useQuestionsQuery(
   page: number,
@@ -17,15 +22,33 @@ export function useQuestionsQuery(
   difficulty?: string
 ) {
   return useQuery({
-    queryKey: ['questions', page, limit, search, categoryId, gradeId, questionType, difficulty],
-    queryFn: () => superAdminQuestionService.listQuestions(page, limit, search, categoryId, gradeId, questionType, difficulty),
+    queryKey: [
+      "questions",
+      page,
+      limit,
+      search,
+      categoryId,
+      gradeId,
+      questionType,
+      difficulty,
+    ],
+    queryFn: () =>
+      superAdminQuestionService.listQuestions(
+        page,
+        limit,
+        search,
+        categoryId,
+        gradeId,
+        questionType,
+        difficulty
+      ),
     placeholderData: keepPreviousData,
   })
 }
 
 export function useQuestionQuery(id: string, enabled = true) {
   return useQuery({
-    queryKey: ['question', id],
+    queryKey: ["question", id],
     queryFn: () => superAdminQuestionService.getQuestion(id),
     enabled: enabled && !!id,
   })
@@ -34,15 +57,16 @@ export function useQuestionQuery(id: string, enabled = true) {
 export function useCreateQuestionMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: CreateQuestionDTO) => superAdminQuestionService.createQuestion(data),
+    mutationFn: (data: CreateQuestionDTO) =>
+      superAdminQuestionService.createQuestion(data),
     onSuccess: (res) => {
       if (res.success) {
-        toast.success('Question created successfully')
-        queryClient.invalidateQueries({ queryKey: ['questions'] })
+        toast.success("Question created successfully")
+        queryClient.invalidateQueries({ queryKey: ["questions"] })
       }
     },
     onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || 'Failed to create question')
+      toast.error(error?.message || "Failed to create question")
     },
   })
 }
@@ -54,13 +78,13 @@ export function useUpdateQuestionMutation() {
       superAdminQuestionService.updateQuestion(id, data),
     onSuccess: (res, variables) => {
       if (res.success) {
-        toast.success('Question updated successfully')
-        queryClient.invalidateQueries({ queryKey: ['questions'] })
-        queryClient.invalidateQueries({ queryKey: ['question', variables.id] })
+        toast.success("Question updated successfully")
+        queryClient.invalidateQueries({ queryKey: ["questions"] })
+        queryClient.invalidateQueries({ queryKey: ["question", variables.id] })
       }
     },
     onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || 'Failed to update question')
+      toast.error(error?.message || "Failed to update question")
     },
   })
 }
@@ -71,12 +95,12 @@ export function useDeleteQuestionMutation() {
     mutationFn: (id: string) => superAdminQuestionService.deleteQuestion(id),
     onSuccess: (res) => {
       if (res.success) {
-        toast.success('Question deleted successfully')
-        queryClient.invalidateQueries({ queryKey: ['questions'] })
+        toast.success("Question deleted successfully")
+        queryClient.invalidateQueries({ queryKey: ["questions"] })
       }
     },
     onError: (error: Error) => {
-      toast.error(error?.message || 'Failed to delete question')
+      toast.error(error?.message || "Failed to delete question")
     },
   })
 }
@@ -84,15 +108,16 @@ export function useDeleteQuestionMutation() {
 export function useImportQuestionsMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: BulkImportQuestionsDTO) => superAdminQuestionService.bulkImportQuestions(data),
+    mutationFn: (data: BulkImportQuestionsDTO) =>
+      superAdminQuestionService.bulkImportQuestions(data),
     onSuccess: (res) => {
       if (res.success) {
-        toast.success(res.message || 'Questions imported successfully')
-        queryClient.invalidateQueries({ queryKey: ['questions'] })
+        toast.success(res.message || "Questions imported successfully")
+        queryClient.invalidateQueries({ queryKey: ["questions"] })
       }
     },
     onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || 'Failed to import questions')
+      toast.error(error?.message || "Failed to import questions")
     },
   })
 }

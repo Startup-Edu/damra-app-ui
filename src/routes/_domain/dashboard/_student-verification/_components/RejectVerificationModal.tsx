@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useResetOnOpen } from '@/hooks/use-on-change'
+import { useState } from "react"
+import { useResetOnOpen } from "@/hooks/use-on-change"
 import {
   Dialog,
   DialogContent,
@@ -7,13 +7,13 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
-import { AlertCircle, Loader2 } from 'lucide-react'
-import type { StudentVerificationItem } from '../_types/studentVerification.types'
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
+import { AlertCircle, Loader2 } from "lucide-react"
+import type { StudentVerificationItem } from "../_types/studentVerification.types"
 
 interface RejectVerificationModalProps {
   open: boolean
@@ -24,11 +24,11 @@ interface RejectVerificationModalProps {
 }
 
 const PRESET_REASONS = [
-  'Image is blurry or student ID card is unreadable.',
-  'Student ID card is expired.',
-  'Full name does not match the identity card provided.',
-  'Grade selection does not match the grade on ID card.',
-  'Invalid document or not an accredited student ID card.',
+  "Image is blurry or student ID card is unreadable.",
+  "Student ID card is expired.",
+  "Full name does not match the identity card provided.",
+  "Grade selection does not match the grade on ID card.",
+  "Invalid document or not an accredited student ID card.",
 ]
 
 export function RejectVerificationModal({
@@ -38,13 +38,13 @@ export function RejectVerificationModal({
   onConfirm,
   isLoading = false,
 }: RejectVerificationModalProps) {
-  const [reason, setReason] = useState('')
-  const [error, setError] = useState('')
+  const [reason, setReason] = useState("")
+  const [error, setError] = useState("")
 
   useResetOnOpen(open, null, () => {
-      setReason('')
-      setError('')
-    })
+    setReason("")
+    setError("")
+  })
 
   if (!item) return null
 
@@ -52,14 +52,14 @@ export function RejectVerificationModal({
     e.preventDefault()
     const trimmed = reason.trim()
     if (!trimmed) {
-      setError('Please provide a reason for rejecting this verification.')
+      setError("Please provide a reason for rejecting this verification.")
       return
     }
     if (trimmed.length > 500) {
-      setError('Rejection reason cannot exceed 500 characters.')
+      setError("Rejection reason cannot exceed 500 characters.")
       return
     }
-    setError('')
+    setError("")
     onConfirm(trimmed)
   }
 
@@ -67,15 +67,19 @@ export function RejectVerificationModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <div className="size-11 rounded-full bg-destructive/15 text-destructive flex items-center justify-center mb-2">
+          <div className="mb-2 flex size-11 items-center justify-center rounded-full bg-destructive/15 text-destructive">
             <AlertCircle className="size-6" />
           </div>
           <DialogTitle className="text-lg font-bold">
             Reject Verification Request
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
-            Specify the reason for rejection. This explanation will be provided to{' '}
-            <span className="font-semibold text-foreground">{item.full_name}</span>.
+          <DialogDescription className="text-xs leading-relaxed text-muted-foreground">
+            Specify the reason for rejection. This explanation will be provided
+            to{" "}
+            <span className="font-semibold text-foreground">
+              {item.full_name}
+            </span>
+            .
           </DialogDescription>
         </DialogHeader>
 
@@ -92,13 +96,13 @@ export function RejectVerificationModal({
                   key={preset}
                   onClick={() => {
                     setReason(preset)
-                    setError('')
+                    setError("")
                   }}
                   className="text-left"
                 >
                   <Badge
                     variant="outline"
-                    className="cursor-pointer hover:bg-muted text-[11px] font-normal py-0.5 px-2 transition-colors border-border/80"
+                    className="cursor-pointer border-border/80 px-2 py-0.5 text-[11px] font-normal transition-colors hover:bg-muted"
                   >
                     {preset}
                   </Badge>
@@ -117,20 +121,24 @@ export function RejectVerificationModal({
               value={reason}
               onChange={(e) => {
                 setReason(e.target.value)
-                if (error) setError('')
+                if (error) setError("")
               }}
               placeholder="e.g. The uploaded student card is expired or unreadable..."
-              className="min-h-[100px] text-xs resize-none"
+              className="min-h-[100px] resize-none text-xs"
               disabled={isLoading}
               maxLength={500}
             />
-            <div className="flex justify-between items-center text-[11px]">
+            <div className="flex items-center justify-between text-[11px]">
               {error ? (
-                <span className="text-destructive font-medium">{error}</span>
+                <span className="font-medium text-destructive">{error}</span>
               ) : (
-                <span className="text-muted-foreground">Clear and professional explanation</span>
+                <span className="text-muted-foreground">
+                  Clear and professional explanation
+                </span>
               )}
-              <span className="text-muted-foreground font-mono">{reason.length}/500</span>
+              <span className="font-mono text-muted-foreground">
+                {reason.length}/500
+              </span>
             </div>
           </div>
 
@@ -155,7 +163,7 @@ export function RejectVerificationModal({
                   Rejecting...
                 </>
               ) : (
-                'Reject Verification'
+                "Reject Verification"
               )}
             </Button>
           </DialogFooter>

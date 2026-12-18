@@ -1,23 +1,42 @@
-import { useState } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
-import { TimeSeriesChart, type ChartRow, type ChartSeries } from './TimeSeriesChart'
-import { formatDay } from './scale'
+import { useState } from "react"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import {
+  TimeSeriesChart,
+  type ChartRow,
+  type ChartSeries,
+} from "./TimeSeriesChart"
+import { formatDay } from "./scale"
 
 interface Props {
   title: string
   description?: React.ReactNode
   data: ChartRow[] | undefined
   series: ChartSeries[]
-  kind?: 'line' | 'bar'
+  kind?: "line" | "bar"
   area?: boolean
   isLoading?: boolean
   formatValue?: (n: number) => string
 }
 
 /** Chart with a Chart/Table switch — the table is the accessible, exact-value view. */
-export function ChartCard({ title, description, data, series, kind, area, isLoading, formatValue = (n) => n.toLocaleString() }: Props) {
+export function ChartCard({
+  title,
+  description,
+  data,
+  series,
+  kind,
+  area,
+  isLoading,
+  formatValue = (n) => n.toLocaleString(),
+}: Props) {
   const [table, setTable] = useState(false)
   const first = data?.[0]?.day
   const last = data?.[data.length - 1]?.day
@@ -26,10 +45,18 @@ export function ChartCard({ title, description, data, series, kind, area, isLoad
       <CardHeader className="flex flex-row items-start justify-between gap-2">
         <div className="min-w-0">
           <CardTitle className="text-sm">{title}</CardTitle>
-          {description && <CardDescription className="text-xs">{description}</CardDescription>}
+          {description && (
+            <CardDescription className="text-xs">{description}</CardDescription>
+          )}
         </div>
-        <Button variant="ghost" size="sm" className="h-7 shrink-0 text-xs" aria-pressed={table} onClick={() => setTable((t) => !t)}>
-          {table ? 'Chart' : 'Table'}
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 shrink-0 text-xs"
+          aria-pressed={table}
+          onClick={() => setTable((t) => !t)}
+        >
+          {table ? "Chart" : "Table"}
         </Button>
       </CardHeader>
       <CardContent>
@@ -42,7 +69,10 @@ export function ChartCard({ title, description, data, series, kind, area, isLoad
                 <tr>
                   <th className="px-2 py-1.5 font-medium">Day</th>
                   {series.map((s) => (
-                    <th key={s.key} className="px-2 py-1.5 text-right font-medium">
+                    <th
+                      key={s.key}
+                      className="px-2 py-1.5 text-right font-medium"
+                    >
                       {s.label}
                     </th>
                   ))}
@@ -53,7 +83,10 @@ export function ChartCard({ title, description, data, series, kind, area, isLoad
                   <tr key={d.day}>
                     <td className="px-2 py-1">{formatDay(d.day, true)}</td>
                     {series.map((s) => (
-                      <td key={s.key} className="px-2 py-1 text-right tabular-nums">
+                      <td
+                        key={s.key}
+                        className="px-2 py-1 text-right tabular-nums"
+                      >
                         {formatValue(Number(d[s.key] ?? 0))}
                       </td>
                     ))}
@@ -69,7 +102,7 @@ export function ChartCard({ title, description, data, series, kind, area, isLoad
             kind={kind}
             area={area}
             formatValue={formatValue}
-            label={`${title}${first && last ? `, ${formatDay(first)} to ${formatDay(last)}` : ''}`}
+            label={`${title}${first && last ? `, ${formatDay(first)} to ${formatDay(last)}` : ""}`}
           />
         )}
       </CardContent>

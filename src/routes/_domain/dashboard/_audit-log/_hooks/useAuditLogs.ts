@@ -1,9 +1,9 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { apiClient } from '@/api/client'
-import { toParams, type ApiEnvelope, type Paginated } from '@/api/types'
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { apiClient } from "@/api/client"
+import { toParams, type ApiEnvelope, type Paginated } from "@/api/types"
 
-const BASE = '/admin/audit-logs'
-const KEY = ['audit-logs'] as const
+const BASE = "/admin/audit-logs"
+const KEY = ["audit-logs"] as const
 
 export interface AuditLogItem {
   id: string
@@ -52,18 +52,35 @@ export const auditLogService = {
         to: p.to,
       }),
     }),
-  get: (id: string) => apiClient.get<ApiEnvelope<AuditLogDetail>>(`${BASE}/${id}`),
-  facets: () => apiClient.get<ApiEnvelope<{ tables: string[]; operations: string[] }>>(`${BASE}/facets`),
+  get: (id: string) =>
+    apiClient.get<ApiEnvelope<AuditLogDetail>>(`${BASE}/${id}`),
+  facets: () =>
+    apiClient.get<ApiEnvelope<{ tables: string[]; operations: string[] }>>(
+      `${BASE}/facets`
+    ),
 }
 
 export function useAuditLogsQuery(p: AuditLogListParams) {
-  return useQuery({ queryKey: [...KEY, 'list', p], queryFn: () => auditLogService.list(p), placeholderData: keepPreviousData })
+  return useQuery({
+    queryKey: [...KEY, "list", p],
+    queryFn: () => auditLogService.list(p),
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useAuditLogQuery(id: string | null) {
-  return useQuery({ queryKey: [...KEY, id], queryFn: () => auditLogService.get(id!), enabled: !!id, staleTime: Infinity })
+  return useQuery({
+    queryKey: [...KEY, id],
+    queryFn: () => auditLogService.get(id!),
+    enabled: !!id,
+    staleTime: Infinity,
+  })
 }
 
 export function useAuditFacetsQuery() {
-  return useQuery({ queryKey: [...KEY, 'facets'], queryFn: auditLogService.facets, staleTime: 60_000 })
+  return useQuery({
+    queryKey: [...KEY, "facets"],
+    queryFn: auditLogService.facets,
+    staleTime: 60_000,
+  })
 }

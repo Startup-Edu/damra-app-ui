@@ -1,13 +1,16 @@
-export type BattleStatus = 'WAITING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
-export type BattleMode = 'ONE_VS_ONE' | 'GROUP'
+export type BattleStatus = "WAITING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED"
+export type BattleMode = "ONE_VS_ONE" | "GROUP"
 
 export const BATTLE_STATUS_LABEL: Record<BattleStatus, string> = {
-  WAITING: 'Waiting',
-  IN_PROGRESS: 'In progress',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
+  WAITING: "Waiting",
+  IN_PROGRESS: "In progress",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
 }
-export const BATTLE_MODE_LABEL: Record<BattleMode, string> = { ONE_VS_ONE: '1 vs 1', GROUP: 'Group' }
+export const BATTLE_MODE_LABEL: Record<BattleMode, string> = {
+  ONE_VS_ONE: "1 vs 1",
+  GROUP: "Group",
+}
 
 export interface BattleUser {
   id: string
@@ -45,10 +48,17 @@ export interface BattleLeaderboardRow {
   is_ready: boolean
   finished_at: string | null
   joined_at: string
-  answers: Array<{ question_id: string; answered: boolean; is_correct: boolean | null }>
+  answers: Array<{
+    question_id: string
+    answered: boolean
+    is_correct: boolean | null
+  }>
 }
 
-export interface BattleDetail extends Omit<BattleListItem, 'participant_count'> {
+export interface BattleDetail extends Omit<
+  BattleListItem,
+  "participant_count"
+> {
   category_id: string | null
   package_id: string | null
   cancelled_by: BattleUser | null
@@ -60,7 +70,12 @@ export interface BattleDetail extends Omit<BattleListItem, 'participant_count'> 
 export interface BattleStats {
   days: number
   total: number
-  by_status: { waiting: number; in_progress: number; completed: number; cancelled: number }
+  by_status: {
+    waiting: number
+    in_progress: number
+    completed: number
+    cancelled: number
+  }
   by_mode: { one_vs_one: number; group: number }
   stale_rooms: number
   coins_wagered: number

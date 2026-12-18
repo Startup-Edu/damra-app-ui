@@ -1,5 +1,5 @@
-import type { CategoryItem } from '../../_category/_types/category.types'
-import type { QuestionItem } from '../../_question/_types/question.types'
+import type { CategoryItem } from "../../_category/_types/category.types"
+import type { QuestionItem } from "../../_question/_types/question.types"
 
 export interface QuizPackageItem {
   id: string

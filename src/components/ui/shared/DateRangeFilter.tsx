@@ -1,7 +1,7 @@
 import {
   DateRangePicker,
   type DateRangeValue,
-} from '@/components/ui/date-range-picker'
+} from "@/components/ui/date-range-picker"
 
 export type { DateRangeValue }
 
@@ -17,8 +17,8 @@ export function DateRangeFilter({
   value,
   onChange,
   className,
-  triggerClassName = 'w-[230px] h-9 text-xs',
-  placeholder = 'Submitted Date',
+  triggerClassName = "w-[230px] h-9 text-xs",
+  placeholder = "Submitted Date",
 }: DateRangeFilterProps) {
   return (
     <DateRangePicker

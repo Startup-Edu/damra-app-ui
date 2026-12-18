@@ -7,7 +7,7 @@ import type {
   QuestionTextItem,
   QuestionBlank,
   QuestionPair,
-} from '../../_types/question.types'
+} from "../../_types/question.types"
 
 /**
  * A question object from a user-supplied import file. Files may use snake_case
@@ -41,7 +41,10 @@ export interface RawImportQuestion {
   explanationKh?: string
   image_url?: string
   imageUrl?: string
-  content?: QuestionContent & { leftSide?: QuestionTextItem[]; rightSide?: QuestionTextItem[] }
+  content?: QuestionContent & {
+    leftSide?: QuestionTextItem[]
+    rightSide?: QuestionTextItem[]
+  }
   validation?: QuestionValidation & {
     correctOptionId?: string
     correctOptionIds?: string[]
@@ -76,7 +79,12 @@ export const computeClientHash = (
   content: unknown,
   validation: unknown
 ): string => {
-  const norm = (str: string) => (str || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().toLowerCase()
+  const norm = (str: string) =>
+    (str || "")
+      .replace(/<[^>]*>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .trim()
+      .toLowerCase()
   return `${catId.trim()}:${type.trim()}:${norm(qEn)}:${norm(qKh)}:${JSON.stringify(content || {})}:${JSON.stringify(validation || {})}`
 }
 
@@ -90,7 +98,12 @@ export const parseAndValidateImportPayload = (
   overrideExisting: boolean
 ): ValidationSummary => {
   if (!jsonText.trim()) {
-    return { parsedItems: [], validCount: 0, duplicateCount: 0, invalidCount: 0 }
+    return {
+      parsedItems: [],
+      validCount: 0,
+      duplicateCount: 0,
+      invalidCount: 0,
+    }
   }
 
   let rawArray: RawImportQuestion[]
@@ -104,7 +117,9 @@ export const parseAndValidateImportPayload = (
           index: 1,
           raw: null,
           isValid: false,
-          errors: ['Syntax error: Invalid JSON structure or unescaped characters'],
+          errors: [
+            "Syntax error: Invalid JSON structure or unescaped characters",
+          ],
         },
       ],
       validCount: 0,
@@ -120,21 +135,29 @@ export const parseAndValidateImportPayload = (
     let isDuplicate = false
 
     // 1. Question Text validation
-    const qEn = item.question_text_en || item.questionTextEn || ''
-    const qKh = item.question_text_kh || item.questionTextKh || ''
-    if (!qEn.trim()) errors.push('English question text is missing')
-    if (!qKh.trim()) errors.push('Khmer question text is missing')
+    const qEn = item.question_text_en || item.questionTextEn || ""
+    const qKh = item.question_text_kh || item.questionTextKh || ""
+    if (!qEn.trim()) errors.push("English question text is missing")
+    if (!qKh.trim()) errors.push("Khmer question text is missing")
 
     // 2. Question Type validation
-    const type: QuestionTypeEnum = item.question_type || item.questionType || 'MCQ'
-    const validTypes: QuestionTypeEnum[] = ['MCQ', 'MULTI_SELECT', 'TRUE_FALSE', 'FILL_BLANK', 'MATCHING', 'ORDER']
+    const type: QuestionTypeEnum =
+      item.question_type || item.questionType || "MCQ"
+    const validTypes: QuestionTypeEnum[] = [
+      "MCQ",
+      "MULTI_SELECT",
+      "TRUE_FALSE",
+      "FILL_BLANK",
+      "MATCHING",
+      "ORDER",
+    ]
     if (!validTypes.includes(type)) {
       errors.push(`Unsupported question type: "${type}"`)
     }
 
     // 3. Grade & Category Resolution
-    const rawGrade = item.grade_id || item.gradeId || ''
-    const rawCat = item.category_id || item.categoryId || ''
+    const rawGrade = item.grade_id || item.gradeId || ""
+    const rawCat = item.category_id || item.categoryId || ""
 
     let gradeId: string
     let categoryId: string
@@ -145,78 +168,116 @@ export const parseAndValidateImportPayload = (
       gradeId = presetGradeId
       categoryId = presetCategoryId
       if (!categoryId) {
-        errors.push('Target Category is required (Select a Category from the dropdown for the chosen Grade)')
+        errors.push(
+          "Target Category is required (Select a Category from the dropdown for the chosen Grade)"
+        )
       }
     } else {
-      gradeId = overrideExisting ? (presetGradeId || rawGrade) : (rawGrade || presetGradeId)
-      categoryId = overrideExisting ? (presetCategoryId || rawCat) : (rawCat || presetCategoryId)
+      gradeId = overrideExisting
+        ? presetGradeId || rawGrade
+        : rawGrade || presetGradeId
+      categoryId = overrideExisting
+        ? presetCategoryId || rawCat
+        : rawCat || presetCategoryId
       if (!gradeId) {
-        errors.push('Grade ID missing (Select a target Grade in presets or provide grade_id)')
+        errors.push(
+          "Grade ID missing (Select a target Grade in presets or provide grade_id)"
+        )
       }
       if (!categoryId) {
-        errors.push('Category ID missing (Select a target Category in presets or provide category_id)')
+        errors.push(
+          "Category ID missing (Select a target Category in presets or provide category_id)"
+        )
       }
     }
 
     // 4. Difficulty & XP Presets
-    const diff: DifficultyEnum = item.difficulty_level || item.difficulty || presetDifficulty || 'EASY'
+    const diff: DifficultyEnum =
+      item.difficulty_level || item.difficulty || presetDifficulty || "EASY"
     const xp = item.xp_value ?? item.xpValue ?? presetXpValue ?? 10
-    const timer = item.time_limit_seconds ?? item.timeLimitSeconds ?? (presetTimeLimit ? Number(presetTimeLimit) : null)
+    const timer =
+      item.time_limit_seconds ??
+      item.timeLimitSeconds ??
+      (presetTimeLimit ? Number(presetTimeLimit) : null)
 
     // 5. Structure validation by type
     const content = item.content || {}
     const validation = item.validation || {}
 
-    if (type === 'MCQ') {
+    if (type === "MCQ") {
       const opts = content.options || []
       if (!Array.isArray(opts) || opts.length < 2) {
-        errors.push('MCQ requires content.options array with at least 2 items')
+        errors.push("MCQ requires content.options array with at least 2 items")
       }
       if (!validation.correct_option_id && !validation.correctOptionId) {
-        errors.push('MCQ requires validation.correct_option_id')
+        errors.push("MCQ requires validation.correct_option_id")
       }
-    } else if (type === 'MULTI_SELECT') {
+    } else if (type === "MULTI_SELECT") {
       const opts = content.options || []
       if (!Array.isArray(opts) || opts.length < 2) {
-        errors.push('Multi-Select requires content.options array with at least 2 items')
+        errors.push(
+          "Multi-Select requires content.options array with at least 2 items"
+        )
       }
-      const correctIds = validation.correct_option_ids || validation.correctOptionIds || []
+      const correctIds =
+        validation.correct_option_ids || validation.correctOptionIds || []
       if (!Array.isArray(correctIds) || correctIds.length === 0) {
-        errors.push('Multi-Select requires validation.correct_option_ids array with at least 1 ID')
+        errors.push(
+          "Multi-Select requires validation.correct_option_ids array with at least 1 ID"
+        )
       }
-    } else if (type === 'TRUE_FALSE') {
-      if (typeof validation.correct_answer !== 'boolean' && typeof validation.correctAnswer !== 'boolean') {
-        errors.push('True/False requires validation.correct_answer (boolean)')
+    } else if (type === "TRUE_FALSE") {
+      if (
+        typeof validation.correct_answer !== "boolean" &&
+        typeof validation.correctAnswer !== "boolean"
+      ) {
+        errors.push("True/False requires validation.correct_answer (boolean)")
       }
-    } else if (type === 'FILL_BLANK') {
+    } else if (type === "FILL_BLANK") {
       const blanks = validation.correct_blanks || validation.correctBlanks || []
       if (!Array.isArray(blanks) || blanks.length === 0) {
-        errors.push('Fill in Blank requires validation.correct_blanks array with target answers')
+        errors.push(
+          "Fill in Blank requires validation.correct_blanks array with target answers"
+        )
       }
-    } else if (type === 'MATCHING') {
+    } else if (type === "MATCHING") {
       const left = content.left_side || content.leftSide || []
       const right = content.right_side || content.rightSide || []
       const pairs = validation.correct_pairs || validation.correctPairs || []
-      if (!Array.isArray(left) || left.length === 0 || !Array.isArray(right) || right.length === 0) {
-        errors.push('Matching requires left_side and right_side arrays')
+      if (
+        !Array.isArray(left) ||
+        left.length === 0 ||
+        !Array.isArray(right) ||
+        right.length === 0
+      ) {
+        errors.push("Matching requires left_side and right_side arrays")
       }
       if (!Array.isArray(pairs) || pairs.length === 0) {
-        errors.push('Matching requires validation.correct_pairs array')
+        errors.push("Matching requires validation.correct_pairs array")
       }
-    } else if (type === 'ORDER') {
+    } else if (type === "ORDER") {
       const items = content.items || []
       const order = validation.correct_order || validation.correctOrder || []
       if (!Array.isArray(items) || items.length < 2) {
-        errors.push('Ordering requires content.items array with at least 2 items')
+        errors.push(
+          "Ordering requires content.items array with at least 2 items"
+        )
       }
       if (!Array.isArray(order) || order.length === 0) {
-        errors.push('Ordering requires validation.correct_order sequence array')
+        errors.push("Ordering requires validation.correct_order sequence array")
       }
     }
 
     // Intra-batch duplicate check
     if (categoryId && qEn.trim() && qKh.trim()) {
-      const hash = computeClientHash(categoryId, type, qEn, qKh, content, validation)
+      const hash = computeClientHash(
+        categoryId,
+        type,
+        qEn,
+        qKh,
+        content,
+        validation
+      )
       if (seenHashes.has(hash)) {
         isDuplicate = true
       } else {

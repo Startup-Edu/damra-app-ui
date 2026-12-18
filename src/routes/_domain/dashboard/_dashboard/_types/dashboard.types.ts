@@ -26,4 +26,3 @@ export interface DashboardStatsResponse {
   message_kh?: string
   data: DashboardStatsData
 }
-

@@ -1,8 +1,8 @@
-import { Outlet } from '@tanstack/react-router'
-import { Sidebar } from '@/components/layouts/Sidebar'
-import { Header } from '@/components/layouts/Header'
-import { useLayoutStore } from '@/store/useLayoutStore'
-import { cn } from '@/lib/utils'
+import { Outlet } from "@tanstack/react-router"
+import { Sidebar } from "@/components/layouts/Sidebar"
+import { Header } from "@/components/layouts/Header"
+import { useLayoutStore } from "@/store/useLayoutStore"
+import { cn } from "@/lib/utils"
 
 export function DefaultLayout({ children }: { children?: React.ReactNode }) {
   const collapsed = useLayoutStore((state) => state.collapsed)
@@ -14,8 +14,8 @@ export function DefaultLayout({ children }: { children?: React.ReactNode }) {
       <div
         className={cn(
           // Same duration/easing as the sidebar's width so the two edges move together.
-          'flex min-w-0 flex-1 flex-col transition-[margin] duration-200 ease-out motion-reduce:transition-none',
-          collapsed ? 'lg:ml-20' : 'lg:ml-64',
+          "flex min-w-0 flex-1 flex-col transition-[margin] duration-200 ease-out motion-reduce:transition-none",
+          collapsed ? "lg:ml-20" : "lg:ml-64"
         )}
       >
         <Header />

@@ -1,5 +1,5 @@
-import { apiClient } from '@/api/client'
-import { toParams, type ApiEnvelope, type Paginated } from '@/api/types'
+import { apiClient } from "@/api/client"
+import { toParams, type ApiEnvelope, type Paginated } from "@/api/types"
 import type {
   ExamItem,
   ExamListParams,
@@ -9,9 +9,9 @@ import type {
   ExamResultItem,
   ExamStats,
   RegistrationStatus,
-} from '../_types/exam.types'
+} from "../_types/exam.types"
 
-const BASE = '/admin/exams'
+const BASE = "/admin/exams"
 
 export const examService = {
   list: ({ page, limit, search, status, schoolId, from, to }: ExamListParams) =>
@@ -24,25 +24,53 @@ export const examService = {
         school_id: schoolId,
         from,
         to,
-        sort_by: 'start_time',
-        sort_order: 'DESC',
+        sort_by: "start_time",
+        sort_order: "DESC",
       }),
     }),
   get: (id: string) => apiClient.get<ApiEnvelope<ExamItem>>(`${BASE}/${id}`),
-  create: (data: ExamPayload) => apiClient.post<ApiEnvelope<ExamItem>>(BASE, data),
-  update: (id: string, data: Partial<ExamPayload>) => apiClient.patch<ApiEnvelope<ExamItem>>(`${BASE}/${id}`, data),
+  create: (data: ExamPayload) =>
+    apiClient.post<ApiEnvelope<ExamItem>>(BASE, data),
+  update: (id: string, data: Partial<ExamPayload>) =>
+    apiClient.patch<ApiEnvelope<ExamItem>>(`${BASE}/${id}`, data),
   remove: (id: string) => apiClient.delete<ApiEnvelope<null>>(`${BASE}/${id}`),
 
-  registrations: (id: string, p: { page: number; limit: number; status?: RegistrationStatus; search?: string }) =>
-    apiClient.get<Paginated<ExamRegistrationItem>>(`${BASE}/${id}/registrations`, {
-      params: toParams({ page: p.page, limit: p.limit, status: p.status, search: p.search }),
-    }),
+  registrations: (
+    id: string,
+    p: {
+      page: number
+      limit: number
+      status?: RegistrationStatus
+      search?: string
+    }
+  ) =>
+    apiClient.get<Paginated<ExamRegistrationItem>>(
+      `${BASE}/${id}/registrations`,
+      {
+        params: toParams({
+          page: p.page,
+          limit: p.limit,
+          status: p.status,
+          search: p.search,
+        }),
+      }
+    ),
   results: (id: string, p: { page: number; limit: number }) =>
-    apiClient.get<Paginated<ExamResultItem>>(`${BASE}/${id}/results`, { params: toParams(p) }),
+    apiClient.get<Paginated<ExamResultItem>>(`${BASE}/${id}/results`, {
+      params: toParams(p),
+    }),
   resultDetail: (id: string, registrationId: string) =>
-    apiClient.get<ApiEnvelope<ExamResultDetail>>(`${BASE}/${id}/results/${registrationId}`),
-  stats: (id: string) => apiClient.get<ApiEnvelope<ExamStats>>(`${BASE}/${id}/stats`),
-  publish: (id: string) => apiClient.post<ApiEnvelope<ExamItem>>(`${BASE}/${id}/publish-results`),
-  unpublish: (id: string) => apiClient.post<ApiEnvelope<ExamItem>>(`${BASE}/${id}/unpublish-results`),
-  exportCsv: (id: string) => apiClient.download(`${BASE}/${id}/results/export`, { fallbackName: 'exam-results.csv' }),
+    apiClient.get<ApiEnvelope<ExamResultDetail>>(
+      `${BASE}/${id}/results/${registrationId}`
+    ),
+  stats: (id: string) =>
+    apiClient.get<ApiEnvelope<ExamStats>>(`${BASE}/${id}/stats`),
+  publish: (id: string) =>
+    apiClient.post<ApiEnvelope<ExamItem>>(`${BASE}/${id}/publish-results`),
+  unpublish: (id: string) =>
+    apiClient.post<ApiEnvelope<ExamItem>>(`${BASE}/${id}/unpublish-results`),
+  exportCsv: (id: string) =>
+    apiClient.download(`${BASE}/${id}/results/export`, {
+      fallbackName: "exam-results.csv",
+    }),
 }

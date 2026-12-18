@@ -1,11 +1,11 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { requirePermission } from '@/lib/route-guards'
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { PageHeader } from '@/components/ui/page-header'
-import { Skeleton } from '@/components/ui/skeleton'
+import { createFileRoute } from "@tanstack/react-router"
+import { requirePermission } from "@/lib/route-guards"
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { PageHeader } from "@/components/ui/page-header"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
   TableHeader,
@@ -13,65 +13,78 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '@/components/ui/table'
-import { SearchableSelect, TableEmptyStateRow, TableToolbar, DataTablePagination } from '@/components/ui/shared'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
+} from "@/components/ui/table"
 import {
-  Plus,
-  Coins,
-} from 'lucide-react'
-import { ActionButton } from '@/components/ui/action-button'
-import { DeleteModal } from '@/components/ui/delete-modal'
-import { useQuizPackagesQuery, useDeleteQuizPackageMutation } from './_hooks/useQuizpack'
-import { useCategoriesQuery } from '../_category/_hooks/useCategory'
-import type { QuizPackageItem } from './_types/quizpack.types'
-import { QuizpackDialog } from './_components/QuizpackDialog'
-import { SchoolSelect } from '../_school/_components/SchoolSelect'
-import { QuizPackageQuestionsDialog } from './_components/QuizPackageQuestionsDialog'
-import { toast } from 'sonner'
+  SearchableSelect,
+  TableEmptyStateRow,
+  TableToolbar,
+  DataTablePagination,
+} from "@/components/ui/shared"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { Plus, Coins } from "lucide-react"
+import { ActionButton } from "@/components/ui/action-button"
+import { DeleteModal } from "@/components/ui/delete-modal"
+import {
+  useQuizPackagesQuery,
+  useDeleteQuizPackageMutation,
+} from "./_hooks/useQuizpack"
+import { useCategoriesQuery } from "../_category/_hooks/useCategory"
+import type { QuizPackageItem } from "./_types/quizpack.types"
+import { QuizpackDialog } from "./_components/QuizpackDialog"
+import { SchoolSelect } from "../_school/_components/SchoolSelect"
+import { QuizPackageQuestionsDialog } from "./_components/QuizPackageQuestionsDialog"
+import { toast } from "sonner"
 
-export const Route = createFileRoute('/_domain/dashboard/_quizpack/quiz-packages')({
-  beforeLoad: requirePermission('read:quiz_packages'),
+export const Route = createFileRoute(
+  "/_domain/dashboard/_quizpack/quiz-packages"
+)({
+  beforeLoad: requirePermission("read:quiz_packages"),
   component: QuizPackagesPage,
 })
 
 function QuizPackagesPage() {
   const [page, setPage] = useState(1)
   const [limit] = useState(10)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
 
   // Filter States
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all')
-  const [schoolFilter, setSchoolFilter] = useState('')
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all")
+  const [schoolFilter, setSchoolFilter] = useState("")
 
   // Dialog triggers
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [activeQuizpack, setActiveQuizpack] = useState<QuizPackageItem | null>(null)
-
-  const [questionsDialogOpen, setQuestionsDialogOpen] = useState(false)
-  const [activeQuestionsQuizpack, setActiveQuestionsQuizpack] = useState<QuizPackageItem | null>(null)
-
-  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
-  const [quizpackToDelete, setQuizpackToDelete] = useState<QuizPackageItem | null>(null)
-
-  const filterCategory = selectedCategoryId === 'all' ? undefined : selectedCategoryId
-
-  // Fetch standalone quiz packages
-  const { data, isLoading, isFetching, isError, refetch } = useQuizPackagesQuery(
-    page,
-    limit,
-    debouncedSearch,
-    filterCategory,
-    true,
-    schoolFilter || undefined,
+  const [activeQuizpack, setActiveQuizpack] = useState<QuizPackageItem | null>(
+    null
   )
 
+  const [questionsDialogOpen, setQuestionsDialogOpen] = useState(false)
+  const [activeQuestionsQuizpack, setActiveQuestionsQuizpack] =
+    useState<QuizPackageItem | null>(null)
+
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
+  const [quizpackToDelete, setQuizpackToDelete] =
+    useState<QuizPackageItem | null>(null)
+
+  const filterCategory =
+    selectedCategoryId === "all" ? undefined : selectedCategoryId
+
+  // Fetch standalone quiz packages
+  const { data, isLoading, isFetching, isError, refetch } =
+    useQuizPackagesQuery(
+      page,
+      limit,
+      debouncedSearch,
+      filterCategory,
+      true,
+      schoolFilter || undefined
+    )
+
   // Fetch categories for filters (limit 100)
-  const { data: categoriesResponse } = useCategoriesQuery(1, 100, '', true)
+  const { data: categoriesResponse } = useCategoriesQuery(1, 100, "", true)
   const categories = categoriesResponse?.data || []
   const categoryOptions = [
-    { value: 'all', label: 'All Categories' },
+    { value: "all", label: "All Categories" },
     ...categories.map((c) => ({
       value: c.id,
       label: c.name_kh ? `${c.name_en} (${c.name_kh})` : c.name_en,
@@ -139,7 +152,7 @@ function QuizPackagesPage() {
           }}
           onRefresh={() => {
             refetch().then(() => {
-              toast.success('Quiz packages list refreshed successfully')
+              toast.success("Quiz packages list refreshed successfully")
             })
           }}
           isRefreshing={isFetching}
@@ -149,7 +162,7 @@ function QuizPackagesPage() {
                 options={categoryOptions}
                 value={selectedCategoryId}
                 onChange={(val) => {
-                  setSelectedCategoryId(val || 'all')
+                  setSelectedCategoryId(val || "all")
                   setPage(1)
                 }}
                 placeholder="All Categories"
@@ -179,7 +192,9 @@ function QuizPackagesPage() {
                   <TableHead>Access Status</TableHead>
                   <TableHead>Questions / Session</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right w-[120px]">Actions</TableHead>
+                  <TableHead className="w-[120px] text-right">
+                    Actions
+                  </TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -226,18 +241,18 @@ function QuizPackagesPage() {
                       variant="search"
                       searchQuery={debouncedSearch}
                       onClear={() => {
-                        setSearch('')
+                        setSearch("")
                         setPage(1)
                       }}
                     />
-                  ) : selectedCategoryId !== 'all' ? (
+                  ) : selectedCategoryId !== "all" ? (
                     <TableEmptyStateRow
                       colSpan={6}
                       variant="filter"
                       title="No quiz packages found in this category"
                       description="No quiz packages match the selected category. Try selecting a different category or reset your filter."
                       onClear={() => {
-                        setSelectedCategoryId('all')
+                        setSelectedCategoryId("all")
                         setPage(1)
                       }}
                     />
@@ -260,11 +275,9 @@ function QuizPackagesPage() {
                     <TableRow key={pkg.id}>
                       {/* Title & Description */}
                       <TableCell>
-                        <div className="font-semibold text-xs">
-                          {pkg.title}
-                        </div>
+                        <div className="text-xs font-semibold">{pkg.title}</div>
                         {pkg.description && (
-                          <div className="text-[10px] text-muted-foreground max-w-[220px] truncate">
+                          <div className="max-w-[220px] truncate text-[10px] text-muted-foreground">
                             {pkg.description}
                           </div>
                         )}
@@ -278,18 +291,26 @@ function QuizPackagesPage() {
                           <span className="text-muted-foreground">-</span>
                         )}
                         {pkg.school && (
-                          <div className="text-[10px] font-normal text-muted-foreground">School: {pkg.school.name_en}</div>
+                          <div className="text-[10px] font-normal text-muted-foreground">
+                            School: {pkg.school.name_en}
+                          </div>
                         )}
                       </TableCell>
 
                       {/* Access Status & Price */}
                       <TableCell>
                         {pkg.is_free ? (
-                          <Badge variant="success" className="bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border-emerald-500/10">
+                          <Badge
+                            variant="success"
+                            className="border-emerald-500/10 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400"
+                          >
                             Free Access
                           </Badge>
                         ) : (
-                          <Badge variant="warning" className="flex items-center gap-1 w-fit bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border-amber-500/10 font-bold">
+                          <Badge
+                            variant="warning"
+                            className="flex w-fit items-center gap-1 border-amber-500/10 bg-amber-50 font-bold text-amber-600 dark:bg-amber-950/30 dark:text-amber-400"
+                          >
                             <Coins className="size-3 shrink-0" />
                             {pkg.price_coins} Coins
                           </Badge>
@@ -298,19 +319,17 @@ function QuizPackagesPage() {
 
                       {/* Questions per Session */}
                       <TableCell className="text-xs font-medium">
-                        {pkg.questions_per_session !== null ? pkg.questions_per_session : 'Default (10)'}
+                        {pkg.questions_per_session !== null
+                          ? pkg.questions_per_session
+                          : "Default (10)"}
                       </TableCell>
 
                       {/* Active Status Column */}
                       <TableCell>
                         {pkg.is_active ? (
-                          <Badge variant="success">
-                            Active
-                          </Badge>
+                          <Badge variant="success">Active</Badge>
                         ) : (
-                          <Badge variant="destructive">
-                            Inactive
-                          </Badge>
+                          <Badge variant="destructive">Inactive</Badge>
                         )}
                       </TableCell>
 
@@ -356,7 +375,11 @@ function QuizPackagesPage() {
       </Card>
 
       {/* Quizpack Dialog Modal */}
-      <QuizpackDialog open={dialogOpen} onOpenChange={setDialogOpen} quizpack={activeQuizpack} />
+      <QuizpackDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        quizpack={activeQuizpack}
+      />
 
       {/* Manage Questions Dialog */}
       {activeQuestionsQuizpack && (
@@ -373,8 +396,11 @@ function QuizPackagesPage() {
         onOpenChange={setDeleteAlertOpen}
         description={
           <>
-            This will permanently delete the quiz package <span className="font-semibold text-destructive">"{quizpackToDelete?.title}"</span>.
-            This operation cannot be undone.
+            This will permanently delete the quiz package{" "}
+            <span className="font-semibold text-destructive">
+              "{quizpackToDelete?.title}"
+            </span>
+            . This operation cannot be undone.
           </>
         }
         onConfirm={handleDeleteConfirm}

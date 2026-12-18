@@ -1,17 +1,23 @@
-import { useState } from 'react'
-import { useOnChange } from '@/hooks/use-on-change'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Button } from '@/components/ui/button'
-import { useAuthStore } from '@/store/useAuthStore'
-import { useUpdateProfileMutation } from '../_hooks/useProfile'
-import { Loader2, User, Mail, Save } from 'lucide-react'
+import { useState } from "react"
+import { useOnChange } from "@/hooks/use-on-change"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Button } from "@/components/ui/button"
+import { useAuthStore } from "@/store/useAuthStore"
+import { useUpdateProfileMutation } from "../_hooks/useProfile"
+import { Loader2, User, Mail, Save } from "lucide-react"
 
 export function ProfileDetailsCard() {
   const user = useAuthStore((state) => state.user)
-  const [name, setName] = useState(user?.name || '')
-  const [email, setEmail] = useState(user?.email || '')
+  const [name, setName] = useState(user?.name || "")
+  const [email, setEmail] = useState(user?.email || "")
 
   const updateMutation = useUpdateProfileMutation()
 
@@ -34,9 +40,7 @@ export function ProfileDetailsCard() {
   return (
     <Card className="overflow-hidden transition-all duration-300">
       <CardHeader className="px-6 pt-6 pb-4">
-        <CardTitle className="text-base font-bold">
-          Profile Details
-        </CardTitle>
+        <CardTitle className="text-base font-bold">Profile Details</CardTitle>
         <CardDescription className="text-xs font-medium">
           Update your personal name and email mapping across the platform.
         </CardDescription>
@@ -44,11 +48,14 @@ export function ProfileDetailsCard() {
       <CardContent className="px-6 pb-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="name" className="text-xs font-semibold leading-none text-foreground">
+            <Label
+              htmlFor="name"
+              className="text-xs leading-none font-semibold text-foreground"
+            >
               Full Name
             </Label>
-            <div className="relative group">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-160" />
+            <div className="group relative">
+              <User className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground transition-colors duration-160 group-focus-within:text-primary" />
               <Input
                 id="name"
                 type="text"
@@ -63,11 +70,14 @@ export function ProfileDetailsCard() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="email" className="text-xs font-semibold leading-none text-foreground">
+            <Label
+              htmlFor="email"
+              className="text-xs leading-none font-semibold text-foreground"
+            >
               Email Address
             </Label>
-            <div className="relative group">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-160" />
+            <div className="group relative">
+              <Mail className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground transition-colors duration-160 group-focus-within:text-primary" />
               <Input
                 id="email"
                 type="email"
@@ -81,13 +91,13 @@ export function ProfileDetailsCard() {
             </div>
           </div>
 
-          <div className="pt-2 flex justify-end">
+          <div className="flex justify-end pt-2">
             <Button
               type="submit"
               disabled={isPending || isUnchanged}
-              className="relative overflow-hidden group"
+              className="group relative overflow-hidden"
             >
-              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+              <div className="absolute inset-0 h-full w-full -translate-x-full bg-gradient-to-r from-white/0 via-white/20 to-white/0 group-hover:animate-[shimmer_1.5s_infinite]"></div>
 
               <span className="relative flex items-center justify-center gap-1.5">
                 {isPending ? (

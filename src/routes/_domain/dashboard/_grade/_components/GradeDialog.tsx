@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useResetOnOpen } from '@/hooks/use-on-change'
+import { useState } from "react"
+import { useResetOnOpen } from "@/hooks/use-on-change"
 import {
   Dialog,
   DialogContent,
@@ -7,17 +7,17 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import {
   useCreateGradeMutation,
   useUpdateGradeMutation,
-} from '../_hooks/useGrade'
-import type { GradeItem } from '../_types/grade.types'
-import { Loader2, AlertTriangle } from 'lucide-react'
+} from "../_hooks/useGrade"
+import type { GradeItem } from "../_types/grade.types"
+import { Loader2, AlertTriangle } from "lucide-react"
 
 interface GradeDialogProps {
   open: boolean
@@ -26,13 +26,13 @@ interface GradeDialogProps {
 }
 
 export function GradeDialog({ open, onOpenChange, grade }: GradeDialogProps) {
-  const [nameEn, setNameEn] = useState('')
-  const [nameKh, setNameKh] = useState('')
-  const [gradeNumber, setGradeNumber] = useState<number | ''>('')
+  const [nameEn, setNameEn] = useState("")
+  const [nameKh, setNameKh] = useState("")
+  const [gradeNumber, setGradeNumber] = useState<number | "">("")
   const [sortOrder, setSortOrder] = useState<number>(0)
   const [isActive, setIsActive] = useState(true)
 
-  const [validationError, setValidationError] = useState('')
+  const [validationError, setValidationError] = useState("")
 
   const createMutation = useCreateGradeMutation()
   const updateMutation = useUpdateGradeMutation()
@@ -41,33 +41,35 @@ export function GradeDialog({ open, onOpenChange, grade }: GradeDialogProps) {
   const isLoading = createMutation.isPending || updateMutation.isPending
 
   useResetOnOpen(open, grade, () => {
-      if (grade) {
-        setNameEn(grade.name_en)
-        setNameKh(grade.name_kh)
-        setGradeNumber(grade.grade_number)
-        setSortOrder(grade.sort_order)
-        setIsActive(grade.is_active)
-      } else {
-        setNameEn('')
-        setNameKh('')
-        setGradeNumber('')
-        setSortOrder(0)
-        setIsActive(true)
-      }
-      setValidationError('')
-    })
+    if (grade) {
+      setNameEn(grade.name_en)
+      setNameKh(grade.name_kh)
+      setGradeNumber(grade.grade_number)
+      setSortOrder(grade.sort_order)
+      setIsActive(grade.is_active)
+    } else {
+      setNameEn("")
+      setNameKh("")
+      setGradeNumber("")
+      setSortOrder(0)
+      setIsActive(true)
+    }
+    setValidationError("")
+  })
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setValidationError('')
+    setValidationError("")
 
     if (!nameEn.trim() || !nameKh.trim()) {
-      setValidationError('Both English and Khmer names are required')
+      setValidationError("Both English and Khmer names are required")
       return
     }
 
-    if (gradeNumber === '' || Number(gradeNumber) < 1) {
-      setValidationError('A valid positive Grade Number is required (e.g. 7, 8, 12)')
+    if (gradeNumber === "" || Number(gradeNumber) < 1) {
+      setValidationError(
+        "A valid positive Grade Number is required (e.g. 7, 8, 12)"
+      )
       return
     }
 
@@ -87,7 +89,7 @@ export function GradeDialog({ open, onOpenChange, grade }: GradeDialogProps) {
             if (res.success) onOpenChange(false)
           },
           // ApiError.message carries the first field error from the API.
-          onError: (err) => setValidationError(err.message ?? 'Request failed'),
+          onError: (err) => setValidationError(err.message ?? "Request failed"),
         }
       )
     } else {
@@ -96,29 +98,29 @@ export function GradeDialog({ open, onOpenChange, grade }: GradeDialogProps) {
           if (res.success) onOpenChange(false)
         },
         // ApiError.message carries the first field error from the API.
-          onError: (err) => setValidationError(err.message ?? 'Request failed'),
+        onError: (err) => setValidationError(err.message ?? "Request failed"),
       })
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <DialogContent className="custom-scrollbar max-h-[90vh] overflow-y-auto sm:max-w-[500px]">
         <DialogHeader className="space-y-1.5">
           <DialogTitle className="text-lg font-bold">
-            {isEditing ? 'Modify Grade Level' : 'Create Grade Level'}
+            {isEditing ? "Modify Grade Level" : "Create Grade Level"}
           </DialogTitle>
           <DialogDescription className="text-xs">
             {isEditing
-              ? 'Update the grade level details, sequence, and accessibility parameters.'
-              : 'Add a new educational grade level to group subject tracks.'}
+              ? "Update the grade level details, sequence, and accessibility parameters."
+              : "Add a new educational grade level to group subject tracks."}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="grade-name-en" className="font-semibold text-xs">
+              <Label htmlFor="grade-name-en" className="text-xs font-semibold">
                 English Label <span className="text-destructive">*</span>
               </Label>
               <Input
@@ -131,7 +133,7 @@ export function GradeDialog({ open, onOpenChange, grade }: GradeDialogProps) {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="grade-name-kh" className="font-semibold text-xs">
+              <Label htmlFor="grade-name-kh" className="text-xs font-semibold">
                 Khmer Label <span className="text-destructive">*</span>
               </Label>
               <Input
@@ -156,7 +158,9 @@ export function GradeDialog({ open, onOpenChange, grade }: GradeDialogProps) {
                 max={20}
                 placeholder="7"
                 value={gradeNumber}
-                onChange={(e) => setGradeNumber(e.target.value ? Number(e.target.value) : '')}
+                onChange={(e) =>
+                  setGradeNumber(e.target.value ? Number(e.target.value) : "")
+                }
                 disabled={isLoading}
               />
             </div>
@@ -177,9 +181,9 @@ export function GradeDialog({ open, onOpenChange, grade }: GradeDialogProps) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-lg bg-muted/40 border border-border mt-2">
+          <div className="mt-2 flex items-center justify-between rounded-lg border border-border bg-muted/40 p-3">
             <div className="space-y-0.5">
-              <Label htmlFor="grade-status" className="font-semibold text-xs">
+              <Label htmlFor="grade-status" className="text-xs font-semibold">
                 Active Status
               </Label>
               <p className="text-[10px] text-muted-foreground">
@@ -195,13 +199,15 @@ export function GradeDialog({ open, onOpenChange, grade }: GradeDialogProps) {
           </div>
 
           {validationError && (
-            <div className="flex items-start gap-2 p-3 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive">
-              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
-              <p className="text-xs font-medium leading-tight">{validationError}</p>
+            <div className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              <p className="text-xs leading-tight font-medium">
+                {validationError}
+              </p>
             </div>
           )}
 
-          <DialogFooter className="pt-3 border-t border-border">
+          <DialogFooter className="border-t border-border pt-3">
             <Button
               type="button"
               variant="outline"
@@ -212,7 +218,7 @@ export function GradeDialog({ open, onOpenChange, grade }: GradeDialogProps) {
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 size-3.5 animate-spin" />}
-              {isEditing ? 'Save Changes' : 'Create Grade'}
+              {isEditing ? "Save Changes" : "Create Grade"}
             </Button>
           </DialogFooter>
         </form>

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useOnChange } from '@/hooks/use-on-change'
+import { useState } from "react"
+import { useOnChange } from "@/hooks/use-on-change"
 import {
   Dialog,
   DialogContent,
@@ -7,14 +7,17 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Badge } from '@/components/ui/badge'
-import { useCategoriesQuery } from '../../_category/_hooks/useCategory'
-import { useGradeCategoriesQuery, useSyncGradeCategoriesMutation } from '../_hooks/useGradeCategory'
-import type { GradeItem } from '../_types/grade.types'
-import { Loader2, Layers, CheckCircle2 } from 'lucide-react'
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Badge } from "@/components/ui/badge"
+import { useCategoriesQuery } from "../../_category/_hooks/useCategory"
+import {
+  useGradeCategoriesQuery,
+  useSyncGradeCategoriesMutation,
+} from "../_hooks/useGradeCategory"
+import type { GradeItem } from "../_types/grade.types"
+import { Loader2, Layers, CheckCircle2 } from "lucide-react"
 
 interface GradeCategoriesDialogProps {
   open: boolean
@@ -22,11 +25,17 @@ interface GradeCategoriesDialogProps {
   grade: GradeItem | null
 }
 
-export function GradeCategoriesDialog({ open, onOpenChange, grade }: GradeCategoriesDialogProps) {
+export function GradeCategoriesDialog({
+  open,
+  onOpenChange,
+  grade,
+}: GradeCategoriesDialogProps) {
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([])
 
-  const { data: categoriesResponse, isLoading: categoriesLoading } = useCategoriesQuery(1, 100, '', true)
-  const { data: currentAssignedResponse, isLoading: assignedLoading } = useGradeCategoriesQuery(grade?.id || '', open && !!grade)
+  const { data: categoriesResponse, isLoading: categoriesLoading } =
+    useCategoriesQuery(1, 100, "", true)
+  const { data: currentAssignedResponse, isLoading: assignedLoading } =
+    useGradeCategoriesQuery(grade?.id || "", open && !!grade)
 
   const syncMutation = useSyncGradeCategoriesMutation()
 
@@ -58,12 +67,13 @@ export function GradeCategoriesDialog({ open, onOpenChange, grade }: GradeCatego
     )
   }
 
-  const isLoading = categoriesLoading || assignedLoading || syncMutation.isPending
+  const isLoading =
+    categoriesLoading || assignedLoading || syncMutation.isPending
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[540px] w-[95vw] max-h-[85vh] flex flex-col p-0 overflow-hidden">
-        <DialogHeader className="p-4 pb-4 border-b">
+      <DialogContent className="flex max-h-[85vh] w-[95vw] flex-col overflow-hidden p-0 sm:max-w-[540px]">
+        <DialogHeader className="border-b p-4 pb-4">
           <div className="flex items-center gap-2">
             <Layers className="h-5 w-5 text-primary" />
             <DialogTitle className="text-base font-bold">
@@ -71,17 +81,20 @@ export function GradeCategoriesDialog({ open, onOpenChange, grade }: GradeCatego
             </DialogTitle>
           </div>
           <DialogDescription className="text-xs">
-            Select categories allowed for this grade level. When creating questions under {grade?.name_en}, only assigned categories will be selectable.
+            Select categories allowed for this grade level. When creating
+            questions under {grade?.name_en}, only assigned categories will be
+            selectable.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 min-h-0 w-full p-4 overflow-y-auto custom-scrollbar">
+        <div className="custom-scrollbar min-h-0 w-full flex-1 overflow-y-auto p-4">
           {isLoading ? (
             <div className="flex items-center justify-center py-12 text-xs">
-              <Loader2 className="h-5 w-5 animate-spin mr-2" /> Loading assigned categories...
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading assigned
+              categories...
             </div>
           ) : categories.length === 0 ? (
-            <div className="text-center py-12 text-xs">
+            <div className="py-12 text-center text-xs">
               No categories found in system.
             </div>
           ) : (
@@ -92,10 +105,10 @@ export function GradeCategoriesDialog({ open, onOpenChange, grade }: GradeCatego
                   <div
                     key={cat.id}
                     onClick={() => toggleCategory(cat.id)}
-                    className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all ${
+                    className={`flex cursor-pointer items-center justify-between rounded-xl border p-3.5 transition-all ${
                       isChecked
-                        ? 'bg-primary/5 border-primary/30'
-                        : 'bg-muted border'
+                        ? "border-primary/30 bg-primary/5"
+                        : "border bg-muted"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -105,13 +118,15 @@ export function GradeCategoriesDialog({ open, onOpenChange, grade }: GradeCatego
                         onClick={(e) => e.stopPropagation()}
                       />
                       <div>
-                        <span className="text-xs font-semibold block">{cat.name_en}</span>
-                        <span className="text-[10px] block">{cat.name_kh}</span>
+                        <span className="block text-xs font-semibold">
+                          {cat.name_en}
+                        </span>
+                        <span className="block text-[10px]">{cat.name_kh}</span>
                       </div>
                     </div>
 
                     {isChecked && (
-                      <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] gap-1">
+                      <Badge className="gap-1 border-primary/20 bg-primary/10 text-[10px] text-primary">
                         <CheckCircle2 className="h-3 w-3" /> Assigned
                       </Badge>
                     )}
@@ -122,7 +137,7 @@ export function GradeCategoriesDialog({ open, onOpenChange, grade }: GradeCatego
           )}
         </div>
 
-        <DialogFooter className="p-4 border-t shrink-0">
+        <DialogFooter className="shrink-0 border-t p-4">
           <Button
             type="button"
             variant="outline"
@@ -138,7 +153,9 @@ export function GradeCategoriesDialog({ open, onOpenChange, grade }: GradeCatego
             disabled={syncMutation.isPending}
             className="!h-9 text-xs"
           >
-            {syncMutation.isPending && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
+            {syncMutation.isPending && (
+              <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+            )}
             Save Assignments ({selectedCategoryIds.length})
           </Button>
         </DialogFooter>

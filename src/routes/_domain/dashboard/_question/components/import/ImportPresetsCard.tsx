@@ -1,11 +1,17 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import type { CategoryItem } from '../../../_category/_types/category.types'
-import type { GradeItem } from '../../../_grade/_types/grade.types'
-import type { DifficultyEnum } from '../../_types/question.types'
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
+import type { CategoryItem } from "../../../_category/_types/category.types"
+import type { GradeItem } from "../../../_grade/_types/grade.types"
+import type { DifficultyEnum } from "../../_types/question.types"
 
 interface ImportPresetsCardProps {
   grades: GradeItem[]
@@ -45,23 +51,26 @@ export function ImportPresetsCard({
   setOverrideExisting,
 }: ImportPresetsCardProps) {
   return (
-    <Card className="border-border shadow-none bg-muted/30">
+    <Card className="border-border bg-muted/30 shadow-none">
       <CardHeader className="p-4 pb-2">
-        <CardTitle className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
+        <CardTitle className="flex items-center justify-between text-xs font-bold tracking-wider text-muted-foreground uppercase">
           <span>Batch Presets & Field Overrides</span>
-          <div className="flex items-center gap-2 font-normal text-xs text-muted-foreground normal-case">
+          <div className="flex items-center gap-2 text-xs font-normal text-muted-foreground normal-case">
             <Switch
               checked={overrideExisting}
               onCheckedChange={setOverrideExisting}
               id="override-switch"
             />
-            <Label htmlFor="override-switch" className="text-[11px] cursor-pointer">
+            <Label
+              htmlFor="override-switch"
+              className="cursor-pointer text-[11px]"
+            >
               Override IDs in JSON
             </Label>
           </div>
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-4 pt-0 grid grid-cols-1 md:grid-cols-4 gap-4">
+      <CardContent className="grid grid-cols-1 gap-4 p-4 pt-0 md:grid-cols-4">
         {/* Grade Preset */}
         <div className="space-y-1.5 md:col-span-2">
           <Label className="text-[11px] font-semibold">
@@ -71,7 +80,7 @@ export function ImportPresetsCard({
             value={presetGradeId}
             onValueChange={(val) => {
               setPresetGradeId(val)
-              setPresetCategoryId('')
+              setPresetCategoryId("")
             }}
             disabled={gradesLoading}
           >
@@ -99,7 +108,13 @@ export function ImportPresetsCard({
             disabled={categoriesLoading || !presetGradeId}
           >
             <SelectTrigger className="h-9 text-xs">
-              <SelectValue placeholder={!presetGradeId ? "Select Grade first" : "Select Default Category"} />
+              <SelectValue
+                placeholder={
+                  !presetGradeId
+                    ? "Select Grade first"
+                    : "Select Default Category"
+                }
+              />
             </SelectTrigger>
             <SelectContent>
               {categories.map((c) => (
@@ -133,9 +148,7 @@ export function ImportPresetsCard({
 
         {/* XP Value Preset */}
         <div className="space-y-1.5">
-          <Label className="text-[11px] font-semibold">
-            Default XP Points
-          </Label>
+          <Label className="text-[11px] font-semibold">Default XP Points</Label>
           <Input
             type="number"
             min={0}

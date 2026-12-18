@@ -1,5 +1,5 @@
-import { Badge } from '@/components/ui/badge'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Badge } from "@/components/ui/badge"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Table,
   TableHeader,
@@ -7,10 +7,10 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '@/components/ui/table'
-import { CheckCircle2, AlertTriangle, XCircle, FileText } from 'lucide-react'
-import type { ParsedItem } from './importValidation.util'
-import type { DifficultyEnum } from '../../_types/question.types'
+} from "@/components/ui/table"
+import { CheckCircle2, AlertTriangle, XCircle, FileText } from "lucide-react"
+import type { ParsedItem } from "./importValidation.util"
+import type { DifficultyEnum } from "../../_types/question.types"
 
 interface ImportPreviewTableProps {
   parsedItems: ParsedItem[]
@@ -28,19 +28,22 @@ export function ImportPreviewTable({
   presetDifficulty,
 }: ImportPreviewTableProps) {
   const stripHtml = (html: string) => {
-    if (!html) return ''
-    return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
+    if (!html) return ""
+    return html
+      .replace(/<[^>]*>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .trim()
   }
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
             Pre-Import Validation & Preview
           </h4>
           {parsedItems.length > 0 && (
-            <div className="flex items-center gap-1.5 ml-2">
+            <div className="ml-2 flex items-center gap-1.5">
               <Badge variant="outline" className="text-[10px]">
                 Total: {parsedItems.length}
               </Badge>
@@ -48,7 +51,7 @@ export function ImportPreviewTable({
                 Valid: {validCount}
               </Badge>
               {duplicateCount > 0 && (
-                <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[10px]">
+                <Badge className="border-amber-500/20 bg-amber-500/10 text-[10px] text-amber-600 dark:text-amber-400">
                   Duplicates: {duplicateCount}
                 </Badge>
               )}
@@ -63,21 +66,28 @@ export function ImportPreviewTable({
       </div>
 
       {duplicateCount > 0 && (
-        <Alert className="bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-300 py-2.5 text-xs">
-          <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+        <Alert className="border-amber-500/20 bg-amber-500/10 py-2.5 text-xs text-amber-700 dark:text-amber-300">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
           <AlertDescription className="text-xs leading-relaxed">
-            <span className="font-bold">{duplicateCount} duplicate item{duplicateCount === 1 ? '' : 's'} detected.</span> Intra-file duplicates and questions already in the database will be safely skipped during import.
+            <span className="font-bold">
+              {duplicateCount} duplicate item{duplicateCount === 1 ? "" : "s"}{" "}
+              detected.
+            </span>{" "}
+            Intra-file duplicates and questions already in the database will be
+            safely skipped during import.
           </AlertDescription>
         </Alert>
       )}
 
       {parsedItems.length === 0 ? (
-        <div className="p-8 text-center border border-dashed rounded-xl border-border text-muted-foreground">
-          <FileText className="size-6 mx-auto mb-2 opacity-50" />
-          <p className="text-xs">Upload a JSON file or paste code above to preview questions.</p>
+        <div className="rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground">
+          <FileText className="mx-auto mb-2 size-6 opacity-50" />
+          <p className="text-xs">
+            Upload a JSON file or paste code above to preview questions.
+          </p>
         </div>
       ) : (
-        <div className="border rounded-xl border-border overflow-hidden">
+        <div className="overflow-hidden rounded-xl border border-border">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-transparent">
@@ -98,55 +108,77 @@ export function ImportPreviewTable({
                   <TableCell>
                     {item.raw ? (
                       <div>
-                        <div className="font-semibold text-xs text-foreground max-w-[280px] truncate">
-                          {stripHtml(item.raw.question_text_en || item.raw.questionTextEn || '(No EN Text)')}
+                        <div className="max-w-[280px] truncate text-xs font-semibold text-foreground">
+                          {stripHtml(
+                            item.raw.question_text_en ||
+                              item.raw.questionTextEn ||
+                              "(No EN Text)"
+                          )}
                         </div>
-                        <div className="text-[10px] text-muted-foreground max-w-[280px] truncate">
-                          {stripHtml(item.raw.question_text_kh || item.raw.questionTextKh || '(No KH Text)')}
+                        <div className="max-w-[280px] truncate text-[10px] text-muted-foreground">
+                          {stripHtml(
+                            item.raw.question_text_kh ||
+                              item.raw.questionTextKh ||
+                              "(No KH Text)"
+                          )}
                         </div>
                       </div>
                     ) : (
-                      <span className="text-rose-500 text-xs font-semibold">JSON Parse Failed</span>
+                      <span className="text-xs font-semibold text-rose-500">
+                        JSON Parse Failed
+                      </span>
                     )}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className="text-[9px] uppercase font-bold">
-                      {item.raw?.question_type || item.raw?.questionType || 'MCQ'}
+                    <Badge
+                      variant="secondary"
+                      className="text-[9px] font-bold uppercase"
+                    >
+                      {item.raw?.question_type ||
+                        item.raw?.questionType ||
+                        "MCQ"}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline" className="text-[9px]">
-                      {item.raw?.difficulty_level || item.raw?.difficulty || presetDifficulty}
+                      {item.raw?.difficulty_level ||
+                        item.raw?.difficulty ||
+                        presetDifficulty}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     {!item.isValid ? (
-                      <Badge variant="destructive" className="text-[10px] gap-1">
+                      <Badge
+                        variant="destructive"
+                        className="gap-1 text-[10px]"
+                      >
                         <XCircle className="h-3 w-3" /> Error
                       </Badge>
                     ) : item.isDuplicate ? (
-                      <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[10px] gap-1">
+                      <Badge className="gap-1 border-amber-500/20 bg-amber-500/10 text-[10px] text-amber-600 dark:text-amber-400">
                         <AlertTriangle className="h-3 w-3" /> Duplicate
                       </Badge>
                     ) : (
-                      <Badge variant="success" className="text-[10px] gap-1">
+                      <Badge variant="success" className="gap-1 text-[10px]">
                         <CheckCircle2 className="h-3 w-3" /> Valid
                       </Badge>
                     )}
                   </TableCell>
                   <TableCell className="text-xs font-medium">
                     {item.errors.length > 0 ? (
-                      <ul className="list-disc list-inside space-y-0.5 text-[10px] text-rose-500">
+                      <ul className="list-inside list-disc space-y-0.5 text-[10px] text-rose-500">
                         {item.errors.map((err, eidx) => (
                           <li key={eidx}>{err}</li>
                         ))}
                       </ul>
                     ) : item.isDuplicate ? (
-                      <span className="text-amber-600 dark:text-amber-400 text-[10px]">
+                      <span className="text-[10px] text-amber-600 dark:text-amber-400">
                         Duplicate entry in file (will be skipped)
                       </span>
                     ) : (
-                      <span className="text-emerald-500 text-[10px]">Ready for import</span>
+                      <span className="text-[10px] text-emerald-500">
+                        Ready for import
+                      </span>
                     )}
                   </TableCell>
                 </TableRow>

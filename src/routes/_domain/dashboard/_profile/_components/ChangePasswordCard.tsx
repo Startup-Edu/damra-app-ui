@@ -1,16 +1,29 @@
-import { useState } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Button } from '@/components/ui/button'
-import { useChangePasswordMutation } from '../_hooks/useProfile'
-import { Loader2, KeyRound, Lock, ShieldAlert, CheckCircle2, XCircle } from 'lucide-react'
+import { useState } from "react"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Button } from "@/components/ui/button"
+import { useChangePasswordMutation } from "../_hooks/useProfile"
+import {
+  Loader2,
+  KeyRound,
+  Lock,
+  ShieldAlert,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react"
 
 export function ChangePasswordCard() {
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmedPassword, setConfirmedPassword] = useState('')
-  const [validationError, setValidationError] = useState('')
+  const [currentPassword, setCurrentPassword] = useState("")
+  const [password, setPassword] = useState("")
+  const [confirmedPassword, setConfirmedPassword] = useState("")
+  const [validationError, setValidationError] = useState("")
 
   const passwordMutation = useChangePasswordMutation()
 
@@ -26,32 +39,36 @@ export function ChangePasswordCard() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setValidationError('')
+    setValidationError("")
 
     if (!currentPassword || !password || !confirmedPassword) {
-      setValidationError('All fields are required.')
+      setValidationError("All fields are required.")
       return
     }
 
     if (!isPasswordValid) {
-      setValidationError('Password does not meet the complexity requirements.')
+      setValidationError("Password does not meet the complexity requirements.")
       return
     }
 
     if (password !== confirmedPassword) {
-      setValidationError('Passwords do not match.')
+      setValidationError("Passwords do not match.")
       return
     }
 
     passwordMutation.mutate(
-      { current_password: currentPassword, password, confirmed_password: confirmedPassword },
+      {
+        current_password: currentPassword,
+        password,
+        confirmed_password: confirmedPassword,
+      },
       {
         onSuccess: (res) => {
           if (res.success) {
-            setCurrentPassword('')
-            setPassword('')
-            setConfirmedPassword('')
-            setValidationError('')
+            setCurrentPassword("")
+            setPassword("")
+            setConfirmedPassword("")
+            setValidationError("")
           }
         },
       }
@@ -63,7 +80,7 @@ export function ChangePasswordCard() {
   return (
     <Card className="overflow-hidden transition-all duration-300">
       <CardHeader className="px-6 pt-6 pb-4">
-        <CardTitle className="text-base font-bold flex items-center gap-2">
+        <CardTitle className="flex items-center gap-2 text-base font-bold">
           <KeyRound className="size-4 text-primary" /> Update Password
         </CardTitle>
         <CardDescription className="text-xs font-medium text-muted-foreground">
@@ -73,11 +90,14 @@ export function ChangePasswordCard() {
       <CardContent className="px-6 pb-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="current-password" className="text-xs font-semibold leading-none text-foreground">
+            <Label
+              htmlFor="current-password"
+              className="text-xs leading-none font-semibold text-foreground"
+            >
               Current Password
             </Label>
-            <div className="relative group">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-160" />
+            <div className="group relative">
+              <Lock className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground transition-colors duration-160 group-focus-within:text-primary" />
               <Input
                 id="current-password"
                 type="password"
@@ -93,11 +113,14 @@ export function ChangePasswordCard() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="new-password" className="text-xs font-semibold leading-none text-foreground">
+            <Label
+              htmlFor="new-password"
+              className="text-xs leading-none font-semibold text-foreground"
+            >
               New Password
             </Label>
-            <div className="relative group">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-160" />
+            <div className="group relative">
+              <Lock className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground transition-colors duration-160 group-focus-within:text-primary" />
               <Input
                 id="new-password"
                 type="password"
@@ -112,11 +135,14 @@ export function ChangePasswordCard() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="confirm-password" className="text-xs font-semibold leading-none text-foreground">
+            <Label
+              htmlFor="confirm-password"
+              className="text-xs leading-none font-semibold text-foreground"
+            >
               Confirm New Password
             </Label>
-            <div className="relative group">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-160" />
+            <div className="group relative">
+              <Lock className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground transition-colors duration-160 group-focus-within:text-primary" />
               <Input
                 id="confirm-password"
                 type="password"
@@ -131,34 +157,56 @@ export function ChangePasswordCard() {
           </div>
 
           {password && (
-            <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-1.5">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="space-y-1.5 rounded-lg border border-border bg-muted/20 p-3">
+              <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                 Complexity Checklist
               </span>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-                <ChecklistItem label="8+ Characters" checked={checklist.length} />
-                <ChecklistItem label="Uppercase Letter" checked={checklist.uppercase} />
-                <ChecklistItem label="Lowercase Letter" checked={checklist.lowercase} />
+                <ChecklistItem
+                  label="8+ Characters"
+                  checked={checklist.length}
+                />
+                <ChecklistItem
+                  label="Uppercase Letter"
+                  checked={checklist.uppercase}
+                />
+                <ChecklistItem
+                  label="Lowercase Letter"
+                  checked={checklist.lowercase}
+                />
                 <ChecklistItem label="Number" checked={checklist.number} />
-                <ChecklistItem label="Special Character" checked={checklist.special} className="col-span-2" />
+                <ChecklistItem
+                  label="Special Character"
+                  checked={checklist.special}
+                  className="col-span-2"
+                />
               </div>
             </div>
           )}
 
           {validationError && (
-            <div className="flex items-start gap-2 p-2.5 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive">
-              <ShieldAlert className="size-4 shrink-0 mt-0.5" />
-              <p className="text-[11px] font-medium leading-normal">{validationError}</p>
+            <div className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-2.5 text-destructive">
+              <ShieldAlert className="mt-0.5 size-4 shrink-0" />
+              <p className="text-[11px] leading-normal font-medium">
+                {validationError}
+              </p>
             </div>
           )}
 
-          <div className="pt-2 flex justify-end">
+          <div className="flex justify-end pt-2">
             <Button
               type="submit"
-              disabled={isPending || !currentPassword || !password || !confirmedPassword || !isPasswordValid || password !== confirmedPassword}
-              className="relative overflow-hidden group"
+              disabled={
+                isPending ||
+                !currentPassword ||
+                !password ||
+                !confirmedPassword ||
+                !isPasswordValid ||
+                password !== confirmedPassword
+              }
+              className="group relative overflow-hidden"
             >
-              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+              <div className="absolute inset-0 h-full w-full -translate-x-full bg-gradient-to-r from-white/0 via-white/20 to-white/0 group-hover:animate-[shimmer_1.5s_infinite]"></div>
 
               <span className="relative flex items-center justify-center gap-1.5">
                 {isPending ? (
@@ -189,13 +237,17 @@ interface ChecklistItemProps {
 
 function ChecklistItem({ label, checked, className }: ChecklistItemProps) {
   return (
-    <div className={`flex items-center gap-1.5 text-[10px] ${className || ''}`}>
+    <div className={`flex items-center gap-1.5 text-[10px] ${className || ""}`}>
       {checked ? (
-        <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
+        <CheckCircle2 className="size-3.5 shrink-0 text-emerald-500" />
       ) : (
-        <XCircle className="size-3.5 text-muted-foreground/40 shrink-0" />
+        <XCircle className="size-3.5 shrink-0 text-muted-foreground/40" />
       )}
-      <span className={checked ? 'text-foreground font-medium' : 'text-muted-foreground'}>
+      <span
+        className={
+          checked ? "font-medium text-foreground" : "text-muted-foreground"
+        }
+      >
         {label}
       </span>
     </div>

@@ -1,10 +1,17 @@
-import * as React from 'react'
-import type { LucideIcon } from 'lucide-react'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
-import { TableEmptyStateRow } from './TableEmptyState'
-import { DataTablePagination } from './DataTablePagination'
+import * as React from "react"
+import type { LucideIcon } from "lucide-react"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
+import { TableEmptyStateRow } from "./TableEmptyState"
+import { DataTablePagination } from "./DataTablePagination"
 
 export interface DataTableColumn<T> {
   /** Stable key (also used as React key). */
@@ -79,10 +86,21 @@ export function DataTable<T>({
       </TableRow>
     ))
   } else if (isError) {
-    body = <TableEmptyStateRow colSpan={colSpan} variant="error" onAction={onRetry} />
+    body = (
+      <TableEmptyStateRow
+        colSpan={colSpan}
+        variant="error"
+        onAction={onRetry}
+      />
+    )
   } else if (rows.length === 0) {
     body = searchQuery ? (
-      <TableEmptyStateRow colSpan={colSpan} variant="search" searchQuery={searchQuery} onClear={onClearSearch} />
+      <TableEmptyStateRow
+        colSpan={colSpan}
+        variant="search"
+        searchQuery={searchQuery}
+        onClear={onClearSearch}
+      />
     ) : (
       <TableEmptyStateRow
         colSpan={colSpan}
@@ -98,7 +116,7 @@ export function DataTable<T>({
     body = rows.map((row) => (
       <TableRow
         key={getRowId(row)}
-        className={cn(onRowClick && 'cursor-pointer')}
+        className={cn(onRowClick && "cursor-pointer")}
         onClick={onRowClick ? () => onRowClick(row) : undefined}
       >
         {columns.map((c) => (

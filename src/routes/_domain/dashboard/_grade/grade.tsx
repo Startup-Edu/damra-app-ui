@@ -1,11 +1,11 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { requirePermission } from '@/lib/route-guards'
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { PageHeader } from '@/components/ui/page-header'
-import { Skeleton } from '@/components/ui/skeleton'
+import { createFileRoute } from "@tanstack/react-router"
+import { requirePermission } from "@/lib/route-guards"
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { PageHeader } from "@/components/ui/page-header"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
   TableHeader,
@@ -13,27 +13,31 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '@/components/ui/table'
-import { DeleteModal } from '@/components/ui/delete-modal'
-import { TableEmptyStateRow, TableToolbar, DataTablePagination } from '@/components/ui/shared'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { Plus } from 'lucide-react'
-import { ActionButton } from '@/components/ui/action-button'
-import { useGradesQuery, useDeleteGradeMutation } from './_hooks/useGrade'
-import type { GradeItem } from './_types/grade.types'
-import { GradeDialog } from './_components/GradeDialog'
-import { GradeCategoriesDialog } from './_components/GradeCategoriesDialog'
-import { toast } from 'sonner'
+} from "@/components/ui/table"
+import { DeleteModal } from "@/components/ui/delete-modal"
+import {
+  TableEmptyStateRow,
+  TableToolbar,
+  DataTablePagination,
+} from "@/components/ui/shared"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { Plus } from "lucide-react"
+import { ActionButton } from "@/components/ui/action-button"
+import { useGradesQuery, useDeleteGradeMutation } from "./_hooks/useGrade"
+import type { GradeItem } from "./_types/grade.types"
+import { GradeDialog } from "./_components/GradeDialog"
+import { GradeCategoriesDialog } from "./_components/GradeCategoriesDialog"
+import { toast } from "sonner"
 
-export const Route = createFileRoute('/_domain/dashboard/_grade/grade')({
-  beforeLoad: requirePermission('read:grades'),
+export const Route = createFileRoute("/_domain/dashboard/_grade/grade")({
+  beforeLoad: requirePermission("read:grades"),
   component: GradesPage,
 })
 
 function GradesPage() {
   const [page, setPage] = useState(1)
   const [limit] = useState(10)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
 
   // Dialog triggers
@@ -41,13 +45,18 @@ function GradesPage() {
   const [activeGrade, setActiveGrade] = useState<GradeItem | null>(null)
 
   const [categoriesDialogOpen, setCategoriesDialogOpen] = useState(false)
-  const [gradeForCategories, setGradeForCategories] = useState<GradeItem | null>(null)
+  const [gradeForCategories, setGradeForCategories] =
+    useState<GradeItem | null>(null)
 
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
   const [gradeToDelete, setGradeToDelete] = useState<GradeItem | null>(null)
 
   // Fetch grades using React Query
-  const { data, isLoading, isFetching, isError, refetch } = useGradesQuery(page, limit, debouncedSearch)
+  const { data, isLoading, isFetching, isError, refetch } = useGradesQuery(
+    page,
+    limit,
+    debouncedSearch
+  )
   const deleteMutation = useDeleteGradeMutation()
 
   const grades = data?.data || []
@@ -109,7 +118,7 @@ function GradesPage() {
           }}
           onRefresh={() => {
             refetch().then(() => {
-              toast.success('Grades list refreshed successfully')
+              toast.success("Grades list refreshed successfully")
             })
           }}
           isRefreshing={isFetching}
@@ -125,7 +134,9 @@ function GradesPage() {
                   <TableHead>Khmer Label</TableHead>
                   <TableHead>Sort Order</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right w-[140px]">Actions</TableHead>
+                  <TableHead className="w-[140px] text-right">
+                    Actions
+                  </TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -170,7 +181,7 @@ function GradesPage() {
                       variant="search"
                       searchQuery={debouncedSearch}
                       onClear={() => {
-                        setSearch('')
+                        setSearch("")
                         setPage(1)
                       }}
                     />
@@ -198,7 +209,7 @@ function GradesPage() {
                       </TableCell>
 
                       {/* English Label */}
-                      <TableCell className="font-semibold text-xs">
+                      <TableCell className="text-xs font-semibold">
                         {g.name_en}
                       </TableCell>
 
@@ -215,13 +226,9 @@ function GradesPage() {
                       {/* Status Column */}
                       <TableCell>
                         {g.is_active ? (
-                          <Badge variant="success">
-                            Active
-                          </Badge>
+                          <Badge variant="success">Active</Badge>
                         ) : (
-                          <Badge variant="destructive">
-                            Inactive
-                          </Badge>
+                          <Badge variant="destructive">Inactive</Badge>
                         )}
                       </TableCell>
 
@@ -267,10 +274,18 @@ function GradesPage() {
       </Card>
 
       {/* Grade Create/Edit Dialog Form */}
-      <GradeDialog open={dialogOpen} onOpenChange={setDialogOpen} grade={activeGrade} />
+      <GradeDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        grade={activeGrade}
+      />
 
       {/* Grade Category Mapping Dialog */}
-      <GradeCategoriesDialog open={categoriesDialogOpen} onOpenChange={setCategoriesDialogOpen} grade={gradeForCategories} />
+      <GradeCategoriesDialog
+        open={categoriesDialogOpen}
+        onOpenChange={setCategoriesDialogOpen}
+        grade={gradeForCategories}
+      />
 
       {/* Grade Delete Confirmation Dialog */}
       <DeleteModal
@@ -278,8 +293,11 @@ function GradesPage() {
         onOpenChange={setDeleteAlertOpen}
         description={
           <>
-            This will permanently delete the grade level <span className="font-semibold text-destructive">"{gradeToDelete?.name_en}" ({gradeToDelete?.name_kh})</span>.
-            This operation cannot be undone.
+            This will permanently delete the grade level{" "}
+            <span className="font-semibold text-destructive">
+              "{gradeToDelete?.name_en}" ({gradeToDelete?.name_kh})
+            </span>
+            . This operation cannot be undone.
           </>
         }
         onConfirm={handleDeleteConfirm}

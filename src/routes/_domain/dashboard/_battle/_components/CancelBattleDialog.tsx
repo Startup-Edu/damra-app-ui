@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { AlertTriangle, Loader2 } from 'lucide-react'
+import { useState } from "react"
+import { AlertTriangle, Loader2 } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -7,27 +7,32 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useResetOnOpen } from '@/hooks/use-on-change'
-import { useCancelBattleMutation } from '../_hooks/useBattles'
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { useResetOnOpen } from "@/hooks/use-on-change"
+import { useCancelBattleMutation } from "../_hooks/useBattles"
 
 interface Props {
-  battle: { id: string; room_code: string; entry_coins: number; participants: number } | null
+  battle: {
+    id: string
+    room_code: string
+    entry_coins: number
+    participants: number
+  } | null
   onOpenChange: (open: boolean) => void
 }
 
 export function CancelBattleDialog({ battle, onOpenChange }: Props) {
   const open = !!battle
-  const [reason, setReason] = useState('')
-  const [error, setError] = useState('')
+  const [reason, setReason] = useState("")
+  const [error, setError] = useState("")
   const cancel = useCancelBattleMutation()
 
   useResetOnOpen(open, battle, () => {
-    setReason('')
-    setError('')
+    setReason("")
+    setError("")
   })
 
   const refund = battle ? battle.entry_coins * battle.participants : 0
@@ -35,10 +40,14 @@ export function CancelBattleDialog({ battle, onOpenChange }: Props) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!battle) return
-    if (reason.trim().length < 3) return setError('Please give a short reason for the audit log.')
+    if (reason.trim().length < 3)
+      return setError("Please give a short reason for the audit log.")
     cancel.mutate(
       { id: battle.id, reason: reason.trim() },
-      { onSuccess: () => onOpenChange(false), onError: (err) => setError(err.message) },
+      {
+        onSuccess: () => onOpenChange(false),
+        onError: (err) => setError(err.message),
+      }
     )
   }
 
@@ -51,7 +60,7 @@ export function CancelBattleDialog({ battle, onOpenChange }: Props) {
             <DialogDescription>
               {refund > 0
                 ? `Each of the ${battle?.participants} player(s) gets their ${battle?.entry_coins}-coin entry fee back (${refund} coins in total).`
-                : 'This battle has no entry fee, so there is nothing to refund.'}{' '}
+                : "This battle has no entry fee, so there is nothing to refund."}{" "}
               This can't be undone.
             </DialogDescription>
           </DialogHeader>
@@ -68,18 +77,32 @@ export function CancelBattleDialog({ battle, onOpenChange }: Props) {
             />
           </div>
           {error && (
-            <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive">
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive"
+            >
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
               <p className="text-xs font-medium">{error}</p>
             </div>
           )}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={cancel.isPending}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={cancel.isPending}
+            >
               Keep battle
             </Button>
-            <Button type="submit" variant="destructive" disabled={cancel.isPending}>
-              {cancel.isPending && <Loader2 className="mr-2 size-3.5 animate-spin" />}
-              {refund > 0 ? 'Cancel & refund' : 'Cancel battle'}
+            <Button
+              type="submit"
+              variant="destructive"
+              disabled={cancel.isPending}
+            >
+              {cancel.isPending && (
+                <Loader2 className="mr-2 size-3.5 animate-spin" />
+              )}
+              {refund > 0 ? "Cancel & refund" : "Cancel battle"}
             </Button>
           </DialogFooter>
         </form>

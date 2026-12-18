@@ -1,4 +1,4 @@
-export type StudentVerificationStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+export type StudentVerificationStatus = "PENDING" | "APPROVED" | "REJECTED"
 
 export interface StudentVerificationUser {
   id?: string
@@ -67,4 +67,3 @@ export interface ListVerificationsFilterParams {
   startDate?: string
   endDate?: string
 }
-

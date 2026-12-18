@@ -1,15 +1,25 @@
-import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
-import { superAdminQuestionTypeService } from '../_services/questiontype.service'
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  keepPreviousData,
+} from "@tanstack/react-query"
+import { superAdminQuestionTypeService } from "../_services/questiontype.service"
 import type {
   CreateQuestionTypeDTO,
   UpdateQuestionTypeDTO,
-} from '../_types/questiontype.types'
-import { toast } from 'sonner'
+} from "../_types/questiontype.types"
+import { toast } from "sonner"
 
-export function useQuestionTypesQuery(page: number, limit: number, search: string) {
+export function useQuestionTypesQuery(
+  page: number,
+  limit: number,
+  search: string
+) {
   return useQuery({
-    queryKey: ['question-types', page, limit, search],
-    queryFn: () => superAdminQuestionTypeService.listQuestionTypes(page, limit, search),
+    queryKey: ["question-types", page, limit, search],
+    queryFn: () =>
+      superAdminQuestionTypeService.listQuestionTypes(page, limit, search),
     placeholderData: keepPreviousData,
   })
 }
@@ -17,15 +27,16 @@ export function useQuestionTypesQuery(page: number, limit: number, search: strin
 export function useCreateQuestionTypeMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: CreateQuestionTypeDTO) => superAdminQuestionTypeService.createQuestionType(data),
+    mutationFn: (data: CreateQuestionTypeDTO) =>
+      superAdminQuestionTypeService.createQuestionType(data),
     onSuccess: (res) => {
       if (res.success) {
-        toast.success('Question type created successfully')
-        queryClient.invalidateQueries({ queryKey: ['question-types'] })
+        toast.success("Question type created successfully")
+        queryClient.invalidateQueries({ queryKey: ["question-types"] })
       }
     },
     onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || 'Failed to create question type')
+      toast.error(error?.message || "Failed to create question type")
     },
   })
 }
@@ -37,12 +48,12 @@ export function useUpdateQuestionTypeMutation() {
       superAdminQuestionTypeService.updateQuestionType(id, data),
     onSuccess: (res) => {
       if (res.success) {
-        toast.success('Question type updated successfully')
-        queryClient.invalidateQueries({ queryKey: ['question-types'] })
+        toast.success("Question type updated successfully")
+        queryClient.invalidateQueries({ queryKey: ["question-types"] })
       }
     },
     onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || 'Failed to update question type')
+      toast.error(error?.message || "Failed to update question type")
     },
   })
 }
@@ -50,15 +61,16 @@ export function useUpdateQuestionTypeMutation() {
 export function useDeleteQuestionTypeMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => superAdminQuestionTypeService.deleteQuestionType(id),
+    mutationFn: (id: string) =>
+      superAdminQuestionTypeService.deleteQuestionType(id),
     onSuccess: (res) => {
       if (res.success) {
-        toast.success('Question type deleted successfully')
-        queryClient.invalidateQueries({ queryKey: ['question-types'] })
+        toast.success("Question type deleted successfully")
+        queryClient.invalidateQueries({ queryKey: ["question-types"] })
       }
     },
     onError: (error: Error) => {
-      toast.error(error?.message || 'Failed to delete question type')
+      toast.error(error?.message || "Failed to delete question type")
     },
   })
 }

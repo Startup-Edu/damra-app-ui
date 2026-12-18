@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react'
-import { useOnChange } from '@/hooks/use-on-change'
-import { createPortal } from 'react-dom'
+import { useState, useMemo } from "react"
+import { useOnChange } from "@/hooks/use-on-change"
+import { createPortal } from "react-dom"
 import {
   Dialog,
   DialogContent,
@@ -8,19 +8,19 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Checkbox } from '@/components/ui/checkbox'
-import { ConfirmationModal } from '@/components/ui/shared'
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Checkbox } from "@/components/ui/checkbox"
+import { ConfirmationModal } from "@/components/ui/shared"
 import {
   useLearningPathQuery,
   useLearningPathsQuery,
   useSyncQuizPackagesMutation,
-} from '../_hooks/useLearningPath'
-import { useQuizPackagesQuery } from '../../_quizpack/_hooks/useQuizpack'
-import type { LearningPathItem } from '../_types/learningpath.types'
-import type { QuizPackageItem } from '../../_quizpack/_types/quizpack.types'
+} from "../_hooks/useLearningPath"
+import { useQuizPackagesQuery } from "../../_quizpack/_hooks/useQuizpack"
+import type { LearningPathItem } from "../_types/learningpath.types"
+import type { QuizPackageItem } from "../../_quizpack/_types/quizpack.types"
 import {
   Loader2,
   Plus,
@@ -36,8 +36,8 @@ import {
   GraduationCap,
   Save,
   RotateCcw,
-} from 'lucide-react'
-import { toast } from 'sonner'
+} from "lucide-react"
+import { toast } from "sonner"
 import {
   DndContext,
   closestCenter,
@@ -48,17 +48,17 @@ import {
   DragOverlay,
   type DragEndEvent,
   type DragStartEvent,
-} from '@dnd-kit/core'
+} from "@dnd-kit/core"
 import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
   useSortable,
-} from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import { cn } from '@/lib/utils'
+} from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
+import { restrictToVerticalAxis } from "@dnd-kit/modifiers"
+import { cn } from "@/lib/utils"
 
 interface PathBuilderDialogProps {
   open: boolean
@@ -110,8 +110,8 @@ function SortableStepRow({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'relative z-10 flex items-center gap-3 p-3 rounded-xl border border-border bg-card transition-all select-none hover:bg-accent/40 hover:border-primary/40',
-        isDragging && 'opacity-25 border-dashed border-primary/60 bg-primary/5'
+        "relative z-10 flex items-center gap-3 rounded-xl border border-border bg-card p-3 transition-all select-none hover:border-primary/40 hover:bg-accent/40",
+        isDragging && "border-dashed border-primary/60 bg-primary/5 opacity-25"
       )}
     >
       {/* Drag Handle */}
@@ -120,7 +120,7 @@ function SortableStepRow({
         {...attributes}
         {...listeners}
         disabled={disabled}
-        className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-accent shrink-0 text-muted-foreground hover:text-foreground touch-none transition-colors"
+        className="shrink-0 cursor-grab touch-none rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing"
         title="Drag to re-order roadmap sequence"
         aria-label="Drag to re-order roadmap sequence"
       >
@@ -128,43 +128,48 @@ function SortableStepRow({
       </button>
 
       {/* Sequence Step Number */}
-      <span className="flex items-center justify-center h-6 w-6 rounded-full bg-primary/10 text-primary text-[10px] font-bold shrink-0 border border-primary/20">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-[10px] font-bold text-primary">
         {index + 1}
       </span>
 
       {/* Package Content */}
-      <div className="flex-1 min-w-0 pr-2">
-        <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary">
+      <div className="min-w-0 flex-1 pr-2">
+        <div className="mb-0.5 flex flex-wrap items-center gap-2">
+          <span className="text-[10px] font-extrabold tracking-wider text-primary uppercase">
             Step #{index + 1}
           </span>
           <Badge
-            variant={pkg.is_free ? 'success' : 'secondary'}
-            className="text-[9px] px-1.5 py-0 uppercase font-bold"
+            variant={pkg.is_free ? "success" : "secondary"}
+            className="px-1.5 py-0 text-[9px] font-bold uppercase"
           >
-            {pkg.is_free ? 'Free' : `${pkg.price_coins} Coins`}
+            {pkg.is_free ? "Free" : `${pkg.price_coins} Coins`}
           </Badge>
           {index > 0 && (
-            <Badge variant="secondary" className="text-[9px] gap-1 px-1.5 py-0 text-muted-foreground">
+            <Badge
+              variant="secondary"
+              className="gap-1 px-1.5 py-0 text-[9px] text-muted-foreground"
+            >
               <Lock className="h-2.5 w-2.5" /> Requires Step #{index}
             </Badge>
           )}
         </div>
 
-        <h4 className="text-xs font-semibold leading-snug truncate text-foreground">{pkg.title}</h4>
-        <p className="text-[11px] text-muted-foreground truncate mt-0.5">
-          {pkg.description || 'No description provided'}
+        <h4 className="truncate text-xs leading-snug font-semibold text-foreground">
+          {pkg.title}
+        </h4>
+        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+          {pkg.description || "No description provided"}
         </p>
 
-        <div className="flex items-center gap-3 mt-1 text-[10px] text-muted-foreground">
+        <div className="mt-1 flex items-center gap-3 text-[10px] text-muted-foreground">
           <span className="font-semibold">
-            {qCount} Question{qCount === 1 ? '' : 's'} per session
+            {qCount} Question{qCount === 1 ? "" : "s"} per session
           </span>
         </div>
       </div>
 
       {/* Reorder Buttons (Up/Down) & Detach Action */}
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex shrink-0 items-center gap-1">
         <div className="flex flex-col gap-0.5">
           <Button
             type="button"
@@ -196,17 +201,23 @@ function SortableStepRow({
           size="sm"
           onClick={() => onDetach(pkg)}
           disabled={disabled}
-          className="!h-7 px-2 text-[11px] text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 ml-1 transition-colors"
+          className="ml-1 !h-7 px-2 text-[11px] text-rose-500 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30"
           title="Detach from roadmap"
         >
-          <Trash2 className="h-3.5 w-3.5 mr-1" /> Detach
+          <Trash2 className="mr-1 h-3.5 w-3.5" /> Detach
         </Button>
       </div>
     </div>
   )
 }
 
-function StepDragOverlayItem({ pkg, index }: { pkg: QuizPackageItem; index: number }) {
+function StepDragOverlayItem({
+  pkg,
+  index,
+}: {
+  pkg: QuizPackageItem
+  index: number
+}) {
   const qCount =
     pkg.questions?.length ||
     pkg.package_questions?.length ||
@@ -214,51 +225,57 @@ function StepDragOverlayItem({ pkg, index }: { pkg: QuizPackageItem; index: numb
     0
 
   return (
-    <div className="flex items-center gap-3 p-3 rounded-xl border-2 border-primary bg-card/95 backdrop-blur-xs shadow-2xl scale-[1.01] text-foreground w-full cursor-grabbing ring-4 ring-primary/10">
-      <div className="p-1 rounded text-primary shrink-0">
+    <div className="flex w-full scale-[1.01] cursor-grabbing items-center gap-3 rounded-xl border-2 border-primary bg-card/95 p-3 text-foreground shadow-2xl ring-4 ring-primary/10 backdrop-blur-xs">
+      <div className="shrink-0 rounded p-1 text-primary">
         <GripVertical className="h-4 w-4" />
       </div>
-      <span className="flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-[10px] font-bold shrink-0">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
         {index + 1}
       </span>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-0.5">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary">
+      <div className="min-w-0 flex-1">
+        <div className="mb-0.5 flex items-center gap-2">
+          <span className="text-[10px] font-extrabold tracking-wider text-primary uppercase">
             Step #{index + 1}
           </span>
           <Badge
-            variant={pkg.is_free ? 'success' : 'secondary'}
-            className="text-[9px] px-1.5 py-0 uppercase font-bold"
+            variant={pkg.is_free ? "success" : "secondary"}
+            className="px-1.5 py-0 text-[9px] font-bold uppercase"
           >
-            {pkg.is_free ? 'Free' : `${pkg.price_coins} Coins`}
+            {pkg.is_free ? "Free" : `${pkg.price_coins} Coins`}
           </Badge>
         </div>
-        <h4 className="text-xs font-semibold leading-snug truncate text-foreground">{pkg.title}</h4>
-        <div className="text-[10px] text-muted-foreground mt-0.5">
-          {qCount} Question{qCount === 1 ? '' : 's'} per session
+        <h4 className="truncate text-xs leading-snug font-semibold text-foreground">
+          {pkg.title}
+        </h4>
+        <div className="mt-0.5 text-[10px] text-muted-foreground">
+          {qCount} Question{qCount === 1 ? "" : "s"} per session
         </div>
       </div>
     </div>
   )
 }
 
-export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuilderDialogProps) {
-  const { data: pathResponse, isLoading, refetch } = useLearningPathQuery(
-    learningPath?.id || '',
-    open && !!learningPath
-  )
+export function PathBuilderDialog({
+  open,
+  onOpenChange,
+  learningPath,
+}: PathBuilderDialogProps) {
+  const {
+    data: pathResponse,
+    isLoading,
+    refetch,
+  } = useLearningPathQuery(learningPath?.id || "", open && !!learningPath)
   const fullPath = pathResponse?.data || learningPath
 
   // Robust field resolution
-  const categoryId =
-    fullPath?.category_id || fullPath?.category?.id || ''
-  const gradeId =
-    fullPath?.grade_id || fullPath?.grade?.id || ''
-  const categoryName = fullPath?.category?.name_en || ''
-  const gradeName = fullPath?.grade?.name_en || ''
+  const categoryId = fullPath?.category_id || fullPath?.category?.id || ""
+  const gradeId = fullPath?.grade_id || fullPath?.grade?.id || ""
+  const categoryName = fullPath?.category?.name_en || ""
+  const gradeName = fullPath?.grade?.name_en || ""
 
   const [packageModalOpen, setPackageModalOpen] = useState(false)
-  const [packageToDetach, setPackageToDetach] = useState<QuizPackageItem | null>(null)
+  const [packageToDetach, setPackageToDetach] =
+    useState<QuizPackageItem | null>(null)
   const [detachConfirmOpen, setDetachConfirmOpen] = useState(false)
 
   // Attached packages
@@ -282,7 +299,7 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
   const { data: siblingPathsResponse } = useLearningPathsQuery(
     1,
     100,
-    '',
+    "",
     categoryId || undefined,
     gradeId || undefined,
     open && !!(categoryId && gradeId)
@@ -290,7 +307,10 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
 
   // Map of package IDs attached to other learning paths in the same Grade & Category
   const attachedElsewhereMap = useMemo(() => {
-    const map = new Map<string, { pathId: string; pathTitle: string; sequenceOrder?: number }>()
+    const map = new Map<
+      string,
+      { pathId: string; pathTitle: string; sequenceOrder?: number }
+    >()
     const paths = siblingPathsResponse?.data || []
     for (const p of paths) {
       if (p.id === fullPath?.id) continue
@@ -307,13 +327,14 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
   }, [siblingPathsResponse?.data, fullPath?.id])
 
   // Quiz Packages for selection filtered by category
-  const { data: quizPackagesResponse, isLoading: packagesLoading } = useQuizPackagesQuery(
-    1,
-    100,
-    '',
-    categoryId || undefined,
-    open && packageModalOpen
-  )
+  const { data: quizPackagesResponse, isLoading: packagesLoading } =
+    useQuizPackagesQuery(
+      1,
+      100,
+      "",
+      categoryId || undefined,
+      open && packageModalOpen
+    )
   const allQuizPackages = quizPackagesResponse?.data || []
 
   // Mutation
@@ -350,8 +371,12 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
     if (!fullPath) return
 
     // Retain sequence order of already attached packages, append newly added packages to the end
-    const retainedIds = orderedPackages.map((p) => p.id).filter((id) => selectedPackageIds.includes(id))
-    const newlyAddedIds = selectedPackageIds.filter((id) => !retainedIds.includes(id))
+    const retainedIds = orderedPackages
+      .map((p) => p.id)
+      .filter((id) => selectedPackageIds.includes(id))
+    const newlyAddedIds = selectedPackageIds.filter(
+      (id) => !retainedIds.includes(id)
+    )
     const finalIds = [...retainedIds, ...newlyAddedIds]
 
     syncPackagesMutation.mutate(
@@ -359,13 +384,13 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
       {
         onSuccess: (res) => {
           if (res.success) {
-            toast.success('Attached quiz packages updated successfully')
+            toast.success("Attached quiz packages updated successfully")
             setPackageModalOpen(false)
             refetch()
           }
         },
         onError: (err: Error) => {
-          toast.error(err.message || 'Failed to update attached quiz packages')
+          toast.error(err.message || "Failed to update attached quiz packages")
         },
       }
     )
@@ -392,8 +417,8 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
     setActiveDragId(null)
   }
 
-  const handleMoveStep = (currentIndex: number, direction: 'up' | 'down') => {
-    const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1
+  const handleMoveStep = (currentIndex: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1
     if (targetIndex < 0 || targetIndex >= orderedPackages.length) return
 
     const newOrder = arrayMove(orderedPackages, currentIndex, targetIndex)
@@ -407,12 +432,12 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
       {
         onSuccess: (res) => {
           if (res.success) {
-            toast.success('Roadmap step sequence saved successfully')
+            toast.success("Roadmap step sequence saved successfully")
             refetch()
           }
         },
         onError: (err: Error) => {
-          toast.error(err.message || 'Failed to save package sequence')
+          toast.error(err.message || "Failed to save package sequence")
         },
       }
     )
@@ -429,7 +454,9 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
 
   const handleConfirmDetach = () => {
     if (!fullPath || !packageToDetach) return
-    const updatedIds = orderedPackages.filter((p) => p.id !== packageToDetach.id).map((p) => p.id)
+    const updatedIds = orderedPackages
+      .filter((p) => p.id !== packageToDetach.id)
+      .map((p) => p.id)
     syncPackagesMutation.mutate(
       { id: fullPath.id, packageIds: updatedIds },
       {
@@ -442,7 +469,7 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
           }
         },
         onError: (err: Error) => {
-          toast.error(err.message || 'Failed to detach quiz package')
+          toast.error(err.message || "Failed to detach quiz package")
         },
       }
     )
@@ -456,23 +483,29 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[800px] w-[95vw] max-h-[85vh] flex flex-col p-0 overflow-hidden">
-          <DialogHeader className="p-5 pb-4 border-b shrink-0">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-4">
+        <DialogContent className="flex max-h-[85vh] w-[95vw] flex-col overflow-hidden p-0 sm:max-w-[800px]">
+          <DialogHeader className="shrink-0 border-b p-5 pb-4">
+            <div className="flex flex-col justify-between gap-3 pr-4 sm:flex-row sm:items-center">
               <div>
-                <DialogTitle className="text-lg font-bold flex items-center gap-2">
-                  <Zap className="h-5 w-5 text-amber-500 shrink-0" />
+                <DialogTitle className="flex items-center gap-2 text-lg font-bold">
+                  <Zap className="h-5 w-5 shrink-0 text-amber-500" />
                   <span>Journey Roadmap: {fullPath?.title_en}</span>
                 </DialogTitle>
-                <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   {gradeName && (
-                    <Badge variant="outline" className="text-[10px] gap-1 py-0 h-5">
+                    <Badge
+                      variant="outline"
+                      className="h-5 gap-1 py-0 text-[10px]"
+                    >
                       <GraduationCap className="h-3 w-3 text-muted-foreground" />
                       {gradeName}
                     </Badge>
                   )}
                   {categoryName && (
-                    <Badge variant="outline" className="text-[10px] gap-1 py-0 h-5">
+                    <Badge
+                      variant="outline"
+                      className="h-5 gap-1 py-0 text-[10px]"
+                    >
                       <Layers className="h-3 w-3 text-muted-foreground" />
                       {categoryName}
                     </Badge>
@@ -486,41 +519,58 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
                 type="button"
                 onClick={handleOpenPackageSelector}
                 disabled={syncPackagesMutation.isPending}
-                className="text-xs !h-8.5 gap-1.5 shrink-0"
+                className="!h-8.5 shrink-0 gap-1.5 text-xs"
               >
-                <Plus className="h-3.5 w-3.5" /> Attach Quiz Packages ({orderedPackages.length})
+                <Plus className="h-3.5 w-3.5" /> Attach Quiz Packages (
+                {orderedPackages.length})
               </Button>
             </div>
           </DialogHeader>
 
           {/* Stepper Viewport with Reordering */}
-          <div className="flex-1 min-h-0 w-full p-6 overflow-y-auto custom-scrollbar">
+          <div className="custom-scrollbar min-h-0 w-full flex-1 overflow-y-auto p-6">
             {isLoading ? (
               <div className="flex items-center justify-center py-16 text-xs text-muted-foreground">
-                <Loader2 className="h-5 w-5 animate-spin mr-2" /> Loading roadmap steps...
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading
+                roadmap steps...
               </div>
             ) : orderedPackages.length === 0 ? (
-              <div className="text-center py-16 space-y-3">
-                <Package className="h-10 w-10 text-muted-foreground mx-auto opacity-50" />
+              <div className="space-y-3 py-16 text-center">
+                <Package className="mx-auto h-10 w-10 text-muted-foreground opacity-50" />
                 <p className="text-xs font-semibold text-muted-foreground">
                   No Quiz Packages attached to this learning path roadmap yet.
                 </p>
-                <Button type="button" onClick={handleOpenPackageSelector} variant="outline" size="lg" className="text-xs">
-                  <Plus className="h-3.5 w-3.5 mr-1" /> Select Quiz Packages to Attach
+                <Button
+                  type="button"
+                  onClick={handleOpenPackageSelector}
+                  variant="outline"
+                  size="lg"
+                  className="text-xs"
+                >
+                  <Plus className="mr-1 h-3.5 w-3.5" /> Select Quiz Packages to
+                  Attach
                 </Button>
               </div>
             ) : (
-              <div className="max-w-xl mx-auto space-y-3 relative">
-                <div className="text-[11px] font-semibold text-muted-foreground flex items-center justify-between mb-2">
+              <div className="relative mx-auto max-w-xl space-y-3">
+                <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
                   <span className="flex items-center gap-1.5">
-                    <span>Sequential Steps (drag or use arrows to reorder):</span>
+                    <span>
+                      Sequential Steps (drag or use arrows to reorder):
+                    </span>
                     {isOrderDirty && (
-                      <Badge variant="secondary" className="text-[9px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 py-0 px-1.5 animate-pulse">
+                      <Badge
+                        variant="secondary"
+                        className="animate-pulse border border-amber-500/20 bg-amber-500/10 px-1.5 py-0 text-[9px] text-amber-600 dark:text-amber-400"
+                      >
                         Unsaved sequence order
                       </Badge>
                     )}
                   </span>
-                  <span>{orderedPackages.length} package{orderedPackages.length === 1 ? '' : 's'}</span>
+                  <span>
+                    {orderedPackages.length} package
+                    {orderedPackages.length === 1 ? "" : "s"}
+                  </span>
                 </div>
 
                 <DndContext
@@ -542,8 +592,8 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
                           pkg={pkg}
                           index={index}
                           totalCount={orderedPackages.length}
-                          onMoveUp={() => handleMoveStep(index, 'up')}
-                          onMoveDown={() => handleMoveStep(index, 'down')}
+                          onMoveUp={() => handleMoveStep(index, "up")}
+                          onMoveDown={() => handleMoveStep(index, "down")}
                           onDetach={handleOpenDetachConfirmation}
                           disabled={syncPackagesMutation.isPending}
                         />
@@ -553,16 +603,26 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
 
                   {/* Portaled DragOverlay so fixed positioning is relative to viewport, not affected by Dialog CSS transforms */}
                   {createPortal(
-                    <DragOverlay zIndex={1000} dropAnimation={{ duration: 150, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' }}>
-                      {activeDraggedPackage ? (() => {
-                        const activeIndex = orderedPackages.findIndex((p) => p.id === activeDraggedPackage.id)
-                        return (
-                          <StepDragOverlayItem
-                            pkg={activeDraggedPackage}
-                            index={activeIndex}
-                          />
-                        )
-                      })() : null}
+                    <DragOverlay
+                      zIndex={1000}
+                      dropAnimation={{
+                        duration: 150,
+                        easing: "cubic-bezier(0.25, 1, 0.5, 1)",
+                      }}
+                    >
+                      {activeDraggedPackage
+                        ? (() => {
+                            const activeIndex = orderedPackages.findIndex(
+                              (p) => p.id === activeDraggedPackage.id
+                            )
+                            return (
+                              <StepDragOverlayItem
+                                pkg={activeDraggedPackage}
+                                index={activeIndex}
+                              />
+                            )
+                          })()
+                        : null}
                     </DragOverlay>,
                     document.body
                   )}
@@ -571,7 +631,7 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
             )}
           </div>
 
-          <DialogFooter className="p-4 border-t shrink-0 flex items-center justify-between">
+          <DialogFooter className="flex shrink-0 items-center justify-between border-t p-4">
             <div className="flex items-center gap-2">
               {isOrderDirty && (
                 <Button
@@ -579,7 +639,7 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
                   variant="ghost"
                   onClick={handleResetOrder}
                   disabled={syncPackagesMutation.isPending}
-                  className="h-8 text-xs text-muted-foreground hover:text-foreground gap-1.5"
+                  className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
                 >
                   <RotateCcw className="h-3 w-3" />
                   Reset Order
@@ -593,17 +653,22 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
                   type="button"
                   onClick={handleSaveOrder}
                   disabled={syncPackagesMutation.isPending}
-                  className="h-8 text-xs gap-1.5"
+                  className="h-8 gap-1.5 text-xs"
                 >
                   {syncPackagesMutation.isPending ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+                    <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
                   ) : (
                     <Save className="h-3.5 w-3.5" />
                   )}
                   Save Roadmap Order
                 </Button>
               )}
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="h-8 text-xs">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className="h-8 text-xs"
+              >
                 Close
               </Button>
             </div>
@@ -613,39 +678,45 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
 
       {/* SELECT QUIZ PACKAGES FOR LEARNING PATH */}
       <Dialog open={packageModalOpen} onOpenChange={setPackageModalOpen}>
-        <DialogContent className="sm:max-w-[660px] max-h-[85vh] flex flex-col p-0 overflow-hidden">
-          <DialogHeader className="p-5 pb-3 border-b shrink-0">
-            <DialogTitle className="text-sm font-bold flex items-center gap-2">
+        <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden p-0 sm:max-w-[660px]">
+          <DialogHeader className="shrink-0 border-b p-5 pb-3">
+            <DialogTitle className="flex items-center gap-2 text-sm font-bold">
               <Package className="h-4 w-4 text-primary" />
               Attach Quiz Packages to Learning Path
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Select Quiz Packages from this category to attach as sequential roadmap steps.
+              Select Quiz Packages from this category to attach as sequential
+              roadmap steps.
             </DialogDescription>
           </DialogHeader>
 
           {/* Informational Grade Roadmap Protection Banner */}
           <div className="p-4 pb-0">
-            <div className="flex items-start gap-2.5 p-3 rounded-xl border border-amber-500/20 bg-amber-500/5 text-xs text-amber-800 dark:text-amber-300">
-              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-500" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-xs text-amber-800 dark:text-amber-300">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
               <div className="space-y-0.5">
-                <div className="font-bold text-[11px]">Grade Roadmap Protection</div>
+                <div className="text-[11px] font-bold">
+                  Grade Roadmap Protection
+                </div>
                 <div className="text-[11px] leading-relaxed opacity-90">
-                  Quiz Packages already assigned to another Learning Path in{' '}
-                  <span className="font-bold">{gradeName || 'this Grade'}</span> are locked to prevent duplicate roadmap steps for students.
+                  Quiz Packages already assigned to another Learning Path in{" "}
+                  <span className="font-bold">{gradeName || "this Grade"}</span>{" "}
+                  are locked to prevent duplicate roadmap steps for students.
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 p-4 pt-3 overflow-y-auto custom-scrollbar">
+          <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-4 pt-3">
             {packagesLoading ? (
               <div className="flex justify-center py-10 text-xs text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin mr-2" /> Loading Quiz Packages...
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading Quiz
+                Packages...
               </div>
             ) : allQuizPackages.length === 0 ? (
-              <div className="text-center py-10 text-xs text-muted-foreground">
-                No Quiz Packages found for this category. Please create Quiz Packages in Super Admin &gt; Quiz Packages first.
+              <div className="py-10 text-center text-xs text-muted-foreground">
+                No Quiz Packages found for this category. Please create Quiz
+                Packages in Super Admin &gt; Quiz Packages first.
               </div>
             ) : (
               <div className="space-y-2">
@@ -662,52 +733,58 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
                   return (
                     <div
                       key={pkg.id}
-                      onClick={() => !isAttachedElsewhere && togglePackageSelection(pkg.id)}
+                      onClick={() =>
+                        !isAttachedElsewhere && togglePackageSelection(pkg.id)
+                      }
                       className={cn(
-                        'p-3 rounded-xl border flex items-center justify-between transition-all select-none',
+                        "flex items-center justify-between rounded-xl border p-3 transition-all select-none",
                         isAttachedElsewhere
-                          ? 'opacity-60 bg-muted/30 border-dashed border-border cursor-not-allowed'
+                          ? "cursor-not-allowed border-dashed border-border bg-muted/30 opacity-60"
                           : isChecked
-                            ? 'bg-primary/5 border-primary/40 cursor-pointer shadow-xs'
-                            : 'bg-card hover:bg-accent/40 border-border cursor-pointer'
+                            ? "cursor-pointer border-primary/40 bg-primary/5 shadow-xs"
+                            : "cursor-pointer border-border bg-card hover:bg-accent/40"
                       )}
                     >
-                      <div className="flex items-start gap-3 min-w-0 pr-3">
+                      <div className="flex min-w-0 items-start gap-3 pr-3">
                         <Checkbox
                           checked={isChecked}
                           disabled={isAttachedElsewhere}
-                          onCheckedChange={() => !isAttachedElsewhere && togglePackageSelection(pkg.id)}
+                          onCheckedChange={() =>
+                            !isAttachedElsewhere &&
+                            togglePackageSelection(pkg.id)
+                          }
                           className="mt-0.5"
                         />
                         <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-semibold leading-snug truncate">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="truncate text-xs leading-snug font-semibold">
                               {pkg.title}
                             </span>
                             {isAttachedElsewhere && (
                               <Badge
                                 variant="outline"
-                                className="text-[10px] text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 font-semibold px-1.5 py-0"
+                                className="border-amber-500/30 bg-amber-500/10 px-1.5 py-0 text-[10px] font-semibold text-amber-600 dark:text-amber-400"
                               >
-                                Attached to: {attachedInfo.pathTitle} (Step #{attachedInfo.sequenceOrder})
+                                Attached to: {attachedInfo.pathTitle} (Step #
+                                {attachedInfo.sequenceOrder})
                               </Badge>
                             )}
                           </div>
-                          <span className="text-[11px] text-muted-foreground block truncate">
-                            {pkg.description || 'No description provided'}
+                          <span className="block truncate text-[11px] text-muted-foreground">
+                            {pkg.description || "No description provided"}
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex shrink-0 items-center gap-2">
                         <Badge variant="outline" className="text-[10px]">
                           {qCount} Qs
                         </Badge>
                         <Badge
-                          variant={pkg.is_free ? 'success' : 'secondary'}
-                          className="text-[9px] uppercase font-bold"
+                          variant={pkg.is_free ? "success" : "secondary"}
+                          className="text-[9px] font-bold uppercase"
                         >
-                          {pkg.is_free ? 'Free' : `${pkg.price_coins} Coins`}
+                          {pkg.is_free ? "Free" : `${pkg.price_coins} Coins`}
                         </Badge>
                       </div>
                     </div>
@@ -717,9 +794,13 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
             )}
           </div>
 
-          <DialogFooter className="p-4 border-t shrink-0 flex items-center justify-between">
+          <DialogFooter className="flex shrink-0 items-center justify-between border-t p-4">
             <div className="text-xs text-muted-foreground">
-              Selected: <span className="font-bold text-foreground">{selectedPackageIds.length}</span> package{selectedPackageIds.length === 1 ? '' : 's'}
+              Selected:{" "}
+              <span className="font-bold text-foreground">
+                {selectedPackageIds.length}
+              </span>{" "}
+              package{selectedPackageIds.length === 1 ? "" : "s"}
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -754,9 +835,12 @@ export function PathBuilderDialog({ open, onOpenChange, learningPath }: PathBuil
         title="Detach Quiz Package?"
         description={
           <>
-            Are you sure you want to detach{' '}
-            <span className="font-semibold text-foreground">"{packageToDetach?.title}"</span>{' '}
-            from this learning path roadmap? Students will no longer see this package in the roadmap sequence.
+            Are you sure you want to detach{" "}
+            <span className="font-semibold text-foreground">
+              "{packageToDetach?.title}"
+            </span>{" "}
+            from this learning path roadmap? Students will no longer see this
+            package in the roadmap sequence.
           </>
         }
         confirmText="Detach Package"

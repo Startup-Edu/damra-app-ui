@@ -1,8 +1,14 @@
-import { Link, type LinkProps } from '@tanstack/react-router'
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Skeleton } from '@/components/ui/skeleton'
-import { ArrowUpRight, type LucideIcon } from 'lucide-react'
+import { Link, type LinkProps } from "@tanstack/react-router"
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { ArrowUpRight, type LucideIcon } from "lucide-react"
 
 interface StatCardProps {
   title: string
@@ -10,7 +16,7 @@ interface StatCardProps {
   active: number
   inactive: number
   icon: LucideIcon
-  href: LinkProps['to']
+  href: LinkProps["to"]
   linkText?: string
   isLoading?: boolean
 }
@@ -22,7 +28,7 @@ export function StatCard({
   inactive,
   icon: Icon,
   href,
-  linkText = 'Manage',
+  linkText = "Manage",
   isLoading = false,
 }: StatCardProps) {
   const activePercent = total > 0 ? Math.round((active / total) * 100) : 0
@@ -50,12 +56,11 @@ export function StatCard({
 
   return (
     <Card className="group transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40">
-
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <CardTitle className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           {title}
         </CardTitle>
-        <div className="size-9 rounded-lg bg-muted text-muted-foreground flex items-center justify-center transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+        <div className="flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
           <Icon className="size-4.5" />
         </div>
       </CardHeader>
@@ -63,7 +68,7 @@ export function StatCard({
       <CardContent className="flex flex-col gap-3">
         {/* Counter & Percentage */}
         <div className="flex items-baseline gap-2.5">
-          <span className="text-3xl font-extrabold tracking-tight text-foreground font-mono">
+          <span className="font-mono text-3xl font-extrabold tracking-tight text-foreground">
             {total.toLocaleString()}
           </span>
           {total > 0 && (
@@ -75,30 +80,35 @@ export function StatCard({
 
         {/* Active & Inactive Badges */}
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="gap-1.5 py-0.5 text-xs font-normal">
+          <Badge
+            variant="outline"
+            className="gap-1.5 py-0.5 text-xs font-normal"
+          >
             <span className="size-1.5 rounded-full bg-primary" />
             {active.toLocaleString()} Active
           </Badge>
-          <Badge variant="secondary" className="gap-1.5 py-0.5 text-xs font-normal">
+          <Badge
+            variant="secondary"
+            className="gap-1.5 py-0.5 text-xs font-normal"
+          >
             <span className="size-1.5 rounded-full bg-muted-foreground" />
             {inactive.toLocaleString()} Inactive
           </Badge>
         </div>
       </CardContent>
 
-      <CardFooter className="pt-2 flex items-center justify-between border-t border-border/60">
+      <CardFooter className="flex items-center justify-between border-t border-border/60 pt-2">
         <Link
           to={href}
-          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors group-hover:text-primary"
+          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary hover:text-foreground"
         >
           <span>{linkText}</span>
           <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
-        <span className="text-[11px] font-mono text-muted-foreground">
+        <span className="font-mono text-[11px] text-muted-foreground">
           Total {total}
         </span>
       </CardFooter>
-      
     </Card>
   )
 }

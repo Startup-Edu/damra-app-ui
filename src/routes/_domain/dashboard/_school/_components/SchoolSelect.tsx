@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
-import { SearchableSelect } from '@/components/ui/shared'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { useSchoolOptionsQuery } from '../_hooks/useSchools'
-import type { SchoolOption } from '../_types/school.types'
+import { useMemo, useState } from "react"
+import { SearchableSelect } from "@/components/ui/shared"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { useSchoolOptionsQuery } from "../_hooks/useSchools"
+import type { SchoolOption } from "../_types/school.types"
 
 export interface SchoolSelectProps {
   id?: string
@@ -23,12 +23,12 @@ export function SchoolSelect({
   value,
   onChange,
   selectedLabel,
-  placeholder = 'Select a school…',
+  placeholder = "Select a school…",
   disabled,
   clearable = true,
-  triggerClassName = 'w-full',
+  triggerClassName = "w-full",
 }: SchoolSelectProps) {
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState("")
   const debounced = useDebouncedValue(search, 300)
   const { data, isFetching } = useSchoolOptionsQuery(debounced)
   const schools = useMemo(() => data?.data ?? [], [data])
@@ -38,9 +38,9 @@ export function SchoolSelect({
       schools.map((s) => ({
         value: s.id,
         label: s.name_en,
-        description: [s.name_kh, s.province].filter(Boolean).join(' · '),
+        description: [s.name_kh, s.province].filter(Boolean).join(" · "),
       })),
-    [schools],
+    [schools]
   )
 
   return (
@@ -48,7 +48,12 @@ export function SchoolSelect({
       id={id}
       options={options}
       value={value}
-      onChange={(next) => onChange(next, schools.find((s) => s.id === next))}
+      onChange={(next) =>
+        onChange(
+          next,
+          schools.find((s) => s.id === next)
+        )
+      }
       onSearchChange={setSearch}
       isLoading={isFetching}
       selectedLabel={selectedLabel}

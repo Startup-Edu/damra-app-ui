@@ -1,17 +1,26 @@
-import { useState } from 'react'
-import { AlertTriangle, CheckCircle2, Loader2, Minus, Plus } from 'lucide-react'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Separator } from '@/components/ui/separator'
-import { formatDateTime } from '@/lib/datetime'
-import { useResetOnOpen } from '@/hooks/use-on-change'
-import { useAdjustWalletMutation, useUserWalletQuery } from '../_hooks/useLedger'
-import { txLabel } from '../_types/ledger.types'
-import { CoinAmount } from './CoinAmount'
+import { useState } from "react"
+import { AlertTriangle, CheckCircle2, Loader2, Minus, Plus } from "lucide-react"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Separator } from "@/components/ui/separator"
+import { formatDateTime } from "@/lib/datetime"
+import { useResetOnOpen } from "@/hooks/use-on-change"
+import {
+  useAdjustWalletMutation,
+  useUserWalletQuery,
+} from "../_hooks/useLedger"
+import { txLabel } from "../_types/ledger.types"
+import { CoinAmount } from "./CoinAmount"
 
 interface Props {
   userId: string | null
@@ -20,15 +29,29 @@ interface Props {
 }
 
 const newRequestId = () =>
-  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+  typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : `req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
-function Stat({ label, value, tone }: { label: string; value: string; tone?: 'bad' }) {
+function Stat({
+  label,
+  value,
+  tone,
+}: {
+  label: string
+  value: string
+  tone?: "bad"
+}) {
   return (
     <div className="rounded-lg border p-3">
       <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p className={tone === 'bad' ? 'text-lg font-semibold tabular-nums text-destructive' : 'text-lg font-semibold tabular-nums'}>
+      <p
+        className={
+          tone === "bad"
+            ? "text-lg font-semibold text-destructive tabular-nums"
+            : "text-lg font-semibold tabular-nums"
+        }
+      >
         {value}
       </p>
     </div>
@@ -42,18 +65,18 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
   const w = data?.data
   const adjust = useAdjustWalletMutation()
 
-  const [direction, setDirection] = useState<'add' | 'remove'>('add')
-  const [amount, setAmount] = useState('')
-  const [reason, setReason] = useState('')
-  const [error, setError] = useState('')
+  const [direction, setDirection] = useState<"add" | "remove">("add")
+  const [amount, setAmount] = useState("")
+  const [reason, setReason] = useState("")
+  const [error, setError] = useState("")
   // One id per intended adjustment: a double-click or retry is applied once by the API.
   const [requestId, setRequestId] = useState(newRequestId)
 
   const resetForm = () => {
-    setDirection('add')
-    setAmount('')
-    setReason('')
-    setError('')
+    setDirection("add")
+    setAmount("")
+    setReason("")
+    setError("")
     setRequestId(newRequestId())
   }
   useResetOnOpen(open, userId, resetForm)
@@ -62,13 +85,25 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
     e.preventDefault()
     if (!userId) return
     const n = Number(amount)
-    if (!Number.isInteger(n) || n <= 0) return setError('Enter a whole number of coins greater than zero.')
-    if (n > 1_000_000) return setError('At most 1,000,000 coins per adjustment.')
-    if (reason.trim().length < 5) return setError('Please explain the adjustment — it is kept in the ledger and audit log.')
-    setError('')
+    if (!Number.isInteger(n) || n <= 0)
+      return setError("Enter a whole number of coins greater than zero.")
+    if (n > 1_000_000)
+      return setError("At most 1,000,000 coins per adjustment.")
+    if (reason.trim().length < 5)
+      return setError(
+        "Please explain the adjustment — it is kept in the ledger and audit log."
+      )
+    setError("")
     adjust.mutate(
-      { userId, data: { amount: direction === 'add' ? n : -n, reason: reason.trim(), request_id: requestId } },
-      { onSuccess: resetForm, onError: (err) => setError(err.message) },
+      {
+        userId,
+        data: {
+          amount: direction === "add" ? n : -n,
+          reason: reason.trim(),
+          request_id: requestId,
+        },
+      },
+      { onSuccess: resetForm, onError: (err) => setError(err.message) }
     )
   }
 
@@ -77,7 +112,9 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
       <SheetContent className="w-full overflow-y-auto data-[side=right]:sm:max-w-md">
         <SheetHeader>
           <SheetTitle>Wallet</SheetTitle>
-          <SheetDescription>{w ? `${w.user.name} · ${w.user.email}` : 'Loading…'}</SheetDescription>
+          <SheetDescription>
+            {w ? `${w.user.name} · ${w.user.email}` : "Loading…"}
+          </SheetDescription>
         </SheetHeader>
 
         <div className="space-y-5 px-4 pb-6">
@@ -88,7 +125,10 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
               ))}
             </div>
           ) : isError || !w ? (
-            <div role="alert" className="space-y-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive">
+            <div
+              role="alert"
+              className="space-y-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive"
+            >
               <p className="text-xs font-medium">Couldn't load this wallet.</p>
               <Button size="sm" variant="outline" onClick={() => refetch()}>
                 Retry
@@ -98,20 +138,40 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
             <>
               <div className="grid grid-cols-2 gap-2">
                 <Stat label="Balance" value={w.balance.toLocaleString()} />
-                <Stat label="Ledger total" value={w.ledger.toLocaleString()} tone={w.difference !== 0 ? 'bad' : undefined} />
-                <Stat label="Lifetime earnings" value={w.total_earnings.toLocaleString()} />
-                <Stat label="Movements" value={w.by_type.reduce((s, t) => s + t.count, 0).toLocaleString()} />
+                <Stat
+                  label="Ledger total"
+                  value={w.ledger.toLocaleString()}
+                  tone={w.difference !== 0 ? "bad" : undefined}
+                />
+                <Stat
+                  label="Lifetime earnings"
+                  value={w.total_earnings.toLocaleString()}
+                />
+                <Stat
+                  label="Movements"
+                  value={w.by_type
+                    .reduce((s, t) => s + t.count, 0)
+                    .toLocaleString()}
+                />
               </div>
               {!w.has_wallet ? (
-                <p className="text-xs text-muted-foreground">This user hasn't opened the mobile app yet, so they have no wallet.</p>
+                <p className="text-xs text-muted-foreground">
+                  This user hasn't opened the mobile app yet, so they have no
+                  wallet.
+                </p>
               ) : w.difference === 0 ? (
                 <p className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="size-3.5" /> Balance matches the ledger.
+                  <CheckCircle2 className="size-3.5" /> Balance matches the
+                  ledger.
                 </p>
               ) : (
-                <p role="alert" className="flex items-start gap-1.5 text-xs text-destructive">
+                <p
+                  role="alert"
+                  className="flex items-start gap-1.5 text-xs text-destructive"
+                >
                   <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-                  Balance is {w.difference > 0 ? 'higher' : 'lower'} than the ledger by {Math.abs(w.difference).toLocaleString()} coins.
+                  Balance is {w.difference > 0 ? "higher" : "lower"} than the
+                  ledger by {Math.abs(w.difference).toLocaleString()} coins.
                   Something changed coins without writing a transaction.
                 </p>
               )}
@@ -121,9 +181,15 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
                   <h3 className="mb-2 text-xs font-semibold">By type</h3>
                   <ul className="divide-y rounded-lg border text-xs">
                     {w.by_type.map((t) => (
-                      <li key={t.type} className="flex items-center justify-between px-3 py-1.5">
+                      <li
+                        key={t.type}
+                        className="flex items-center justify-between px-3 py-1.5"
+                      >
                         <span>
-                          {txLabel(t.type)} <span className="text-muted-foreground">×{t.count}</span>
+                          {txLabel(t.type)}{" "}
+                          <span className="text-muted-foreground">
+                            ×{t.count}
+                          </span>
                         </span>
                         <CoinAmount value={t.total} />
                       </li>
@@ -138,22 +204,28 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
                   <form onSubmit={submit} className="space-y-3">
                     <h3 className="text-xs font-semibold">Adjust balance</h3>
                     <div className="flex gap-2">
-                      <div className="inline-flex rounded-md border p-0.5" role="group" aria-label="Direction">
+                      <div
+                        className="inline-flex rounded-md border p-0.5"
+                        role="group"
+                        aria-label="Direction"
+                      >
                         <Button
                           type="button"
                           size="sm"
-                          variant={direction === 'add' ? 'secondary' : 'ghost'}
-                          aria-pressed={direction === 'add'}
-                          onClick={() => setDirection('add')}
+                          variant={direction === "add" ? "secondary" : "ghost"}
+                          aria-pressed={direction === "add"}
+                          onClick={() => setDirection("add")}
                         >
                           <Plus className="size-3.5" /> Add
                         </Button>
                         <Button
                           type="button"
                           size="sm"
-                          variant={direction === 'remove' ? 'secondary' : 'ghost'}
-                          aria-pressed={direction === 'remove'}
-                          onClick={() => setDirection('remove')}
+                          variant={
+                            direction === "remove" ? "secondary" : "ghost"
+                          }
+                          aria-pressed={direction === "remove"}
+                          onClick={() => setDirection("remove")}
                         >
                           <Minus className="size-3.5" /> Remove
                         </Button>
@@ -163,7 +235,9 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
                         inputMode="numeric"
                         placeholder="Coins"
                         value={amount}
-                        onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ''))}
+                        onChange={(e) =>
+                          setAmount(e.target.value.replace(/[^\d]/g, ""))
+                        }
                         disabled={adjust.isPending}
                       />
                     </div>
@@ -180,14 +254,19 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
                       />
                     </div>
                     {error && (
-                      <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-2.5 text-destructive">
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-2.5 text-destructive"
+                      >
                         <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
                         <p className="text-xs font-medium">{error}</p>
                       </div>
                     )}
                     <Button type="submit" size="sm" disabled={adjust.isPending}>
-                      {adjust.isPending && <Loader2 className="size-3.5 animate-spin" />}
-                      {direction === 'add' ? 'Add coins' : 'Remove coins'}
+                      {adjust.isPending && (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      )}
+                      {direction === "add" ? "Add coins" : "Remove coins"}
                     </Button>
                   </form>
                 </>
@@ -197,17 +276,27 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
               <div>
                 <h3 className="mb-2 text-xs font-semibold">Recent movements</h3>
                 {w.recent.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No transactions yet.</p>
+                  <p className="text-xs text-muted-foreground">
+                    No transactions yet.
+                  </p>
                 ) : (
                   <ul className="divide-y rounded-lg border text-xs">
                     {w.recent.map((t) => (
-                      <li key={t.id} className="flex items-start justify-between gap-3 px-3 py-2">
+                      <li
+                        key={t.id}
+                        className="flex items-start justify-between gap-3 px-3 py-2"
+                      >
                         <div className="min-w-0">
                           <div className="font-medium">{txLabel(t.type)}</div>
-                          <div className="truncate text-[11px] text-muted-foreground" title={t.description}>
+                          <div
+                            className="truncate text-[11px] text-muted-foreground"
+                            title={t.description}
+                          >
                             {t.description}
                           </div>
-                          <div className="text-[10px] text-muted-foreground tabular-nums">{formatDateTime(t.created_at)}</div>
+                          <div className="text-[10px] text-muted-foreground tabular-nums">
+                            {formatDateTime(t.created_at)}
+                          </div>
                         </div>
                         <CoinAmount value={t.amount} />
                       </li>

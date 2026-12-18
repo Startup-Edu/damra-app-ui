@@ -4,10 +4,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { ExternalLink, ImageOff } from 'lucide-react'
-import { useState } from 'react'
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { ExternalLink, ImageOff } from "lucide-react"
+import { useState } from "react"
 
 interface StudentIdCardLightboxProps {
   open: boolean
@@ -28,23 +28,26 @@ export function StudentIdCardLightbox({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl max-h-[90vh] flex flex-col p-6">
+      <DialogContent className="flex max-h-[90vh] flex-col p-6 sm:max-w-xl">
         <DialogHeader className="pb-2">
           <div className="flex items-center justify-between gap-4">
             <div>
               <DialogTitle className="text-lg font-bold tracking-tight">
                 Student Identification Card
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                Submitted by <span className="font-semibold text-foreground">{studentName}</span>
-                {gradeName ? ` for ${gradeName}` : ''}
+              <DialogDescription className="mt-0.5 text-xs text-muted-foreground">
+                Submitted by{" "}
+                <span className="font-semibold text-foreground">
+                  {studentName}
+                </span>
+                {gradeName ? ` for ${gradeName}` : ""}
               </DialogDescription>
             </div>
             {imageUrl && !hasError && (
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1.5 text-xs shrink-0"
+                className="h-8 shrink-0 gap-1.5 text-xs"
                 asChild
               >
                 <a href={imageUrl} target="_blank" rel="noopener noreferrer">
@@ -57,12 +60,14 @@ export function StudentIdCardLightbox({
         </DialogHeader>
 
         {/* Image Preview Container */}
-        <div className="relative flex-1 min-h-[300px] max-h-[65vh] w-full rounded-xl bg-neutral-900/5 dark:bg-neutral-900/60 border border-border/80 flex items-center justify-center p-3 overflow-hidden">
+        <div className="relative flex max-h-[65vh] min-h-[300px] w-full flex-1 items-center justify-center overflow-hidden rounded-xl border border-border/80 bg-neutral-900/5 p-3 dark:bg-neutral-900/60">
           {hasError || !imageUrl ? (
-            <div className="flex flex-col items-center gap-2 text-muted-foreground p-8 text-center">
+            <div className="flex flex-col items-center gap-2 p-8 text-center text-muted-foreground">
               <ImageOff className="size-10 stroke-1 text-muted-foreground/60" />
-              <p className="text-sm font-medium">Unable to load ID card image</p>
-              <p className="text-xs text-muted-foreground max-w-xs">
+              <p className="text-sm font-medium">
+                Unable to load ID card image
+              </p>
+              <p className="max-w-xs text-xs text-muted-foreground">
                 The image URL may be expired, private, or invalid.
               </p>
             </div>
@@ -70,7 +75,7 @@ export function StudentIdCardLightbox({
             <img
               src={imageUrl}
               alt={`ID Card of ${studentName}`}
-              className="max-h-full max-w-full object-contain rounded-lg shadow-sm transition-transform duration-200"
+              className="max-h-full max-w-full rounded-lg object-contain shadow-sm transition-transform duration-200"
               onError={() => setHasError(true)}
               loading="lazy"
             />

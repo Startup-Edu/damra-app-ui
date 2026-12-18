@@ -1,6 +1,6 @@
-import { Button } from '@/components/ui/button'
-import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { Button } from "@/components/ui/button"
+import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 export interface DataTablePaginationProps {
   page?: number
@@ -34,36 +34,40 @@ export function DataTablePagination({
   const activePage = Number(page ?? currentPage ?? 1) || 1
   const activeLimit = Number(limit ?? pageSize ?? 10) || 10
   const rawTotal = totalElements ?? totalItems
-  const activeTotal = rawTotal !== undefined ? (Number(rawTotal) || 0) : undefined
-  const activeLabel = entityLabel || itemLabel || itemName || 'records'
+  const activeTotal = rawTotal !== undefined ? Number(rawTotal) || 0 : undefined
+  const activeLabel = entityLabel || itemLabel || itemName || "records"
   const safeTotalPages = Math.max(1, Number(totalPages) || 1)
 
   if (safeTotalPages <= 1 && (activeTotal === undefined || activeTotal <= 0)) {
     return null
   }
 
-  const startRecord = activeTotal !== undefined
-    ? (activeTotal > 0 ? (activePage - 1) * activeLimit + 1 : 0)
-    : (activePage - 1) * activeLimit + 1
+  const startRecord =
+    activeTotal !== undefined
+      ? activeTotal > 0
+        ? (activePage - 1) * activeLimit + 1
+        : 0
+      : (activePage - 1) * activeLimit + 1
 
-  const endRecord = activeTotal !== undefined
-    ? Math.min(activePage * activeLimit, activeTotal)
-    : activePage * activeLimit
+  const endRecord =
+    activeTotal !== undefined
+      ? Math.min(activePage * activeLimit, activeTotal)
+      : activePage * activeLimit
 
   // Generate page numbers with ellipsis
   const getPageNumbers = () => {
-    const pages: (number | 'ellipsis-start' | 'ellipsis-end')[] = []
-    
+    const pages: (number | "ellipsis-start" | "ellipsis-end")[] = []
+
     for (let p = 1; p <= safeTotalPages; p++) {
       if (p === 1 || p === safeTotalPages || Math.abs(p - activePage) <= 1) {
         pages.push(p)
       } else if (p === 2 && activePage > 3) {
-        if (!pages.includes('ellipsis-start')) {
-          pages.push('ellipsis-start')
+        if (!pages.includes("ellipsis-start")) {
+          pages.push("ellipsis-start")
         }
       } else if (p === safeTotalPages - 1 && activePage < safeTotalPages - 2) {
-        if (!pages.includes('ellipsis-end')) {
-          pages.push('ellipsis-end')
+        if (!pages.includes("ellipsis-end")) {
+          pages.push("ellipsis-end")
         }
       }
     }
@@ -77,29 +81,36 @@ export function DataTablePagination({
     <div
       data-slot="data-table-pagination"
       className={cn(
-        'flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-3.5 border-t border-border',
+        "flex flex-col items-center justify-between gap-3 border-t border-border px-4 py-3 sm:flex-row sm:px-5 sm:py-3.5",
         className
       )}
     >
       {/* Record range indicator */}
-      <div className="text-xs text-muted-foreground order-2 sm:order-1 text-center sm:text-left">
+      <div className="order-2 text-center text-xs text-muted-foreground sm:order-1 sm:text-left">
         {activeTotal !== undefined ? (
           <>
-            Showing{' '}
-            <span className="font-semibold text-foreground">{startRecord}</span> to{' '}
-            <span className="font-semibold text-foreground">{endRecord}</span> of{' '}
-            <span className="font-semibold text-foreground">{activeTotal}</span> {activeLabel}
+            Showing{" "}
+            <span className="font-semibold text-foreground">{startRecord}</span>{" "}
+            to{" "}
+            <span className="font-semibold text-foreground">{endRecord}</span>{" "}
+            of{" "}
+            <span className="font-semibold text-foreground">{activeTotal}</span>{" "}
+            {activeLabel}
           </>
         ) : (
           <>
-            Page <span className="font-semibold text-foreground">{activePage}</span> of{' '}
-            <span className="font-semibold text-foreground">{safeTotalPages}</span>
+            Page{" "}
+            <span className="font-semibold text-foreground">{activePage}</span>{" "}
+            of{" "}
+            <span className="font-semibold text-foreground">
+              {safeTotalPages}
+            </span>
           </>
         )}
       </div>
 
       {/* Navigation Controls */}
-      <div className="flex items-center gap-1.5 order-1 sm:order-2">
+      <div className="order-1 flex items-center gap-1.5 sm:order-2">
         {/* Previous Button */}
         <Button
           type="button"
@@ -117,22 +128,24 @@ export function DataTablePagination({
         </Button>
 
         {/* Numbered Page Buttons (Desktop) */}
-        <div className="hidden sm:flex items-center gap-1">
+        <div className="hidden items-center gap-1 sm:flex">
           {pageNumbers.map((item, idx) => {
-            if (typeof item === 'number') {
+            if (typeof item === "number") {
               const isActive = item === activePage
               return (
                 <Button
                   key={item}
                   type="button"
-                  variant={isActive ? 'default' : 'ghost'}
+                  variant={isActive ? "default" : "ghost"}
                   size="sm"
                   onClick={() => onPageChange(item)}
                   className={cn(
-                    'h-8 w-8 p-0 text-xs font-medium',
-                    isActive ? 'pointer-events-none font-semibold' : 'text-muted-foreground hover:text-foreground'
+                    "h-8 w-8 p-0 text-xs font-medium",
+                    isActive
+                      ? "pointer-events-none font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
                   )}
-                  aria-current={isActive ? 'page' : undefined}
+                  aria-current={isActive ? "page" : undefined}
                 >
                   {item}
                 </Button>
@@ -152,7 +165,7 @@ export function DataTablePagination({
         </div>
 
         {/* Mobile current indicator */}
-        <div className="sm:hidden text-xs font-semibold px-2">
+        <div className="px-2 text-xs font-semibold sm:hidden">
           {activePage} / {safeTotalPages}
         </div>
 

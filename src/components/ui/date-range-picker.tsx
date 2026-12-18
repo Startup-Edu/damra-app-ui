@@ -1,5 +1,5 @@
-import * as React from 'react'
-import { useOnChange } from '@/hooks/use-on-change'
+import * as React from "react"
+import { useOnChange } from "@/hooks/use-on-change"
 import {
   Calendar as IconCalendar,
   ChevronLeft,
@@ -8,21 +8,21 @@ import {
   X,
   Check,
   RotateCcw,
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+} from "lucide-react"
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@/components/ui/popover'
+} from "@/components/ui/popover"
 
 export interface DateRange {
   from?: Date
   to?: Date
   startDate?: string // YYYY-MM-DD
-  endDate?: string   // YYYY-MM-DD
+  endDate?: string // YYYY-MM-DD
 }
 
 export type DateRangeValue = DateRange
@@ -34,7 +34,10 @@ export interface DateRangePreset {
 }
 
 export interface DateRangePickerProps {
-  value?: DateRange | { startDate?: string; endDate?: string } | { from?: Date; to?: Date }
+  value?:
+    | DateRange
+    | { startDate?: string; endDate?: string }
+    | { from?: Date; to?: Date }
   onChange: (range: DateRange | undefined) => void
   label?: string
   placeholder?: string
@@ -42,7 +45,7 @@ export interface DateRangePickerProps {
   required?: boolean
   className?: string
   triggerClassName?: string
-  align?: 'start' | 'center' | 'end'
+  align?: "start" | "center" | "end"
   presets?: DateRangePreset[]
   minDate?: Date
   maxDate?: Date
@@ -55,8 +58,8 @@ export interface DateRangePickerProps {
 // ---------------------------------------------------------------------------
 function toDateKey(date: Date): string {
   const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
+  const m = String(date.getMonth() + 1).padStart(2, "0")
+  const d = String(date.getDate()).padStart(2, "0")
   return `${y}-${m}-${d}`
 }
 
@@ -66,8 +69,8 @@ function parseDateInput(val: unknown): Date | undefined {
     if (isNaN(val.getTime())) return undefined
     return new Date(val.getFullYear(), val.getMonth(), val.getDate())
   }
-  if (typeof val === 'string') {
-    const parts = val.split('-').map(Number)
+  if (typeof val === "string") {
+    const parts = val.split("-").map(Number)
     if (parts.length === 3 && !parts.some(isNaN)) {
       return new Date(parts[0], parts[1] - 1, parts[2])
     }
@@ -80,11 +83,11 @@ function parseDateInput(val: unknown): Date | undefined {
 }
 
 function formatDisplayDate(date: Date | undefined, includeYear = true): string {
-  if (!date) return ''
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: includeYear ? 'numeric' : undefined,
+  if (!date) return ""
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: includeYear ? "numeric" : undefined,
   })
 }
 
@@ -109,41 +112,41 @@ function isAfterDay(d1: Date, d2: Date): boolean {
 }
 
 const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ]
 
 const MONTH_SHORT = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ]
 
-const DAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
+const DAY_LABELS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
 
 export const DEFAULT_DATE_PRESETS: DateRangePreset[] = [
   {
-    id: 'today',
-    label: 'Today',
+    id: "today",
+    label: "Today",
     getRange: () => {
       const today = new Date()
       const d = new Date(today.getFullYear(), today.getMonth(), today.getDate())
@@ -151,47 +154,71 @@ export const DEFAULT_DATE_PRESETS: DateRangePreset[] = [
     },
   },
   {
-    id: 'yesterday',
-    label: 'Yesterday',
+    id: "yesterday",
+    label: "Yesterday",
     getRange: () => {
       const today = new Date()
-      const y = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)
+      const y = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate() - 1
+      )
       return { from: y, to: y }
     },
   },
   {
-    id: 'last7',
-    label: 'Last 7 Days',
+    id: "last7",
+    label: "Last 7 Days",
     getRange: () => {
       const today = new Date()
-      const to = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-      const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6)
+      const to = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+      )
+      const from = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate() - 6
+      )
       return { from, to }
     },
   },
   {
-    id: 'last30',
-    label: 'Last 30 Days',
+    id: "last30",
+    label: "Last 30 Days",
     getRange: () => {
       const today = new Date()
-      const to = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-      const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29)
+      const to = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+      )
+      const from = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate() - 29
+      )
       return { from, to }
     },
   },
   {
-    id: 'thisMonth',
-    label: 'This Month',
+    id: "thisMonth",
+    label: "This Month",
     getRange: () => {
       const today = new Date()
       const from = new Date(today.getFullYear(), today.getMonth(), 1)
-      const to = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+      const to = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+      )
       return { from, to }
     },
   },
   {
-    id: 'lastMonth',
-    label: 'Last Month',
+    id: "lastMonth",
+    label: "Last Month",
     getRange: () => {
       const today = new Date()
       const from = new Date(today.getFullYear(), today.getMonth() - 1, 1)
@@ -200,12 +227,16 @@ export const DEFAULT_DATE_PRESETS: DateRangePreset[] = [
     },
   },
   {
-    id: 'thisYear',
-    label: 'This Year',
+    id: "thisYear",
+    label: "This Year",
     getRange: () => {
       const today = new Date()
       const from = new Date(today.getFullYear(), 0, 1)
-      const to = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+      const to = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+      )
       return { from, to }
     },
   },
@@ -215,12 +246,12 @@ export function DateRangePicker({
   value,
   onChange,
   label,
-  placeholder = 'Select date range',
+  placeholder = "Select date range",
   disabled = false,
   required = false,
   className,
   triggerClassName,
-  align = 'start',
+  align = "start",
   presets = DEFAULT_DATE_PRESETS,
   minDate,
   maxDate,
@@ -238,13 +269,16 @@ export function DateRangePicker({
   }, [value])
 
   const [isOpen, setIsOpen] = React.useState(false)
-  const [internalRange, setInternalRange] = React.useState<{ from?: Date; to?: Date } | undefined>(
-    normalizedValue
-  )
+  const [internalRange, setInternalRange] = React.useState<
+    { from?: Date; to?: Date } | undefined
+  >(normalizedValue)
   const [hoverDate, setHoverDate] = React.useState<Date | null>(null)
-  const [hoveredPreset, setHoveredPreset] = React.useState<DateRangePreset | null>(null)
-  const [activePresetId, setActivePresetId] = React.useState<string | null>(null)
-  const [viewMode, setViewMode] = React.useState<'days' | 'months'>('days')
+  const [hoveredPreset, setHoveredPreset] =
+    React.useState<DateRangePreset | null>(null)
+  const [activePresetId, setActivePresetId] = React.useState<string | null>(
+    null
+  )
+  const [viewMode, setViewMode] = React.useState<"days" | "months">("days")
 
   // Current calendar month & year view
   const today = React.useMemo(() => new Date(), [])
@@ -258,23 +292,31 @@ export function DateRangePicker({
     if (normalizedValue?.from) {
       setViewDate(normalizedValue.from)
     }
-    setViewMode('days')
+    setViewMode("days")
   })
 
   // Navigation handlers
   const handlePrevMonth = () => {
-    if (viewMode === 'months') {
-      setViewDate((prev) => new Date(prev.getFullYear() - 1, prev.getMonth(), 1))
+    if (viewMode === "months") {
+      setViewDate(
+        (prev) => new Date(prev.getFullYear() - 1, prev.getMonth(), 1)
+      )
     } else {
-      setViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))
+      setViewDate(
+        (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
+      )
     }
   }
 
   const handleNextMonth = () => {
-    if (viewMode === 'months') {
-      setViewDate((prev) => new Date(prev.getFullYear() + 1, prev.getMonth(), 1))
+    if (viewMode === "months") {
+      setViewDate(
+        (prev) => new Date(prev.getFullYear() + 1, prev.getMonth(), 1)
+      )
     } else {
-      setViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))
+      setViewDate(
+        (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+      )
     }
   }
 
@@ -284,7 +326,7 @@ export function DateRangePicker({
     setInternalRange(range)
     setViewDate(range.from)
     setActivePresetId(preset.id)
-    setViewMode('days')
+    setViewMode("days")
     onChange({
       from: range.from,
       to: range.to,
@@ -361,7 +403,7 @@ export function DateRangePicker({
   }
 
   const dayCount = calculateDayDifference()
-  const dayLabel = dayCount === 1 ? 'day' : 'days'
+  const dayLabel = dayCount === 1 ? "day" : "days"
 
   // Trigger format display
   const formatRangeDisplay = () => {
@@ -433,16 +475,19 @@ export function DateRangePicker({
   const hasValue = Boolean(internalRange?.from)
 
   return (
-    <div className={cn('inline-flex flex-col gap-1.5', className)}>
+    <div className={cn("inline-flex flex-col gap-1.5", className)}>
       {label && (
         <div className="flex items-center justify-between">
           <label className="text-xs font-semibold text-foreground">
             {label}
-            {required && <span className="text-destructive ml-1">*</span>}
+            {required && <span className="ml-1 text-destructive">*</span>}
           </label>
 
           {hasValue && (
-            <Badge variant="outline" className="text-[10px] font-mono px-1.5 py-0">
+            <Badge
+              variant="outline"
+              className="px-1.5 py-0 font-mono text-[10px]"
+            >
               {dayCount} {dayLabel}
             </Badge>
           )}
@@ -456,30 +501,31 @@ export function DateRangePicker({
             variant="outline"
             disabled={disabled}
             className={cn(
-              'w-[230px] justify-between h-9 px-3 text-xs font-normal border border-input bg-input/20 hover:bg-input/30 transition-[border-color,box-shadow,background-color] duration-160 ease-[var(--ease-out)] outline-none',
-              'focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30',
-              'data-[state=open]:border-primary data-[state=open]:ring-2 data-[state=open]:ring-primary/30',
-              'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
-              'dark:bg-input/30 dark:hover:bg-input/50',
-              !hasValue && 'text-muted-foreground',
-              hasValue && 'text-foreground font-medium border-primary/40 bg-primary/5 hover:bg-primary/10',
-              error && 'border-destructive/50 bg-destructive/5',
+              "h-9 w-[230px] justify-between border border-input bg-input/20 px-3 text-xs font-normal transition-[border-color,box-shadow,background-color] duration-160 ease-[var(--ease-out)] outline-none hover:bg-input/30",
+              "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30",
+              "data-[state=open]:border-primary data-[state=open]:ring-2 data-[state=open]:ring-primary/30",
+              "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+              "dark:bg-input/30 dark:hover:bg-input/50",
+              !hasValue && "text-muted-foreground",
+              hasValue &&
+                "border-primary/40 bg-primary/5 font-medium text-foreground hover:bg-primary/10",
+              error && "border-destructive/50 bg-destructive/5",
               triggerClassName
             )}
           >
-            <div className="flex items-center min-w-0 flex-1 truncate text-left">
+            <div className="flex min-w-0 flex-1 items-center truncate text-left">
               <IconCalendar
                 className={cn(
-                  'size-3.5 shrink-0 mr-2',
-                  hasValue ? 'text-primary' : 'text-muted-foreground'
+                  "mr-2 size-3.5 shrink-0",
+                  hasValue ? "text-primary" : "text-muted-foreground"
                 )}
               />
               <span className="truncate text-xs">{formatRangeDisplay()}</span>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0 ml-1">
+            <div className="ml-1 flex shrink-0 items-center gap-1.5">
               {hasValue && (
-                <span className="px-1.5 py-0 h-4 text-[10px] bg-primary/15 text-primary rounded-full font-semibold border-0 shrink-0 inline-flex items-center font-mono">
+                <span className="inline-flex h-4 shrink-0 items-center rounded-full border-0 bg-primary/15 px-1.5 py-0 font-mono text-[10px] font-semibold text-primary">
                   {dayCount}d
                 </span>
               )}
@@ -489,7 +535,7 @@ export function DateRangePicker({
                   role="button"
                   tabIndex={0}
                   onClick={handleClear}
-                  className="p-0.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  className="cursor-pointer rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   title="Clear date range"
                 >
                   <X className="size-3" />
@@ -497,27 +543,27 @@ export function DateRangePicker({
               )}
 
               {!hasValue && (
-                <ChevronDown className="size-3.5 opacity-50 shrink-0 pointer-events-none" />
+                <ChevronDown className="pointer-events-none size-3.5 shrink-0 opacity-50" />
               )}
             </div>
           </Button>
         </PopoverTrigger>
 
         <PopoverContent
-          className="w-auto p-0 border border-border bg-popover shadow-2xl rounded-2xl overflow-hidden z-[1100]"
+          className="z-[1100] w-auto overflow-hidden rounded-2xl border border-border bg-popover p-0 shadow-2xl"
           align={align}
           sideOffset={6}
           collisionPadding={16}
         >
           {/* Two-Column Enterprise Workspace */}
-          <div className="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="flex flex-col divide-y divide-border sm:flex-row sm:divide-x sm:divide-y-0">
             {/* Left Column: Vertical Presets Sidebar */}
-            <div className="w-full sm:w-[145px] shrink-0 bg-muted/20 p-2.5 flex flex-col justify-between select-none">
+            <div className="flex w-full shrink-0 flex-col justify-between bg-muted/20 p-2.5 select-none sm:w-[145px]">
               <div className="space-y-1">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2 py-1 block">
+                <span className="block px-2 py-1 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                   Quick Select
                 </span>
-                <div className="grid grid-cols-2 sm:grid-cols-1 gap-0.5">
+                <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-1">
                   {presets.map((preset) => {
                     const isSelected = activePresetId === preset.id
                     return (
@@ -528,14 +574,16 @@ export function DateRangePicker({
                         onMouseEnter={() => setHoveredPreset(preset)}
                         onMouseLeave={() => setHoveredPreset(null)}
                         className={cn(
-                          'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center justify-between',
+                          "flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors",
                           isSelected
-                            ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
-                            : 'text-foreground/80 hover:bg-muted hover:text-foreground'
+                            ? "bg-primary font-semibold text-primary-foreground shadow-xs"
+                            : "text-foreground/80 hover:bg-muted hover:text-foreground"
                         )}
                       >
                         <span className="truncate">{preset.label}</span>
-                        {isSelected && <Check className="size-3 shrink-0 ml-1" />}
+                        {isSelected && (
+                          <Check className="ml-1 size-3 shrink-0" />
+                        )}
                       </button>
                     )
                   })}
@@ -543,53 +591,52 @@ export function DateRangePicker({
               </div>
 
               {/* Hover / Active Preset Range Hint */}
-              <div className="mt-3 pt-2.5 border-t border-border/60">
-                <div className="rounded-lg bg-background/80 border border-border/60 px-2 py-1.5 text-[11px]">
-                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
-                    {hoveredPreset ? hoveredPreset.label : 'Selected'}
+              <div className="mt-3 border-t border-border/60 pt-2.5">
+                <div className="rounded-lg border border-border/60 bg-background/80 px-2 py-1.5 text-[11px]">
+                  <span className="block text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                    {hoveredPreset ? hoveredPreset.label : "Selected"}
                   </span>
-                  <span className="text-foreground font-medium truncate block mt-0.5">
-                    {hoveredPreset ? (
-                      (() => {
-                        const r = hoveredPreset.getRange()
-                        return isSameDay(r.from, r.to)
-                          ? formatDisplayDate(r.from)
-                          : `${formatDisplayDate(r.from, false)} – ${formatDisplayDate(r.to)}`
-                      })()
-                    ) : hasValue ? (
-                      `${dayCount} ${dayLabel}`
-                    ) : (
-                      'Click to pick'
-                    )}
+                  <span className="mt-0.5 block truncate font-medium text-foreground">
+                    {hoveredPreset
+                      ? (() => {
+                          const r = hoveredPreset.getRange()
+                          return isSameDay(r.from, r.to)
+                            ? formatDisplayDate(r.from)
+                            : `${formatDisplayDate(r.from, false)} – ${formatDisplayDate(r.to)}`
+                        })()
+                      : hasValue
+                        ? `${dayCount} ${dayLabel}`
+                        : "Click to pick"}
                   </span>
                 </div>
               </div>
             </div>
 
             {/* Right Column: Calendar Workspace */}
-            <div className="w-full sm:w-[315px] p-3.5 flex flex-col justify-between shrink-0">
+            <div className="flex w-full shrink-0 flex-col justify-between p-3.5 sm:w-[315px]">
               {/* Header: Month & Year Title + Switcher + Prev/Next Controls */}
-              <div className="flex items-center justify-between pb-2 mb-1 border-b border-border/60">
-                {viewMode === 'days' ? (
+              <div className="mb-1 flex items-center justify-between border-b border-border/60 pb-2">
+                {viewMode === "days" ? (
                   <button
                     type="button"
-                    onClick={() => setViewMode('months')}
-                    className="text-xs font-bold text-foreground hover:text-primary transition-colors flex items-center gap-1 select-none cursor-pointer py-1 px-1.5 rounded-md hover:bg-muted/60"
+                    onClick={() => setViewMode("months")}
+                    className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-xs font-bold text-foreground transition-colors select-none hover:bg-muted/60 hover:text-primary"
                     title="Click to switch month/year"
                   >
                     <span>
-                      {MONTH_NAMES[viewDate.getMonth()]} {viewDate.getFullYear()}
+                      {MONTH_NAMES[viewDate.getMonth()]}{" "}
+                      {viewDate.getFullYear()}
                     </span>
                     <ChevronDown className="size-3 opacity-60" />
                   </button>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setViewMode('days')}
-                    className="text-xs font-bold text-primary transition-colors flex items-center gap-1 select-none cursor-pointer py-1 px-1.5 rounded-md hover:bg-muted/60 font-mono"
+                    onClick={() => setViewMode("days")}
+                    className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 font-mono text-xs font-bold text-primary transition-colors select-none hover:bg-muted/60"
                   >
                     <span>{viewDate.getFullYear()}</span>
-                    <span className="text-[10px] text-muted-foreground font-normal ml-1">
+                    <span className="ml-1 text-[10px] font-normal text-muted-foreground">
                       (Back to calendar)
                     </span>
                   </button>
@@ -601,8 +648,10 @@ export function DateRangePicker({
                     variant="ghost"
                     size="icon"
                     onClick={handlePrevMonth}
-                    className="size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted"
-                    title={viewMode === 'months' ? 'Previous year' : 'Previous month'}
+                    className="size-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                    title={
+                      viewMode === "months" ? "Previous year" : "Previous month"
+                    }
                   >
                     <ChevronLeft className="size-4" />
                   </Button>
@@ -611,8 +660,8 @@ export function DateRangePicker({
                     variant="ghost"
                     size="icon"
                     onClick={handleNextMonth}
-                    className="size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted"
-                    title={viewMode === 'months' ? 'Next year' : 'Next month'}
+                    className="size-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                    title={viewMode === "months" ? "Next year" : "Next month"}
                   >
                     <ChevronRight className="size-4" />
                   </Button>
@@ -620,7 +669,7 @@ export function DateRangePicker({
               </div>
 
               {/* View Mode: Month Grid Switcher */}
-              {viewMode === 'months' ? (
+              {viewMode === "months" ? (
                 <div className="grid grid-cols-3 gap-1.5 py-4">
                   {MONTH_SHORT.map((mShort, idx) => {
                     const isCurrent = viewDate.getMonth() === idx
@@ -628,15 +677,15 @@ export function DateRangePicker({
                       <Button
                         key={mShort}
                         type="button"
-                        variant={isCurrent ? 'default' : 'ghost'}
+                        variant={isCurrent ? "default" : "ghost"}
                         size="sm"
                         onClick={() => {
                           setViewDate(new Date(viewDate.getFullYear(), idx, 1))
-                          setViewMode('days')
+                          setViewMode("days")
                         }}
                         className={cn(
-                          'h-9 text-xs font-medium rounded-lg',
-                          isCurrent && 'font-bold shadow-xs'
+                          "h-9 rounded-lg text-xs font-medium",
+                          isCurrent && "font-bold shadow-xs"
                         )}
                       >
                         {mShort}
@@ -647,11 +696,11 @@ export function DateRangePicker({
               ) : (
                 <>
                   {/* Calendar Days Header */}
-                  <div className="grid grid-cols-7 text-center pb-1">
+                  <div className="grid grid-cols-7 pb-1 text-center">
                     {DAY_LABELS.map((dayLabel) => (
                       <div
                         key={dayLabel}
-                        className="text-[11px] font-semibold text-muted-foreground/70 py-0.5 select-none"
+                        className="py-0.5 text-[11px] font-semibold text-muted-foreground/70 select-none"
                       >
                         {dayLabel}
                       </div>
@@ -669,9 +718,11 @@ export function DateRangePicker({
                       const isToday = isSameDay(cellDate, today)
 
                       const isRangeStart =
-                        effectiveRange.start && isSameDay(cellDate, effectiveRange.start)
+                        effectiveRange.start &&
+                        isSameDay(cellDate, effectiveRange.start)
                       const isRangeEnd =
-                        effectiveRange.end && isSameDay(cellDate, effectiveRange.end)
+                        effectiveRange.end &&
+                        isSameDay(cellDate, effectiveRange.end)
                       const isRangeMiddle =
                         effectiveRange.start &&
                         effectiveRange.end &&
@@ -686,17 +737,23 @@ export function DateRangePicker({
                         <div
                           key={cell.key}
                           className={cn(
-                            'relative flex items-center justify-center h-8',
+                            "relative flex h-8 items-center justify-center",
                             // Range middle ribbon connection
-                            isRangeMiddle && 'bg-primary/12',
+                            isRangeMiddle && "bg-primary/12",
                             isRangeStart &&
                               effectiveRange.end &&
-                              !isSameDay(effectiveRange.start, effectiveRange.end) &&
-                              'bg-gradient-to-r from-transparent to-primary/12 rounded-l-md',
+                              !isSameDay(
+                                effectiveRange.start,
+                                effectiveRange.end
+                              ) &&
+                              "rounded-l-md bg-gradient-to-r from-transparent to-primary/12",
                             isRangeEnd &&
                               effectiveRange.start &&
-                              !isSameDay(effectiveRange.start, effectiveRange.end) &&
-                              'bg-gradient-to-l from-transparent to-primary/12 rounded-r-md'
+                              !isSameDay(
+                                effectiveRange.start,
+                                effectiveRange.end
+                              ) &&
+                              "rounded-r-md bg-gradient-to-l from-transparent to-primary/12"
                           )}
                         >
                           <button
@@ -704,7 +761,13 @@ export function DateRangePicker({
                             disabled={isDisabled}
                             onClick={() => {
                               if (!cell.isCurrentMonth) {
-                                setViewDate(new Date(cellDate.getFullYear(), cellDate.getMonth(), 1))
+                                setViewDate(
+                                  new Date(
+                                    cellDate.getFullYear(),
+                                    cellDate.getMonth(),
+                                    1
+                                  )
+                                )
                               }
                               handleDayClick(cellDate)
                             }}
@@ -714,30 +777,42 @@ export function DateRangePicker({
                               }
                             }}
                             className={cn(
-                              'size-7 text-xs flex items-center justify-center rounded-md font-medium transition-colors relative outline-none cursor-pointer',
+                              "relative flex size-7 cursor-pointer items-center justify-center rounded-md text-xs font-medium transition-colors outline-none",
                               // Outside month
-                              !isCurrent && 'text-muted-foreground/30 hover:bg-transparent font-normal',
-                              isCurrent && 'text-foreground',
+                              !isCurrent &&
+                                "font-normal text-muted-foreground/30 hover:bg-transparent",
+                              isCurrent && "text-foreground",
                               // Hover on unselected
-                              !isRangeStart && !isRangeEnd && !isRangeMiddle && 'hover:bg-muted/80',
+                              !isRangeStart &&
+                                !isRangeEnd &&
+                                !isRangeMiddle &&
+                                "hover:bg-muted/80",
                               // Range middle
-                              isRangeMiddle && 'text-primary font-semibold rounded-none hover:bg-primary/25',
+                              isRangeMiddle &&
+                                "rounded-none font-semibold text-primary hover:bg-primary/25",
                               // Range endpoints
                               (isRangeStart || isRangeEnd) &&
-                                'bg-primary text-primary-foreground font-bold shadow-xs hover:bg-primary/95',
+                                "bg-primary font-bold text-primary-foreground shadow-xs hover:bg-primary/95",
                               // Today ring indicator
-                              isToday && !isRangeStart && !isRangeEnd && !isRangeMiddle && 'ring-1 ring-primary/40 font-bold'
+                              isToday &&
+                                !isRangeStart &&
+                                !isRangeEnd &&
+                                !isRangeMiddle &&
+                                "font-bold ring-1 ring-primary/40"
                             )}
                           >
                             {cellDate.getDate()}
 
                             {/* Today dot indicator */}
-                            {isToday && !isRangeStart && !isRangeEnd && !isRangeMiddle && (
-                              <span
-                                aria-hidden
-                                className="absolute bottom-0.5 left-1/2 -translate-x-1/2 size-1 rounded-full bg-primary"
-                              />
-                            )}
+                            {isToday &&
+                              !isRangeStart &&
+                              !isRangeEnd &&
+                              !isRangeMiddle && (
+                                <span
+                                  aria-hidden
+                                  className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary"
+                                />
+                              )}
                           </button>
                         </div>
                       )
@@ -747,28 +822,28 @@ export function DateRangePicker({
               )}
 
               {/* Bottom Action Footer */}
-              <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-border/60">
-                <div className="flex items-center gap-1.5 min-w-0 pr-2">
+              <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-2.5">
+                <div className="flex min-w-0 items-center gap-1.5 pr-2">
                   {showClear && hasValue && (
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       onClick={handleClear}
-                      className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive gap-1"
+                      className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-destructive"
                     >
                       <RotateCcw className="size-3" />
                       Clear
                     </Button>
                   )}
                   {!hasValue && (
-                    <span className="text-[11px] text-muted-foreground italic truncate">
+                    <span className="truncate text-[11px] text-muted-foreground italic">
                       Click dates to select
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <Button
                     type="button"
                     variant="outline"
@@ -783,7 +858,7 @@ export function DateRangePicker({
                     size="sm"
                     onClick={handleApply}
                     disabled={!internalRange?.from}
-                    className="h-7 px-3 text-xs font-semibold gap-1"
+                    className="h-7 gap-1 px-3 text-xs font-semibold"
                   >
                     <Check className="size-3" />
                     Apply

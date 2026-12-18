@@ -1,11 +1,13 @@
-import * as React from 'react'
-import { Search, X, Loader2 } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import * as React from "react"
+import { Search, X, Loader2 } from "lucide-react"
+import { cn } from "@/lib/utils"
 
-export interface SearchInputProps
-  extends Omit<React.ComponentProps<'input'>, 'size'> {
+export interface SearchInputProps extends Omit<
+  React.ComponentProps<"input">,
+  "size"
+> {
   /** Size variant */
-  sizeVariant?: 'sm' | 'default' | 'lg'
+  sizeVariant?: "sm" | "default" | "lg"
   /** Custom class for the outer wrapper */
   containerClassName?: string
   /** Loading state indicator */
@@ -18,28 +20,28 @@ export interface SearchInputProps
 
 const sizeConfig = {
   sm: {
-    inputHeight: 'h-8 text-xs',
-    padding: 'pl-8 pr-7',
-    iconSize: 'h-3.5 w-3.5',
-    iconLeft: 'left-2.5',
-    clearRight: 'right-2',
-    clearBtnSize: 'p-0.5',
+    inputHeight: "h-8 text-xs",
+    padding: "pl-8 pr-7",
+    iconSize: "h-3.5 w-3.5",
+    iconLeft: "left-2.5",
+    clearRight: "right-2",
+    clearBtnSize: "p-0.5",
   },
   default: {
-    inputHeight: 'h-9 text-xs',
-    padding: 'pl-9 pr-8',
-    iconSize: 'h-3.5 w-3.5',
-    iconLeft: 'left-3',
-    clearRight: 'right-2.5',
-    clearBtnSize: 'p-0.5',
+    inputHeight: "h-9 text-xs",
+    padding: "pl-9 pr-8",
+    iconSize: "h-3.5 w-3.5",
+    iconLeft: "left-3",
+    clearRight: "right-2.5",
+    clearBtnSize: "p-0.5",
   },
   lg: {
-    inputHeight: 'h-10 text-xs sm:text-sm',
-    padding: 'pl-9.5 pr-8.5',
-    iconSize: 'h-4 w-4',
-    iconLeft: 'left-3.5',
-    clearRight: 'right-3',
-    clearBtnSize: 'p-1',
+    inputHeight: "h-10 text-xs sm:text-sm",
+    padding: "pl-9.5 pr-8.5",
+    iconSize: "h-4 w-4",
+    iconLeft: "left-3.5",
+    clearRight: "right-3",
+    clearBtnSize: "p-1",
   },
 }
 
@@ -48,8 +50,8 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
     {
       className,
       containerClassName,
-      sizeVariant = 'default',
-      placeholder = 'Search...',
+      sizeVariant = "default",
+      placeholder = "Search...",
       value,
       defaultValue,
       onChange,
@@ -63,11 +65,11 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
     ref
   ) => {
     const [internalValue, setInternalValue] = React.useState(
-      defaultValue !== undefined ? String(defaultValue) : ''
+      defaultValue !== undefined ? String(defaultValue) : ""
     )
 
     const isControlled = value !== undefined
-    const currentValue = isControlled ? String(value || '') : internalValue
+    const currentValue = isControlled ? String(value || "") : internalValue
     const hasValue = currentValue.length > 0
 
     const config = sizeConfig[sizeVariant]
@@ -77,13 +79,13 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
       e?.stopPropagation()
 
       if (!isControlled) {
-        setInternalValue('')
+        setInternalValue("")
       }
 
       if (onChange) {
         const syntheticEvent = {
-          target: { value: '' },
-          currentTarget: { value: '' },
+          target: { value: "" },
+          currentTarget: { value: "" },
         } as React.ChangeEvent<HTMLInputElement>
         onChange(syntheticEvent)
       }
@@ -92,7 +94,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
     }
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === 'Escape' && hasValue) {
+      if (e.key === "Escape" && hasValue) {
         e.preventDefault()
         e.stopPropagation()
         handleClear()
@@ -109,20 +111,19 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
 
     return (
       <div
-        className={cn(
-          'relative flex items-center group',
-          containerClassName
-        )}
+        className={cn("group relative flex items-center", containerClassName)}
       >
         {/* Left Search Icon or Loading Spinner */}
         <div
           className={cn(
-            'absolute top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground transition-colors group-focus-within:text-foreground',
+            "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-foreground",
             config.iconLeft
           )}
         >
           {isLoading ? (
-            <Loader2 className={cn('animate-spin text-primary', config.iconSize)} />
+            <Loader2
+              className={cn("animate-spin text-primary", config.iconSize)}
+            />
           ) : (
             <Search className={config.iconSize} />
           )}
@@ -140,11 +141,11 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           onKeyDown={handleKeyDown}
           disabled={disabled}
           className={cn(
-            'w-full min-w-0 rounded-md border border-input bg-input/20 py-0.5 transition-all outline-none',
-            'placeholder:text-muted-foreground/80 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30',
-            'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
-            'dark:bg-input/30 selection:bg-primary/20',
-            '[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden',
+            "w-full min-w-0 rounded-md border border-input bg-input/20 py-0.5 transition-all outline-none",
+            "placeholder:text-muted-foreground/80 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30",
+            "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+            "selection:bg-primary/20 dark:bg-input/30",
+            "[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
             config.inputHeight,
             config.padding,
             className
@@ -160,8 +161,8 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
             aria-label="Clear search"
             onClick={handleClear}
             className={cn(
-              'absolute top-1/2 -translate-y-1/2 rounded-full text-muted-foreground/70 transition-colors',
-              'hover:bg-muted hover:text-foreground active:scale-95 focus:outline-hidden',
+              "absolute top-1/2 -translate-y-1/2 rounded-full text-muted-foreground/70 transition-colors",
+              "hover:bg-muted hover:text-foreground focus:outline-hidden active:scale-95",
               config.clearRight,
               config.clearBtnSize
             )}
@@ -174,4 +175,4 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
   }
 )
 
-SearchInput.displayName = 'SearchInput'
+SearchInput.displayName = "SearchInput"

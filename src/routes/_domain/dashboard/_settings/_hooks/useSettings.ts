@@ -1,7 +1,12 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
-import { apiClient } from '@/api/client'
-import { toParams, type ApiEnvelope, type Paginated } from '@/api/types'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
+import { toast } from "sonner"
+import { apiClient } from "@/api/client"
+import { toParams, type ApiEnvelope, type Paginated } from "@/api/types"
 
 // ---------- Reward settings ----------
 export interface RewardSettings {
@@ -19,22 +24,31 @@ export interface RewardSettingsResponse {
   updated_by: { id: string; name: string | null } | null
 }
 
-const SETTINGS_KEY = ['settings', 'rewards'] as const
+const SETTINGS_KEY = ["settings", "rewards"] as const
 
 export function useRewardSettingsQuery() {
   return useQuery({
     queryKey: SETTINGS_KEY,
-    queryFn: () => apiClient.get<ApiEnvelope<RewardSettingsResponse>>('/admin/settings/rewards'),
+    queryFn: () =>
+      apiClient.get<ApiEnvelope<RewardSettingsResponse>>(
+        "/admin/settings/rewards"
+      ),
   })
 }
 
 export function useSaveRewardSettingsMutation() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (v: RewardSettings) => apiClient.put<ApiEnvelope<RewardSettingsResponse>>('/admin/settings/rewards', v),
+    mutationFn: (v: RewardSettings) =>
+      apiClient.put<ApiEnvelope<RewardSettingsResponse>>(
+        "/admin/settings/rewards",
+        v
+      ),
     onSuccess: (res) => {
       qc.setQueryData(SETTINGS_KEY, res)
-      toast.success('Reward settings saved — the app uses them within 30 seconds')
+      toast.success(
+        "Reward settings saved — the app uses them within 30 seconds"
+      )
     },
   })
 }
@@ -56,13 +70,20 @@ export interface IssuedToken {
   expired_date: string | null
 }
 
-const TOKENS_KEY = ['api-tokens'] as const
-const TOKEN_BASE = '/admin/api-token'
+const TOKENS_KEY = ["api-tokens"] as const
+const TOKEN_BASE = "/admin/api-token"
 
-export function useApiTokensQuery(p: { page: number; limit: number; search?: string }) {
+export function useApiTokensQuery(p: {
+  page: number
+  limit: number
+  search?: string
+}) {
   return useQuery({
     queryKey: [...TOKENS_KEY, p],
-    queryFn: () => apiClient.get<Paginated<ApiTokenItem>>(TOKEN_BASE, { params: toParams(p) }),
+    queryFn: () =>
+      apiClient.get<Paginated<ApiTokenItem>>(TOKEN_BASE, {
+        params: toParams(p),
+      }),
     placeholderData: keepPreviousData,
   })
 }
@@ -70,7 +91,8 @@ export function useApiTokensQuery(p: { page: number; limit: number; search?: str
 export function useCreateApiTokenMutation() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (d: { name: string; expired_date?: string }) => apiClient.post<ApiEnvelope<IssuedToken>>(TOKEN_BASE, d),
+    mutationFn: (d: { name: string; expired_date?: string }) =>
+      apiClient.post<ApiEnvelope<IssuedToken>>(TOKEN_BASE, d),
     onSuccess: () => qc.invalidateQueries({ queryKey: TOKENS_KEY }),
   })
 }
@@ -78,7 +100,8 @@ export function useCreateApiTokenMutation() {
 export function useRotateApiTokenMutation() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => apiClient.patch<ApiEnvelope<IssuedToken>>(`${TOKEN_BASE}/${id}/rotate`),
+    mutationFn: (id: string) =>
+      apiClient.patch<ApiEnvelope<IssuedToken>>(`${TOKEN_BASE}/${id}/rotate`),
     onSuccess: () => qc.invalidateQueries({ queryKey: TOKENS_KEY }),
     onError: (e: Error) => toast.error(e.message),
   })
@@ -87,9 +110,10 @@ export function useRotateApiTokenMutation() {
 export function useDeleteApiTokenMutation() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => apiClient.delete<ApiEnvelope<null>>(`${TOKEN_BASE}/${id}`),
+    mutationFn: (id: string) =>
+      apiClient.delete<ApiEnvelope<null>>(`${TOKEN_BASE}/${id}`),
     onSuccess: () => {
-      toast.success('API token revoked')
+      toast.success("API token revoked")
       qc.invalidateQueries({ queryKey: TOKENS_KEY })
     },
     onError: (e: Error) => toast.error(e.message),

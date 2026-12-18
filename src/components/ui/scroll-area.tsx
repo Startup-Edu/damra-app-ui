@@ -47,7 +47,7 @@ function ScrollBar({
       orientation={orientation}
       forceMount
       className={cn(
-        "z-10 flex touch-none p-0.5 select-none transition-opacity duration-150 motion-reduce:transition-none",
+        "z-10 flex touch-none p-0.5 transition-opacity duration-150 select-none motion-reduce:transition-none",
         "data-[state=hidden]:pointer-events-none data-[state=hidden]:opacity-0 data-[state=visible]:opacity-100",
         "data-horizontal:h-2 data-horizontal:flex-col data-vertical:h-full data-vertical:w-2",
         className

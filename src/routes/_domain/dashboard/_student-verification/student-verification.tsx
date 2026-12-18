@@ -1,15 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { requirePermission } from '@/lib/route-guards'
-import { useState } from 'react'
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { PageHeader } from '@/components/ui/page-header'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Avatar } from '@/components/ui/avatar'
-import { ActionButton } from '@/components/ui/action-button'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { createFileRoute } from "@tanstack/react-router"
+import { requirePermission } from "@/lib/route-guards"
+import { useState } from "react"
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { PageHeader } from "@/components/ui/page-header"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Avatar } from "@/components/ui/avatar"
+import { ActionButton } from "@/components/ui/action-button"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Table,
   TableHeader,
@@ -17,14 +17,14 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '@/components/ui/table'
+} from "@/components/ui/table"
 import {
   TableEmptyStateRow,
   TableToolbar,
   DataTablePagination,
   SearchableSelect,
-} from '@/components/ui/shared'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
+} from "@/components/ui/shared"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import {
   Check,
   X,
@@ -37,31 +37,38 @@ import {
   Clock,
   CheckCircle2,
   XCircle,
-} from 'lucide-react'
-import { toast } from 'sonner'
+} from "lucide-react"
+import { toast } from "sonner"
 import {
   useStudentVerificationsQuery,
   useStudentVerificationStatsQuery,
   useApproveVerificationMutation,
   useRejectVerificationMutation,
-} from './_hooks/useStudentVerification'
-import { useGradesQuery } from '../_grade/_hooks/useGrade'
-import type { StudentVerificationItem, StudentVerificationStatus } from './_types/studentVerification.types'
-import { StudentIdCardLightbox } from './_components/StudentIdCardLightbox'
-import { ApproveVerificationModal } from './_components/ApproveVerificationModal'
-import { RejectVerificationModal } from './_components/RejectVerificationModal'
-import { DateRangeFilter, type DateRangeValue } from '@/components/ui/shared'
+} from "./_hooks/useStudentVerification"
+import { useGradesQuery } from "../_grade/_hooks/useGrade"
+import type {
+  StudentVerificationItem,
+  StudentVerificationStatus,
+} from "./_types/studentVerification.types"
+import { StudentIdCardLightbox } from "./_components/StudentIdCardLightbox"
+import { ApproveVerificationModal } from "./_components/ApproveVerificationModal"
+import { RejectVerificationModal } from "./_components/RejectVerificationModal"
+import { DateRangeFilter, type DateRangeValue } from "@/components/ui/shared"
 
-export const Route = createFileRoute('/_domain/dashboard/_student-verification/student-verification')({
-  beforeLoad: requirePermission('read:student_verifications'),
+export const Route = createFileRoute(
+  "/_domain/dashboard/_student-verification/student-verification"
+)({
+  beforeLoad: requirePermission("read:student_verifications"),
   component: StudentVerificationPage,
 })
 
 function formatDateTime(dateStr: string) {
-  if (!dateStr) return { date: '—', time: '' }
+  if (!dateStr) return { date: "—", time: "" }
 
   // Check if DD-MM-YYYY format
-  const dmyMatch = dateStr.match(/^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}):(\d{2}))?/)
+  const dmyMatch = dateStr.match(
+    /^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}):(\d{2}))?/
+  )
   let d: Date
   let hasExplicitTime: boolean
 
@@ -78,53 +85,64 @@ function formatDateTime(dateStr: string) {
     hasExplicitTime = true
   }
 
-  if (isNaN(d.getTime())) return { date: dateStr, time: '' }
+  if (isNaN(d.getTime())) return { date: dateStr, time: "" }
 
   const date = d.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
+    month: "short",
+    day: "numeric",
+    year: "numeric",
   })
   const time = hasExplicitTime
     ? d.toLocaleTimeString(undefined, {
-        hour: '2-digit',
-        minute: '2-digit',
+        hour: "2-digit",
+        minute: "2-digit",
         hour12: true,
       })
-    : ''
+    : ""
   return { date, time }
 }
 
 function StudentVerificationPage() {
   const [page, setPage] = useState(1)
   const [limit] = useState(10)
-  const [statusTab, setStatusTab] = useState<string>('ALL')
-  const [search, setSearch] = useState('')
+  const [statusTab, setStatusTab] = useState<string>("ALL")
+  const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
 
   // Filters State
-  const [selectedGradeId, setSelectedGradeId] = useState<string>('all')
-  const [dateRange, setDateRange] = useState<DateRangeValue | undefined>(undefined)
+  const [selectedGradeId, setSelectedGradeId] = useState<string>("all")
+  const [dateRange, setDateRange] = useState<DateRangeValue | undefined>(
+    undefined
+  )
 
   // Modals state
-  const [previewItem, setPreviewItem] = useState<StudentVerificationItem | null>(null)
+  const [previewItem, setPreviewItem] =
+    useState<StudentVerificationItem | null>(null)
   const [lightboxOpen, setLightboxOpen] = useState(false)
 
-  const [approveItem, setApproveItem] = useState<StudentVerificationItem | null>(null)
+  const [approveItem, setApproveItem] =
+    useState<StudentVerificationItem | null>(null)
   const [approveOpen, setApproveOpen] = useState(false)
 
-  const [rejectItem, setRejectItem] = useState<StudentVerificationItem | null>(null)
+  const [rejectItem, setRejectItem] = useState<StudentVerificationItem | null>(
+    null
+  )
   const [rejectOpen, setRejectOpen] = useState(false)
 
   // Queries
   const { data: statsData } = useStudentVerificationStatsQuery()
-  const stats = statsData?.data || { total: 0, pending: 0, approved: 0, rejected: 0 }
+  const stats = statsData?.data || {
+    total: 0,
+    pending: 0,
+    approved: 0,
+    rejected: 0,
+  }
 
-  const { data: gradesResponse } = useGradesQuery(1, 100, '')
+  const { data: gradesResponse } = useGradesQuery(1, 100, "")
   const grades = gradesResponse?.data || []
 
   const gradeFilterOptions = [
-    { value: 'all', label: 'All Grades' },
+    { value: "all", label: "All Grades" },
     ...grades.map((g) => ({
       value: g.id,
       label: g.name_en,
@@ -132,21 +150,16 @@ function StudentVerificationPage() {
     })),
   ]
 
-  const {
-    data,
-    isLoading,
-    isFetching,
-    isError,
-    refetch,
-  } = useStudentVerificationsQuery({
-    page,
-    limit,
-    status: statusTab,
-    search: debouncedSearch,
-    gradeId: selectedGradeId === 'all' ? undefined : selectedGradeId,
-    startDate: dateRange?.startDate,
-    endDate: dateRange?.endDate,
-  })
+  const { data, isLoading, isFetching, isError, refetch } =
+    useStudentVerificationsQuery({
+      page,
+      limit,
+      status: statusTab,
+      search: debouncedSearch,
+      gradeId: selectedGradeId === "all" ? undefined : selectedGradeId,
+      startDate: dateRange?.startDate,
+      endDate: dateRange?.endDate,
+    })
 
   const approveMutation = useApproveVerificationMutation()
   const rejectMutation = useRejectVerificationMutation()
@@ -172,12 +185,15 @@ function StudentVerificationPage() {
 
   const handleConfirmApprove = (schoolId: string | null) => {
     if (!approveItem) return
-    approveMutation.mutate({ id: approveItem.id, schoolId }, {
-      onSuccess: () => {
-        setApproveOpen(false)
-        setApproveItem(null)
-      },
-    })
+    approveMutation.mutate(
+      { id: approveItem.id, schoolId },
+      {
+        onSuccess: () => {
+          setApproveOpen(false)
+          setApproveItem(null)
+        },
+      }
+    )
   }
 
   const handleConfirmReject = (reason: string) => {
@@ -194,33 +210,33 @@ function StudentVerificationPage() {
   }
 
   const hasActiveFilters = Boolean(
-    debouncedSearch || selectedGradeId !== 'all' || dateRange
+    debouncedSearch || selectedGradeId !== "all" || dateRange
   )
 
   const handleResetFilters = () => {
-    setSearch('')
-    setSelectedGradeId('all')
+    setSearch("")
+    setSelectedGradeId("all")
     setDateRange(undefined)
     setPage(1)
   }
 
   const renderStatusBadge = (status: StudentVerificationStatus) => {
     switch (status) {
-      case 'PENDING':
+      case "PENDING":
         return (
           <Badge variant="warning" className="gap-1 font-medium">
-            <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
+            <span className="size-1.5 animate-pulse rounded-full bg-amber-500" />
             Pending Review
           </Badge>
         )
-      case 'APPROVED':
+      case "APPROVED":
         return (
           <Badge variant="success" className="gap-1 font-medium">
             <span className="size-1.5 rounded-full bg-emerald-500" />
             Approved
           </Badge>
         )
-      case 'REJECTED':
+      case "REJECTED":
         return (
           <Badge variant="destructive" className="gap-1 font-medium">
             <span className="size-1.5 rounded-full bg-destructive" />
@@ -233,7 +249,7 @@ function StudentVerificationPage() {
   }
 
   return (
-    <div className="flex flex-col text-foreground animate-fade-in pb-8">
+    <div className="animate-fade-in flex flex-col pb-8 text-foreground">
       {/* Page Header */}
       <PageHeader
         title="Student Verifications"
@@ -249,31 +265,31 @@ function StudentVerificationPage() {
         }}
         className="w-full"
       >
-        <div className="border-b border-border mb-4">
+        <div className="mb-4 border-b border-border">
           <TabsList
             variant="line"
-            className="h-10 gap-2 sm:gap-6 bg-transparent p-0 overflow-x-auto no-scrollbar flex items-center"
+            className="no-scrollbar flex h-10 items-center gap-2 overflow-x-auto bg-transparent p-0 sm:gap-6"
           >
             {/* ALL */}
             <TabsTrigger
               value="ALL"
               className={cn(
-                "relative h-10 px-2 sm:px-3 text-xs font-medium transition-all gap-2 cursor-pointer flex items-center select-none rounded-none border-b-2 border-x-0 border-t-0 border-transparent -mb-[1px]",
+                "relative -mb-[1px] flex h-10 cursor-pointer items-center gap-2 rounded-none border-x-0 border-t-0 border-b-2 border-transparent px-2 text-xs font-medium transition-all select-none sm:px-3",
                 "text-muted-foreground hover:text-foreground",
-                "data-active:text-primary data-active:font-semibold data-active:border-b-primary data-active:border-x-transparent data-active:border-t-transparent"
+                "data-active:border-x-transparent data-active:border-t-transparent data-active:border-b-primary data-active:font-semibold data-active:text-primary"
               )}
             >
               <Inbox
                 className={cn(
                   "size-4 transition-colors",
-                  statusTab === 'ALL' ? 'text-primary' : 'text-muted-foreground'
+                  statusTab === "ALL" ? "text-primary" : "text-muted-foreground"
                 )}
               />
               <span>All Verifications</span>
               <span
                 className={cn(
                   "ml-1 inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors",
-                  statusTab === 'ALL'
+                  statusTab === "ALL"
                     ? "bg-primary/15 text-primary"
                     : "bg-muted text-muted-foreground"
                 )}
@@ -286,28 +302,30 @@ function StudentVerificationPage() {
             <TabsTrigger
               value="PENDING"
               className={cn(
-                "relative h-10 px-2 sm:px-3 text-xs font-medium transition-all gap-2 cursor-pointer flex items-center select-none rounded-none border-b-2 border-x-0 border-t-0 border-transparent -mb-[1px]",
+                "relative -mb-[1px] flex h-10 cursor-pointer items-center gap-2 rounded-none border-x-0 border-t-0 border-b-2 border-transparent px-2 text-xs font-medium transition-all select-none sm:px-3",
                 "text-muted-foreground hover:text-foreground",
-                "data-active:text-primary data-active:font-semibold data-active:border-b-primary data-active:border-x-transparent data-active:border-t-transparent"
+                "data-active:border-x-transparent data-active:border-t-transparent data-active:border-b-primary data-active:font-semibold data-active:text-primary"
               )}
             >
               <Clock
                 className={cn(
                   "size-4 transition-colors",
-                  statusTab === 'PENDING' ? 'text-amber-500' : 'text-amber-500/70'
+                  statusTab === "PENDING"
+                    ? "text-amber-500"
+                    : "text-amber-500/70"
                 )}
               />
               <span>Pending Review</span>
               {stats.pending > 0 ? (
-                <span className="ml-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                  <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
+                <span className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                  <span className="size-1.5 animate-pulse rounded-full bg-amber-500" />
                   {stats.pending}
                 </span>
               ) : (
                 <span
                   className={cn(
                     "ml-1 inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors",
-                    statusTab === 'PENDING'
+                    statusTab === "PENDING"
                       ? "bg-primary/15 text-primary"
                       : "bg-muted text-muted-foreground"
                   )}
@@ -321,27 +339,29 @@ function StudentVerificationPage() {
             <TabsTrigger
               value="APPROVED"
               className={cn(
-                "relative h-10 px-2 sm:px-3 text-xs font-medium transition-all gap-2 cursor-pointer flex items-center select-none rounded-none border-b-2 border-x-0 border-t-0 border-transparent -mb-[1px]",
+                "relative -mb-[1px] flex h-10 cursor-pointer items-center gap-2 rounded-none border-x-0 border-t-0 border-b-2 border-transparent px-2 text-xs font-medium transition-all select-none sm:px-3",
                 "text-muted-foreground hover:text-foreground",
-                "data-active:text-primary data-active:font-semibold data-active:border-b-primary data-active:border-x-transparent data-active:border-t-transparent"
+                "data-active:border-x-transparent data-active:border-t-transparent data-active:border-b-primary data-active:font-semibold data-active:text-primary"
               )}
             >
               <CheckCircle2
                 className={cn(
                   "size-4 transition-colors",
-                  statusTab === 'APPROVED' ? 'text-emerald-500' : 'text-emerald-500/70'
+                  statusTab === "APPROVED"
+                    ? "text-emerald-500"
+                    : "text-emerald-500/70"
                 )}
               />
               <span>Approved</span>
               {stats.approved > 0 ? (
-                <span className="ml-1 inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                <span className="ml-1 inline-flex items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
                   {stats.approved}
                 </span>
               ) : (
                 <span
                   className={cn(
                     "ml-1 inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors",
-                    statusTab === 'APPROVED'
+                    statusTab === "APPROVED"
                       ? "bg-primary/15 text-primary"
                       : "bg-muted text-muted-foreground"
                   )}
@@ -355,27 +375,29 @@ function StudentVerificationPage() {
             <TabsTrigger
               value="REJECTED"
               className={cn(
-                "relative h-10 px-2 sm:px-3 text-xs font-medium transition-all gap-2 cursor-pointer flex items-center select-none rounded-none border-b-2 border-x-0 border-t-0 border-transparent -mb-[1px]",
+                "relative -mb-[1px] flex h-10 cursor-pointer items-center gap-2 rounded-none border-x-0 border-t-0 border-b-2 border-transparent px-2 text-xs font-medium transition-all select-none sm:px-3",
                 "text-muted-foreground hover:text-foreground",
-                "data-active:text-primary data-active:font-semibold data-active:border-b-primary data-active:border-x-transparent data-active:border-t-transparent"
+                "data-active:border-x-transparent data-active:border-t-transparent data-active:border-b-primary data-active:font-semibold data-active:text-primary"
               )}
             >
               <XCircle
                 className={cn(
                   "size-4 transition-colors",
-                  statusTab === 'REJECTED' ? 'text-rose-500' : 'text-rose-500/70'
+                  statusTab === "REJECTED"
+                    ? "text-rose-500"
+                    : "text-rose-500/70"
                 )}
               />
               <span>Rejected</span>
               {stats.rejected > 0 ? (
-                <span className="ml-1 inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-semibold bg-destructive/10 text-destructive border border-destructive/25">
+                <span className="ml-1 inline-flex items-center justify-center rounded-full border border-destructive/25 bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold text-destructive">
                   {stats.rejected}
                 </span>
               ) : (
                 <span
                   className={cn(
                     "ml-1 inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors",
-                    statusTab === 'REJECTED'
+                    statusTab === "REJECTED"
                       ? "bg-primary/15 text-primary"
                       : "bg-muted text-muted-foreground"
                   )}
@@ -390,7 +412,6 @@ function StudentVerificationPage() {
 
       {/* Main Content Card */}
       <Card className="py-0">
-
         {/* Unified TableToolbar */}
         <TableToolbar
           searchPlaceholder="Search by student name or user email..."
@@ -400,12 +421,12 @@ function StudentVerificationPage() {
             setPage(1)
           }}
           onSearchClear={() => {
-            setSearch('')
+            setSearch("")
             setPage(1)
           }}
           onRefresh={() => {
             refetch().then(() => {
-              toast.success('Student verifications refreshed')
+              toast.success("Student verifications refreshed")
             })
           }}
           isRefreshing={isFetching}
@@ -416,7 +437,7 @@ function StudentVerificationPage() {
                 options={gradeFilterOptions}
                 value={selectedGradeId}
                 onChange={(val) => {
-                  setSelectedGradeId(val || 'all')
+                  setSelectedGradeId(val || "all")
                   setPage(1)
                 }}
                 sortable="asc"
@@ -440,7 +461,7 @@ function StudentVerificationPage() {
                   variant="ghost"
                   size="sm"
                   onClick={handleResetFilters}
-                  className="h-9 px-2 text-xs text-muted-foreground hover:text-foreground gap-1"
+                  className="h-9 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
                 >
                   <RotateCcw className="size-3" />
                   Reset
@@ -462,7 +483,9 @@ function StudentVerificationPage() {
                   <TableHead>Target Grade</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Submitted At</TableHead>
-                  <TableHead className="text-right w-[140px]">Actions</TableHead>
+                  <TableHead className="w-[140px] text-right">
+                    Actions
+                  </TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -498,7 +521,7 @@ function StudentVerificationPage() {
                           <Skeleton className="h-3 w-14" />
                         </div>
                       </TableCell>
-                      <TableCell className="text-right pr-5">
+                      <TableCell className="pr-5 text-right">
                         <div className="flex justify-end gap-1">
                           <Skeleton className="size-8 rounded-md" />
                           <Skeleton className="size-8 rounded-md" />
@@ -515,20 +538,20 @@ function StudentVerificationPage() {
                 ) : items.length === 0 ? (
                   <TableEmptyStateRow
                     colSpan={7}
-                    variant={hasActiveFilters ? 'search' : 'empty'}
+                    variant={hasActiveFilters ? "search" : "empty"}
                     title={
                       hasActiveFilters
-                        ? 'No verifications match your filters'
-                        : statusTab === 'PENDING'
-                        ? 'No pending verifications to review'
-                        : 'No student verification requests found'
+                        ? "No verifications match your filters"
+                        : statusTab === "PENDING"
+                          ? "No pending verifications to review"
+                          : "No student verification requests found"
                     }
                     description={
                       hasActiveFilters
-                        ? 'Try adjusting your search keywords, grade selection, or date range.'
-                        : statusTab === 'PENDING'
-                        ? 'The verification queue is clear. All student submissions have been processed.'
-                        : 'When students upload their ID cards for exam verification, requests will appear here.'
+                        ? "Try adjusting your search keywords, grade selection, or date range."
+                        : statusTab === "PENDING"
+                          ? "The verification queue is clear. All student submissions have been processed."
+                          : "When students upload their ID cards for exam verification, requests will appear here."
                     }
                     action={
                       hasActiveFilters ? (
@@ -555,7 +578,7 @@ function StudentVerificationPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenLightbox(item)}
-                            className="relative size-10 rounded-lg overflow-hidden border border-border/80 bg-muted hover:border-primary/60 transition-all hover:scale-105 group/thumb flex items-center justify-center cursor-pointer"
+                            className="group/thumb relative flex size-10 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-border/80 bg-muted transition-all hover:scale-105 hover:border-primary/60"
                             title="Click to view ID card"
                           >
                             {item.student_id_card_url ? (
@@ -568,7 +591,7 @@ function StudentVerificationPage() {
                             ) : (
                               <ImageIcon className="size-4 text-muted-foreground" />
                             )}
-                            <div className="absolute inset-0 bg-neutral-900/40 opacity-0 group-hover/thumb:opacity-100 flex items-center justify-center transition-opacity text-white">
+                            <div className="absolute inset-0 flex items-center justify-center bg-neutral-900/40 text-white opacity-0 transition-opacity group-hover/thumb:opacity-100">
                               <Eye className="size-3.5" />
                             </div>
                           </button>
@@ -577,10 +600,10 @@ function StudentVerificationPage() {
                         {/* Student Full Name */}
                         <TableCell>
                           <div className="flex flex-col">
-                            <span className="font-semibold text-foreground text-xs">
+                            <span className="text-xs font-semibold text-foreground">
                               {item.full_name}
                             </span>
-                            <span className="text-[10px] font-mono text-muted-foreground">
+                            <span className="font-mono text-[10px] text-muted-foreground">
                               ID: {item.id.slice(0, 8)}...
                             </span>
                           </div>
@@ -591,14 +614,14 @@ function StudentVerificationPage() {
                           <div className="flex items-center gap-2.5">
                             <Avatar
                               name={item.user?.name || item.full_name}
-                              className="size-7 text-[10px] font-semibold shrink-0"
+                              className="size-7 shrink-0 text-[10px] font-semibold"
                             />
-                            <div className="flex flex-col min-w-0">
-                              <span className="font-medium text-xs text-foreground truncate">
-                                {item.user?.name || 'Unknown User'}
+                            <div className="flex min-w-0 flex-col">
+                              <span className="truncate text-xs font-medium text-foreground">
+                                {item.user?.name || "Unknown User"}
                               </span>
-                              <span className="text-[11px] text-muted-foreground truncate">
-                                {item.user?.email || 'N/A'}
+                              <span className="truncate text-[11px] text-muted-foreground">
+                                {item.user?.email || "N/A"}
                               </span>
                             </div>
                           </div>
@@ -606,25 +629,33 @@ function StudentVerificationPage() {
 
                         {/* Target Grade */}
                         <TableCell>
-                          <Badge variant="outline" className="gap-1 font-medium text-xs py-0.5">
+                          <Badge
+                            variant="outline"
+                            className="gap-1 py-0.5 text-xs font-medium"
+                          >
                             <GraduationCap className="size-3 text-primary" />
-                            {item.grade?.name_en || item.grade?.name_kh || 'Unassigned'}
+                            {item.grade?.name_en ||
+                              item.grade?.name_kh ||
+                              "Unassigned"}
                           </Badge>
                         </TableCell>
 
                         {/* Status Column */}
                         <TableCell>
-                          <div className="flex flex-col gap-1 items-start">
+                          <div className="flex flex-col items-start gap-1">
                             {renderStatusBadge(item.status)}
-                            {item.status === 'REJECTED' && item.reject_reason && (
-                              <div
-                                className="flex items-center gap-1 text-[11px] text-muted-foreground max-w-xs truncate"
-                                title={item.reject_reason}
-                              >
-                                <AlertCircle className="size-3 text-destructive shrink-0" />
-                                <span className="truncate">{item.reject_reason}</span>
-                              </div>
-                            )}
+                            {item.status === "REJECTED" &&
+                              item.reject_reason && (
+                                <div
+                                  className="flex max-w-xs items-center gap-1 truncate text-[11px] text-muted-foreground"
+                                  title={item.reject_reason}
+                                >
+                                  <AlertCircle className="size-3 shrink-0 text-destructive" />
+                                  <span className="truncate">
+                                    {item.reject_reason}
+                                  </span>
+                                </div>
+                              )}
                           </div>
                         </TableCell>
 
@@ -632,11 +663,15 @@ function StudentVerificationPage() {
                         <TableCell className="whitespace-nowrap">
                           <div
                             className="flex flex-col"
-                            title={date && time ? `${date} at ${time}` : undefined}
+                            title={
+                              date && time ? `${date} at ${time}` : undefined
+                            }
                           >
-                            <span className="text-xs font-medium text-foreground">{date}</span>
+                            <span className="text-xs font-medium text-foreground">
+                              {date}
+                            </span>
                             {time && (
-                              <span className="text-[11px] text-muted-foreground font-mono">
+                              <span className="font-mono text-[11px] text-muted-foreground">
                                 {time}
                               </span>
                             )}
@@ -644,7 +679,7 @@ function StudentVerificationPage() {
                         </TableCell>
 
                         {/* Actions Column with ActionButton */}
-                        <TableCell className="text-right pr-5">
+                        <TableCell className="pr-5 text-right">
                           <div className="flex items-center justify-end gap-1">
                             {/* Preview Card */}
                             <ActionButton
@@ -654,13 +689,13 @@ function StudentVerificationPage() {
                             />
 
                             {/* Quick Actions for PENDING status */}
-                            {item.status === 'PENDING' && (
+                            {item.status === "PENDING" && (
                               <>
                                 <ActionButton
                                   actionType="edit"
                                   icon={Check}
                                   tooltip="Approve Verification"
-                                  className="text-emerald-500 hover:text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400 dark:hover:text-emerald-300"
+                                  className="text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300"
                                   onClick={() => handleOpenApprove(item)}
                                   disabled={approveMutation.isPending}
                                 />
@@ -669,7 +704,7 @@ function StudentVerificationPage() {
                                   actionType="delete"
                                   icon={X}
                                   tooltip="Reject Verification"
-                                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                                   onClick={() => handleOpenReject(item)}
                                   disabled={rejectMutation.isPending}
                                 />
@@ -687,14 +722,14 @@ function StudentVerificationPage() {
 
           {/* Pagination */}
           {!isLoading && items.length > 0 && (
-              <DataTablePagination
-                currentPage={page}
-                totalPages={totalPages}
-                totalElements={totalElements}
-                pageSize={limit}
-                onPageChange={(newPage) => setPage(newPage)}
-                entityLabel="student verifications"
-              />
+            <DataTablePagination
+              currentPage={page}
+              totalPages={totalPages}
+              totalElements={totalElements}
+              pageSize={limit}
+              onPageChange={(newPage) => setPage(newPage)}
+              entityLabel="student verifications"
+            />
           )}
         </CardContent>
       </Card>

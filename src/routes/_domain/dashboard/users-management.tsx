@@ -1,12 +1,12 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { requirePermission } from '@/lib/route-guards'
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { PageHeader } from '@/components/ui/page-header'
-import { Avatar } from '@/components/ui/avatar'
-import { Skeleton } from '@/components/ui/skeleton'
+import { createFileRoute } from "@tanstack/react-router"
+import { requirePermission } from "@/lib/route-guards"
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { PageHeader } from "@/components/ui/page-header"
+import { Avatar } from "@/components/ui/avatar"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
   TableHeader,
@@ -14,33 +14,37 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '@/components/ui/table'
-import { DeleteModal } from '@/components/ui/delete-modal'
-import { TableEmptyStateRow, TableToolbar, DataTablePagination } from '@/components/ui/shared'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { Plus, Wallet } from 'lucide-react'
-import { can } from '@/lib/permissions'
-import { useAuthStore } from '@/store/useAuthStore'
-import { WalletSheet } from './_ledger/_components/WalletSheet'
-import { ActionButton } from '@/components/ui/action-button'
-import { useUsersQuery, useDeleteUserMutation } from './_user/_hooks/useUsers'
-import type { UserItem } from './_user/_types/users.types'
-import { UserDialog } from './_user/_components/UserDialog'
-import { toast } from 'sonner'
+} from "@/components/ui/table"
+import { DeleteModal } from "@/components/ui/delete-modal"
+import {
+  TableEmptyStateRow,
+  TableToolbar,
+  DataTablePagination,
+} from "@/components/ui/shared"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { Plus, Wallet } from "lucide-react"
+import { can } from "@/lib/permissions"
+import { useAuthStore } from "@/store/useAuthStore"
+import { WalletSheet } from "./_ledger/_components/WalletSheet"
+import { ActionButton } from "@/components/ui/action-button"
+import { useUsersQuery, useDeleteUserMutation } from "./_user/_hooks/useUsers"
+import type { UserItem } from "./_user/_types/users.types"
+import { UserDialog } from "./_user/_components/UserDialog"
+import { toast } from "sonner"
 
-export const Route = createFileRoute('/_domain/dashboard/users-management')({
-  beforeLoad: requirePermission('read:users'),
+export const Route = createFileRoute("/_domain/dashboard/users-management")({
+  beforeLoad: requirePermission("read:users"),
   component: UsersManagementPage,
 })
 
 function UsersManagementPage() {
   const me = useAuthStore((s) => s.user)
-  const canReadWallets = can(me, 'read:wallets')
-  const canAdjustWallets = can(me, 'update:wallets')
+  const canReadWallets = can(me, "read:wallets")
+  const canAdjustWallets = can(me, "update:wallets")
   const [walletUser, setWalletUser] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [limit] = useState(10)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
 
   // Dialog triggers
@@ -51,7 +55,11 @@ function UsersManagementPage() {
   const [userToDelete, setUserToDelete] = useState<UserItem | null>(null)
 
   // Fetch users with React Query
-  const { data, isLoading, isFetching, isError, refetch } = useUsersQuery(page, limit, debouncedSearch)
+  const { data, isLoading, isFetching, isError, refetch } = useUsersQuery(
+    page,
+    limit,
+    debouncedSearch
+  )
   const deleteMutation = useDeleteUserMutation()
 
   const response = data
@@ -87,7 +95,6 @@ function UsersManagementPage() {
 
   return (
     <div className="text-foreground">
-      
       {/* Page Header */}
       <PageHeader
         title="Users Management"
@@ -101,7 +108,6 @@ function UsersManagementPage() {
 
       {/* Main Content Card */}
       <Card className="py-0">
-        
         {/* Toolbar */}
         <TableToolbar
           searchPlaceholder="Search users by name or email..."
@@ -112,7 +118,7 @@ function UsersManagementPage() {
           }}
           onRefresh={() => {
             refetch().then(() => {
-              toast.success('User list refreshed successfully')
+              toast.success("User list refreshed successfully")
             })
           }}
           isRefreshing={isFetching}
@@ -130,7 +136,7 @@ function UsersManagementPage() {
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
-              
+
               <TableBody>
                 {isLoading ? (
                   // Loading state using Skeleton components
@@ -172,7 +178,7 @@ function UsersManagementPage() {
                       variant="search"
                       searchQuery={debouncedSearch}
                       onClear={() => {
-                        setSearch('')
+                        setSearch("")
                         setPage(1)
                       }}
                     />
@@ -195,51 +201,56 @@ function UsersManagementPage() {
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <Avatar name={user.name} />
-                          <div className="font-semibold text-foreground text-xs">
+                          <div className="text-xs font-semibold text-foreground">
                             {user.name}
                             {user.default_data && (
-                              <Badge variant="outline" className="ml-1.5 font-medium text-[9px] px-1.5 py-0 h-4 rounded-sm">
+                              <Badge
+                                variant="outline"
+                                className="ml-1.5 h-4 rounded-sm px-1.5 py-0 text-[9px] font-medium"
+                              >
                                 Default
                               </Badge>
                             )}
                           </div>
                         </div>
                       </TableCell>
-                      
+
                       {/* Email Column */}
                       <TableCell className="text-muted-foreground">
                         {user.email}
                       </TableCell>
-                      
+
                       {/* Roles Column */}
                       <TableCell>
-                        <div className="flex gap-1.5 flex-wrap">
-                          {user.roles && user.roles.map((role) => (
-                            <Badge key={role.id} variant="warning">
-                              {role.name}
-                            </Badge>
-                          ))}
+                        <div className="flex flex-wrap gap-1.5">
+                          {user.roles &&
+                            user.roles.map((role) => (
+                              <Badge key={role.id} variant="warning">
+                                {role.name}
+                              </Badge>
+                            ))}
                         </div>
                       </TableCell>
-                      
+
                       {/* Status Column */}
                       <TableCell>
                         {user.is_active ? (
-                          <Badge variant="success">
-                            Active
-                          </Badge>
+                          <Badge variant="success">Active</Badge>
                         ) : (
-                          <Badge variant="destructive">
-                            Inactive
-                          </Badge>
+                          <Badge variant="destructive">Inactive</Badge>
                         )}
                       </TableCell>
-                      
+
                       {/* Actions Column */}
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
                           {canReadWallets && (
-                            <ActionButton actionType="view" icon={Wallet} tooltip="Wallet" onClick={() => setWalletUser(user.id)} />
+                            <ActionButton
+                              actionType="view"
+                              icon={Wallet}
+                              tooltip="Wallet"
+                              onClick={() => setWalletUser(user.id)}
+                            />
                           )}
                           <ActionButton
                             actionType="edit"
@@ -276,9 +287,17 @@ function UsersManagementPage() {
       </Card>
 
       {/* User Create/Edit Dialog Form */}
-      <UserDialog open={dialogOpen} onOpenChange={setDialogOpen} user={activeUser} />
+      <UserDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        user={activeUser}
+      />
 
-      <WalletSheet userId={walletUser} onOpenChange={(o) => !o && setWalletUser(null)} canAdjust={canAdjustWallets} />
+      <WalletSheet
+        userId={walletUser}
+        onOpenChange={(o) => !o && setWalletUser(null)}
+        canAdjust={canAdjustWallets}
+      />
 
       {/* User Delete Confirmation Dialog */}
       <DeleteModal
@@ -286,8 +305,12 @@ function UsersManagementPage() {
         onOpenChange={setDeleteAlertOpen}
         description={
           <>
-            This will permanently delete the user <span className="font-semibold text-foreground">"{userToDelete?.name}"</span> ({userToDelete?.email}). 
-            All their profile data will be removed and their active sessions invalidated. This operation cannot be undone.
+            This will permanently delete the user{" "}
+            <span className="font-semibold text-foreground">
+              "{userToDelete?.name}"
+            </span>{" "}
+            ({userToDelete?.email}). All their profile data will be removed and
+            their active sessions invalidated. This operation cannot be undone.
           </>
         }
         onConfirm={handleDeleteConfirm}
