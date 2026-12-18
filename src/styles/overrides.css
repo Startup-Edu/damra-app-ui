@@ -2,6 +2,7 @@
  * Dashboard overrides of the shared Damra tokens (tokens.css is a copy: never
  * edit it). 1 and 2 are known mismatches in the published design system, also
  * carried by damra-play; remove them once the system is fixed at the source.
+ * 3 is ours.
  */
 
 /* 1. One family for Khmer and Latin. The token file's text styles name
@@ -15,4 +16,10 @@
 :root:not([data-theme="dark"]) {
   --primary: var(--brand-600);
   --primary-hover: var(--brand-700);
+}
+
+/* 3. Faintest text in the dark theme. Menus and dialogs are a step lighter than
+ *    cards there (index.css), where the token's #8a9499 drops under 4.5:1. */
+[data-theme="dark"] {
+  --ink-subtle: #949da2;
 }

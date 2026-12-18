@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { ApiError, apiClient, setUnauthorizedHandler } from "./client"
+import {
+  ApiError,
+  apiClient,
+  fieldErrors,
+  setUnauthorizedHandler,
+} from "./client"
 
 type Reply = { status: number; body?: unknown; contentType?: string }
 
@@ -187,5 +192,29 @@ describe("filenameFromDisposition", () => {
       "exam.csv"
     )
     expect(filenameFromDisposition(null)).toBeUndefined()
+  })
+})
+
+describe("fieldErrors", () => {
+  it("gives the first message of each field, in camelCase", () => {
+    const error = new ApiError("Validation error", 400, {
+      error: {
+        body: [
+          { path: "name_en", message: "Required" },
+          { path: ["name_en"], message: "Too short" },
+          { path: ["contactNumber"], message: "Too long" },
+          { message: "Nothing to update" },
+        ],
+      },
+    })
+    expect(fieldErrors(error)).toEqual({
+      nameEn: "Required",
+      contactNumber: "Too long",
+    })
+  })
+
+  it("is empty when the error isn't about a field", () => {
+    expect(fieldErrors(new ApiError("Offline", 0, null))).toEqual({})
+    expect(fieldErrors(new Error("Boom"))).toEqual({})
   })
 })

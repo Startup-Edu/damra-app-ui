@@ -32,12 +32,13 @@ export function PageHeader({
     <div
       data-slot="page-header"
       className={cn(
-        "mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between",
+        "mb-5 flex flex-wrap items-end justify-between gap-4",
         className
       )}
       {...props}
     >
-      <div className="min-w-0 space-y-1">
+      {/* Actions move to their own line rather than squeeze the title. */}
+      <div className="min-w-0 flex-[1_1_28rem] space-y-1">
         {back && (
           <Link
             to={back.to}
@@ -62,9 +63,7 @@ export function PageHeader({
         )}
       </div>
       {children && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {children}
-        </div>
+        <div className="flex flex-wrap items-center gap-2">{children}</div>
       )}
     </div>
   )

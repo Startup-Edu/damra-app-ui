@@ -68,16 +68,37 @@ function issueText(issue?: Issue): string {
   return path ? `${path}: ${issue.message}` : issue.message
 }
 
+/** Every issue in an error body, wherever the API put it. */
+function issuesOf(raw: unknown): Issue[] {
+  const data = (raw && typeof raw === "object" ? raw : null) as ErrorBody
+  const error = data?.error
+  const nested = Array.isArray(error)
+    ? error
+    : [error?.body, error?.query, error?.details].flatMap((i) => i ?? [])
+  return [...nested, ...(data?.details ?? [])]
+}
+
+/**
+ * Messages of a failed save by form field (camelCase), to show under each one.
+ * Empty when the error isn't about a field: show `error.message` instead.
+ */
+export function fieldErrors(error: unknown): Record<string, string> {
+  const fields: Record<string, string> = {}
+  if (!(error instanceof ApiError)) return fields
+  for (const { path, message } of issuesOf(error.data)) {
+    const key = (Array.isArray(path) ? path.join(".") : (path ?? "")).replace(
+      /_([a-z])/g,
+      (_, c: string) => c.toUpperCase()
+    )
+    if (key && message) fields[key] ??= message
+  }
+  return fields
+}
+
 function errorMessage(raw: unknown, status: number): string {
   const data = (raw && typeof raw === "object" ? raw : null) as ErrorBody
-  const nested =
-    data?.error && !Array.isArray(data.error) ? data.error : undefined
   const fromBody =
-    issueText(Array.isArray(data?.error) ? data.error[0] : undefined) ||
-    issueText(nested?.body?.[0]) ||
-    issueText(nested?.query?.[0]) ||
-    issueText(nested?.details?.[0]) ||
-    issueText(data?.details?.[0]) ||
+    issueText(issuesOf(raw).find((issue) => issue.message)) ||
     (typeof data?.message === "string" &&
     !data.message.trimStart().startsWith("<")
       ? data.message

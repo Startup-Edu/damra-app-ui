@@ -69,12 +69,12 @@ export function StatCard({
   )
 }
 
-/** Two tiles per row on phones, as many as fit from there. */
+/** Two tiles per row on phones (an odd last one fills its row), then as many as fit. */
 export function StatGrid({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]",
+        "grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] max-sm:[&>:last-child:nth-child(odd)]:col-span-2",
         className
       )}
       {...props}

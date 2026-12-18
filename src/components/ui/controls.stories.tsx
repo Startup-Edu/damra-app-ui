@@ -125,6 +125,15 @@ function DatesExample() {
   )
 }
 
+/** "Dec 14, 2026" in the month the calendar opens on. */
+const thisMonth = (day: number) => {
+  const now = new Date()
+  return new Date(now.getFullYear(), now.getMonth(), day).toLocaleDateString(
+    "en-US",
+    { month: "short", day: "numeric", year: "numeric" }
+  )
+}
+
 export const DateRange: Story = {
   render: () => <DatesExample />,
   play: async ({ canvas, userEvent }) => {
@@ -132,14 +141,14 @@ export const DateRange: Story = {
       canvas.getByRole("button", { name: /^Submitted date/ })
     )
     await userEvent.click(
-      await screen.findByRole("button", { name: "Dec 14, 2026" })
+      await screen.findByRole("button", { name: thisMonth(14) })
     )
-    await userEvent.click(screen.getByRole("button", { name: "Dec 16, 2026" }))
+    await userEvent.click(screen.getByRole("button", { name: thisMonth(16) }))
     await expect(screen.getByText("3 days")).toBeVisible()
     await userEvent.click(screen.getByRole("button", { name: "Apply" }))
     await expect(
       canvas.getByRole("button", {
-        name: "Submitted date: Dec 14 – Dec 16, 2026",
+        name: `Submitted date: ${thisMonth(14).split(",")[0]} – ${thisMonth(16)}`,
       })
     ).toBeVisible()
   },

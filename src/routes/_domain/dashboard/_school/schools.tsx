@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
-import { MapPin, Plus, School as SchoolIcon } from "lucide-react"
+import { Plus, School as SchoolIcon } from "lucide-react"
 import { requirePermission } from "@/lib/route-guards"
 import { can } from "@/lib/permissions"
 import { useAuthStore } from "@/store/useAuthStore"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { PageHeader } from "@/components/ui/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ActionButton } from "@/components/ui/action-button"
@@ -39,7 +39,7 @@ const PROVINCE_OPTIONS = CAMBODIA_PROVINCES.map((p) => ({ value: p, label: p }))
 function SchoolLogo({ url, name }: { url: string | null; name: string }) {
   const [broken, setBroken] = useState(false)
   return (
-    <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted/40">
+    <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
       {url && !broken ? (
         <img
           src={url}
@@ -54,6 +54,8 @@ function SchoolLogo({ url, name }: { url: string | null; name: string }) {
     </div>
   )
 }
+
+const Empty = () => <span className="text-muted-foreground">—</span>
 
 function SchoolsPage() {
   const user = useAuthStore((s) => s.user)
@@ -81,6 +83,13 @@ function SchoolsPage() {
   const deleteMutation = useDeleteSchoolMutation()
   const schools = data?.data ?? []
 
+  const activeFilterCount = [province, status].filter(Boolean).length
+  const resetFilters = () => {
+    setProvince("")
+    setStatus("")
+    setPage(1)
+  }
+
   const openCreate = () => {
     setEditing(null)
     setDialogOpen(true)
@@ -104,8 +113,8 @@ function SchoolsPage() {
           <div className="flex items-center gap-3">
             <SchoolLogo url={s.logo_url} name={s.name_en} />
             <div className="min-w-0">
-              <div className="truncate text-xs font-semibold">{s.name_en}</div>
-              <div className="truncate text-[10px] font-medium text-muted-foreground">
+              <div className="font-medium">{s.name_en}</div>
+              <div className="text-xs font-normal text-muted-foreground">
                 {s.name_kh}
               </div>
             </div>
@@ -115,32 +124,23 @@ function SchoolsPage() {
       {
         id: "province",
         header: "Province",
-        cell: (s) =>
-          s.province ? (
-            <span className="inline-flex items-center gap-1 text-xs">
-              <MapPin className="size-3 text-muted-foreground" />
-              {s.province}
-            </span>
-          ) : (
-            <span className="text-xs text-muted-foreground">—</span>
-          ),
+        cell: (s) => s.province ?? <Empty />,
       },
       {
         id: "contact",
         header: "Contact",
-        cellClassName: "max-w-[220px]",
         cell: (s) =>
           s.email || s.contact_number ? (
-            <div className="space-y-0.5 text-xs">
-              {s.email && <div className="truncate">{s.email}</div>}
+            <>
+              {s.email && <div>{s.email}</div>}
               {s.contact_number && (
-                <div className="text-[10px] text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   {s.contact_number}
                 </div>
               )}
-            </div>
+            </>
           ) : (
-            <span className="text-xs text-muted-foreground">—</span>
+            <Empty />
           ),
       },
       {
@@ -151,10 +151,8 @@ function SchoolsPage() {
       },
       {
         id: "actions",
-        header: <span className="sr-only">Actions</span>,
-        headClassName: "w-[110px] text-right",
-        cellClassName: "text-right",
-        skeleton: <Skeleton className="ml-auto h-8 w-16 rounded-md" />,
+        header: "Actions",
+        skeleton: <Skeleton className="ml-auto h-8 w-16" />,
         cell: (s) => (
           <div className="flex justify-end gap-1">
             {canUpdate && (
@@ -182,21 +180,21 @@ function SchoolsPage() {
   )
 
   return (
-    <div className="animate-fade-in">
+    <>
       <PageHeader
         title="Schools"
         description="Schools that teachers belong to and that exams, contests and quiz packages can target."
       >
         {canCreate && (
           <Button onClick={openCreate}>
-            <Plus className="mr-1.5 size-4" /> Add School
+            <Plus /> Add school
           </Button>
         )}
       </PageHeader>
 
-      <Card className="py-0">
+      <Card>
         <TableToolbar
-          searchPlaceholder="Search by English or Khmer name, or province…"
+          searchPlaceholder="Search name or province"
           searchValue={search}
           onSearchChange={(v) => {
             setSearch(v)
@@ -212,8 +210,8 @@ function SchoolsPage() {
                   setPage(1)
                 }}
                 placeholder="All provinces"
-                searchPlaceholder="Search provinces…"
-                triggerClassName="w-[180px]"
+                searchPlaceholder="Search provinces"
+                triggerClassName="w-48"
               />
               <SearchableSelect
                 options={STATUS_OPTIONS}
@@ -223,53 +221,47 @@ function SchoolsPage() {
                   setPage(1)
                 }}
                 placeholder="Any status"
-                triggerClassName="w-[140px]"
+                triggerClassName="w-36"
               />
             </>
           }
+          activeFilterCount={activeFilterCount}
+          onResetFilters={resetFilters}
           onRefresh={() =>
             refetch().then(() => toast.success("Schools refreshed"))
           }
           isRefreshing={isFetching}
         />
-        <CardContent className="p-0">
-          <DataTable
-            columns={columns}
-            rows={schools}
-            getRowId={(s) => s.id}
-            isLoading={isLoading}
-            isError={isError}
-            onRetry={() => refetch()}
-            searchQuery={debouncedSearch || undefined}
-            onClearSearch={() => {
-              setSearch("")
-              setPage(1)
-            }}
-            empty={{
-              title:
-                province || status
-                  ? "No schools match these filters"
-                  : "No schools yet",
-              description:
-                province || status
-                  ? "Try another province or status."
-                  : "Add the schools your teachers and students belong to.",
-              actionLabel:
-                canCreate && !province && !status ? "Add School" : undefined,
-              actionIcon: Plus,
-              onAction:
-                canCreate && !province && !status ? openCreate : undefined,
-            }}
-            pagination={{
-              page,
-              totalPages: data?.total_pages ?? 1,
-              totalElements: data?.total_elements ?? 0,
-              pageSize: PAGE_SIZE,
-              onPageChange: setPage,
-              itemLabel: "schools",
-            }}
-          />
-        </CardContent>
+        <DataTable
+          columns={columns}
+          rows={schools}
+          getRowId={(s) => s.id}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => refetch()}
+          searchQuery={debouncedSearch || undefined}
+          onClearSearch={() => {
+            setSearch("")
+            setPage(1)
+          }}
+          isFiltered={activeFilterCount > 0}
+          onResetFilters={resetFilters}
+          empty={{
+            title: "No schools yet",
+            description:
+              "Add the schools your teachers and students belong to.",
+            actionLabel: canCreate ? "Add school" : undefined,
+            onAction: canCreate ? openCreate : undefined,
+          }}
+          pagination={{
+            page,
+            totalPages: data?.total_pages ?? 1,
+            totalElements: data?.total_elements ?? 0,
+            pageSize: PAGE_SIZE,
+            onPageChange: setPage,
+            itemLabel: "schools",
+          }}
+        />
       </Card>
 
       <SchoolDialog
@@ -285,9 +277,11 @@ function SchoolsPage() {
         onOpenChange={(o) => !o && setToDelete(null)}
         description={
           <>
-            Delete <span className="font-semibold">“{toDelete?.name_en}”</span>?
-            Schools still used by quiz packages or learning paths can't be
-            deleted — deactivate them instead.
+            <span className="font-medium text-foreground">
+              {toDelete?.name_en}
+            </span>{" "}
+            will be removed. Schools still used by quiz packages or learning
+            paths can't be deleted; make them inactive instead.
           </>
         }
         onConfirm={() =>
@@ -297,8 +291,8 @@ function SchoolsPage() {
           })
         }
         isPending={deleteMutation.isPending}
-        confirmText="Delete School"
+        confirmText="Delete school"
       />
-    </div>
+    </>
   )
 }

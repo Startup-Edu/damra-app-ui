@@ -38,8 +38,8 @@ export interface FormDialogProps {
 
 /**
  * Create / edit dialog. Title and buttons stay in place while the fields
- * scroll, closing never loses changes silently, and a failed submit moves focus
- * to the first invalid field.
+ * scroll, fields lock while saving, closing never loses changes silently, and a
+ * failed submit moves focus to the first invalid field.
  */
 export function FormDialog({
   open,
@@ -66,6 +66,21 @@ export function FormDialog({
     if (error) errorRef.current?.scrollIntoView?.({ block: "nearest" })
   }, [error])
 
+  /** After React has painted the errors. */
+  const focusFirstInvalid = () =>
+    requestAnimationFrame(() =>
+      formRef.current
+        ?.querySelector<HTMLElement>("[aria-invalid=true]")
+        ?.focus()
+    )
+
+  // Field errors from the server arrive when saving ends.
+  const wasPending = React.useRef(false)
+  React.useEffect(() => {
+    if (wasPending.current && !isPending) focusFirstInvalid()
+    wasPending.current = isPending
+  }, [isPending])
+
   const requestClose = () => {
     if (isPending) return
     if (isDirty) setConfirmDiscard(true)
@@ -77,12 +92,7 @@ export function FormDialog({
     event.stopPropagation()
     if (isPending || submitDisabled) return
     await onSubmit()
-    // After React has painted the errors.
-    requestAnimationFrame(() =>
-      formRef.current
-        ?.querySelector<HTMLElement>("[aria-invalid=true]")
-        ?.focus()
-    )
+    focusFirstInvalid()
   }
 
   return (
@@ -108,14 +118,15 @@ export function FormDialog({
               )}
             </DialogHeader>
             <DialogBody>
-              <div className="space-y-5">
+              {/* Locks every field while saving. */}
+              <fieldset disabled={isPending} className="min-w-0 space-y-5">
                 {error && (
                   <div ref={errorRef}>
                     <Alert variant="destructive">{error}</Alert>
                   </div>
                 )}
                 {children}
-              </div>
+              </fieldset>
             </DialogBody>
             <DialogFooter>
               {footerStart && <div className="sm:mr-auto">{footerStart}</div>}
