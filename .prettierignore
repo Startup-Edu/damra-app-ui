@@ -7,3 +7,4 @@ pnpm-lock.yaml
 yarn.lock
 dist/
 src/routeTree.gen.ts
+src/styles/tokens.css

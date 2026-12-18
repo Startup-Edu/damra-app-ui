@@ -1,0 +1,18 @@
+/*
+ * Dashboard overrides of the shared Damra tokens (tokens.css is a copy: never
+ * edit it). 1 and 2 are known mismatches in the published design system, also
+ * carried by damra-play; remove them once the system is fixed at the source.
+ */
+
+/* 1. One family for Khmer and Latin. The token file's text styles name
+ *    "Google Sans 17pt", which has no Khmer glyphs. */
+:root {
+  --font-google-sans-17pt: var(--font-sans);
+}
+
+/* 2. Primary fill in the light theme. White on brand-500 is 3.6:1, too low for
+ *    button labels; the design system README specifies brand-600 (5.0:1). */
+:root:not([data-theme="dark"]) {
+  --primary: var(--brand-600);
+  --primary-hover: var(--brand-700);
+}
