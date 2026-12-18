@@ -14,7 +14,7 @@ import {
 import { Plus } from "lucide-react"
 import { ActionButton } from "@/components/ui/action-button"
 import {
-  TableEmptyStateRow,
+  EmptyStateRow,
   TableToolbar,
   DataTablePagination,
   ConfirmationModal,
@@ -141,14 +141,14 @@ export function PermissionsTab({ active = true }: PermissionsTabProps) {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={5}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : permissions.length === 0 ? (
                   debouncedSearch ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={5}
                       variant="search"
                       searchQuery={debouncedSearch}
@@ -158,7 +158,7 @@ export function PermissionsTab({ active = true }: PermissionsTabProps) {
                       }}
                     />
                   ) : (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={5}
                       variant="empty"
                       title="No permissions registered"

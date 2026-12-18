@@ -16,9 +16,9 @@ import {
 } from "@/components/ui/table"
 import { Plus } from "lucide-react"
 import { ActionButton } from "@/components/ui/action-button"
-import { DeleteModal } from "@/components/ui/delete-modal"
 import {
-  TableEmptyStateRow,
+  ConfirmationModal,
+  EmptyStateRow,
   TableToolbar,
   DataTablePagination,
 } from "@/components/ui/shared"
@@ -167,14 +167,14 @@ function QuestionTypesPage() {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={7}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : questionTypes.length === 0 ? (
                   debouncedSearch ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={7}
                       variant="search"
                       searchQuery={debouncedSearch}
@@ -184,7 +184,7 @@ function QuestionTypesPage() {
                       }}
                     />
                   ) : (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={7}
                       variant="empty"
                       title="No question types configured"
@@ -284,7 +284,9 @@ function QuestionTypesPage() {
       />
 
       {/* Question Type Delete Confirmation Dialog */}
-      <DeleteModal
+      <ConfirmationModal
+        variant="destructive"
+        title="Delete this question type?"
         open={deleteAlertOpen}
         onOpenChange={setDeleteAlertOpen}
         description={

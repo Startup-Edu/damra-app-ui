@@ -1,47 +1,145 @@
-import { useMemo } from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+import * as React from "react"
+import { CircleAlert } from "lucide-react"
 
-import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
+import { cn } from "@/lib/utils"
 
-function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
-  return (
-    <fieldset
-      data-slot="field-set"
-      className={cn(
-        "flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
-        className
-      )}
-      {...props}
-    />
-  )
+interface FieldControlProps {
+  id?: string
+  "aria-describedby"?: string
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"]
+  "aria-required"?: React.AriaAttributes["aria-required"]
 }
 
-function FieldLegend({
+const FieldContext = React.createContext<FieldControlProps | null>(null)
+
+/**
+ * Called by every form control: fills in the id, hint, error and required state
+ * of the `Field` around it. Anything passed to the control itself wins.
+ */
+export function useFieldControl<P extends object>(
+  props: P
+): P & FieldControlProps {
+  return { ...React.useContext(FieldContext), ...props }
+}
+
+/** Text of a TanStack Form / Zod error, whichever shape it comes in. */
+function errorText(error: unknown): React.ReactNode {
+  if (Array.isArray(error)) return errorText(error.find(Boolean))
+  if (error && typeof error === "object" && "message" in error)
+    return String(error.message)
+  return error as React.ReactNode
+}
+
+export interface FieldProps {
+  label: React.ReactNode
+  /** Shown under the control until there is an error. */
+  hint?: React.ReactNode
+  /** Message, error object, or a form library's list (the first one shows). */
+  error?: unknown
+  required?: boolean
+  /** `horizontal` puts the control at the end of the row: switches, checkboxes. */
+  orientation?: "vertical" | "horizontal"
+  /** Only needed when something outside the field points at the control. */
+  id?: string
+  className?: string
+  children: React.ReactNode
+}
+
+/**
+ * Standard form field: label, control, hint and error, linked for screen
+ * readers. Takes one control (Input, Textarea, SelectTrigger, SearchableSelect,
+ * Checkbox, Switch, DateRangePicker).
+ */
+export function Field({
+  label,
+  hint,
+  error,
+  required,
+  orientation = "vertical",
+  id: idProp,
   className,
-  variant = "legend",
-  ...props
-}: React.ComponentProps<"legend"> & { variant?: "legend" | "label" }) {
-  return (
-    <legend
-      data-slot="field-legend"
-      data-variant={variant}
-      className={cn(
-        "mb-2 font-medium data-[variant=label]:text-xs/relaxed data-[variant=legend]:text-sm",
-        className
+  children,
+}: FieldProps) {
+  const autoId = React.useId()
+  const id = idProp ?? autoId
+  const message = errorText(error)
+  const describedBy = message ? `${id}-error` : hint ? `${id}-hint` : undefined
+  const control = React.useMemo(
+    () => ({
+      id,
+      "aria-describedby": describedBy,
+      "aria-invalid": message ? true : undefined,
+      "aria-required": required || undefined,
+    }),
+    [id, describedBy, message, required]
+  )
+
+  const labelNode = (
+    <Label htmlFor={id}>
+      {label}
+      {required && (
+        <span aria-hidden className="text-destructive">
+          *
+        </span>
       )}
-      {...props}
-    />
+    </Label>
+  )
+  const note = message ? (
+    <p
+      id={`${id}-error`}
+      role="alert"
+      className="flex items-start gap-1.5 text-xs text-destructive"
+    >
+      <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+      {message}
+    </p>
+  ) : hint ? (
+    <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+      {hint}
+    </p>
+  ) : null
+
+  return (
+    <FieldContext value={control}>
+      {orientation === "horizontal" ? (
+        <div
+          data-slot="field"
+          className={cn("flex items-start justify-between gap-4", className)}
+        >
+          <div className="min-w-0 space-y-0.5">
+            {labelNode}
+            {note}
+          </div>
+          {children}
+        </div>
+      ) : (
+        <div
+          data-slot="field"
+          className={cn("flex min-w-0 flex-col gap-1.5", className)}
+        >
+          {labelNode}
+          {children}
+          {note}
+        </div>
+      )}
+    </FieldContext>
   )
 }
 
-function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
+/** Fields side by side from tablet up, stacked on phones. */
+export function FieldGroup({
+  columns = 2,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & { columns?: 1 | 2 | 3 }) {
   return (
     <div
       data-slot="field-group"
       className={cn(
-        "group/field-group @container/field-group flex w-full flex-col gap-4 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4",
+        "grid gap-4",
+        columns === 2 && "sm:grid-cols-2",
+        columns === 3 && "sm:grid-cols-3",
         className
       )}
       {...props}
@@ -49,188 +147,28 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-const fieldVariants = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
-  {
-    variants: {
-      orientation: {
-        vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
-        horizontal:
-          "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-        responsive:
-          "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-      },
-    },
-    defaultVariants: {
-      orientation: "vertical",
-    },
-  }
-)
-
-function Field({
-  className,
-  orientation = "vertical",
-  ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
-  return (
-    <div
-      role="group"
-      data-slot="field"
-      data-orientation={orientation}
-      className={cn(fieldVariants({ orientation }), className)}
-      {...props}
-    />
-  )
-}
-
-function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="field-content"
-      className={cn(
-        "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function FieldLabel({
-  className,
-  ...props
-}: React.ComponentProps<typeof Label>) {
-  return (
-    <Label
-      data-slot="field-label"
-      className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border *:data-[slot=field]:p-2 dark:has-data-checked:bg-primary/10",
-        "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="field-label"
-      className={cn(
-        "flex w-fit items-center gap-2 text-xs/relaxed font-medium group-data-[disabled=true]/field:opacity-50",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return (
-    <p
-      data-slot="field-description"
-      className={cn(
-        "text-left text-xs/relaxed leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
-        "last:mt-0 nth-last-2:-mt-1",
-        "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function FieldSeparator({
-  children,
-  className,
-  ...props
-}: React.ComponentProps<"div"> & {
-  children?: React.ReactNode
-}) {
-  return (
-    <div
-      data-slot="field-separator"
-      data-content={!!children}
-      className={cn(
-        "relative -my-2 h-5 text-xs/relaxed group-data-[variant=outline]/field-group:-mb-2",
-        className
-      )}
-      {...props}
-    >
-      <Separator className="absolute inset-0 top-1/2" />
-      {children && (
-        <span
-          className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"
-          data-slot="field-separator-content"
-        >
-          {children}
-        </span>
-      )}
-    </div>
-  )
-}
-
-function FieldError({
+/** Titled group of related fields. Spacing separates groups, not boxes. */
+export function FieldSet({
+  legend,
+  description,
   className,
   children,
-  errors,
   ...props
-}: React.ComponentProps<"div"> & {
-  errors?: Array<{ message?: string } | undefined>
+}: React.ComponentProps<"fieldset"> & {
+  legend: React.ReactNode
+  description?: React.ReactNode
 }) {
-  const content = useMemo(() => {
-    if (children) {
-      return children
-    }
-
-    if (!errors?.length) {
-      return null
-    }
-
-    const uniqueErrors = [
-      ...new Map(errors.map((error) => [error?.message, error])).values(),
-    ]
-
-    if (uniqueErrors?.length == 1) {
-      return uniqueErrors[0]?.message
-    }
-
-    return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map(
-          (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>
-        )}
-      </ul>
-    )
-  }, [children, errors])
-
-  if (!content) {
-    return null
-  }
-
   return (
-    <div
-      role="alert"
-      data-slot="field-error"
-      className={cn("text-xs/relaxed font-normal text-destructive", className)}
+    <fieldset
+      data-slot="field-set"
+      className={cn("min-w-0 space-y-4", className)}
       {...props}
     >
-      {content}
-    </div>
+      <legend className="text-sm font-semibold">{legend}</legend>
+      {description && (
+        <p className="-mt-3 text-sm text-muted-foreground">{description}</p>
+      )}
+      {children}
+    </fieldset>
   )
-}
-
-export {
-  Field,
-  FieldLabel,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLegend,
-  FieldSeparator,
-  FieldSet,
-  FieldContent,
-  FieldTitle,
 }

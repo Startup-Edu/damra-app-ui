@@ -22,7 +22,7 @@
 /*
  * shadcn names, pointed at Damra tokens. Components use these names only.
  * Both themes come from tokens.css (data-theme on <html>), so nothing here
- * needs a dark copy except the chart and scrollbar colours.
+ * needs a dark copy except the popover, chart and scrollbar colours.
  *
  * The page is the sunken grey and cards are the raised white: that contrast is
  * what lets cards go without borders. See Foundations / Surfaces and borders.
@@ -69,6 +69,8 @@
 }
 
 [data-theme="dark"] {
+  /* Shadows barely show on dark, so floating surfaces are a step lighter. */
+  --popover: color-mix(in srgb, var(--ink) 6%, var(--surface-raised));
   --viz-1: #3987e5;
   --viz-2: #d95926;
   --viz-axis: var(--neutral-700);

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export interface DataTablePaginationProps {
@@ -78,113 +78,78 @@ export function DataTablePagination({
   const pageNumbers = getPageNumbers()
 
   return (
-    <div
+    <nav
+      aria-label="Pagination"
       data-slot="data-table-pagination"
       className={cn(
-        "flex flex-col items-center justify-between gap-3 border-t border-border px-4 py-3 sm:flex-row sm:px-5 sm:py-3.5",
+        "flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5",
         className
       )}
     >
-      {/* Record range indicator */}
-      <div className="order-2 text-center text-xs text-muted-foreground sm:order-1 sm:text-left">
-        {activeTotal !== undefined ? (
-          <>
-            Showing{" "}
-            <span className="font-semibold text-foreground">{startRecord}</span>{" "}
-            to{" "}
-            <span className="font-semibold text-foreground">{endRecord}</span>{" "}
-            of{" "}
-            <span className="font-semibold text-foreground">{activeTotal}</span>{" "}
-            {activeLabel}
-          </>
-        ) : (
-          <>
-            Page{" "}
-            <span className="font-semibold text-foreground">{activePage}</span>{" "}
-            of{" "}
-            <span className="font-semibold text-foreground">
-              {safeTotalPages}
-            </span>
-          </>
-        )}
-      </div>
+      <p className="text-muted-foreground tabular-nums" aria-live="polite">
+        {activeTotal !== undefined
+          ? `${startRecord}–${endRecord} of ${activeTotal} ${activeLabel}`
+          : `Page ${activePage} of ${safeTotalPages}`}
+      </p>
 
-      {/* Navigation Controls */}
-      <div className="order-1 flex items-center gap-1.5 sm:order-2">
-        {/* Previous Button */}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            if (activePage > 1) onPageChange(activePage - 1)
-          }}
-          disabled={activePage <= 1}
-          className="h-8 gap-1 px-2.5 text-xs font-medium"
-          aria-label="Go to previous page"
-        >
-          <ChevronLeft className="size-3.5" />
-          <span className="hidden sm:inline">Previous</span>
-        </Button>
-
-        {/* Numbered Page Buttons (Desktop) */}
-        <div className="hidden items-center gap-1 sm:flex">
-          {pageNumbers.map((item, idx) => {
-            if (typeof item === "number") {
-              const isActive = item === activePage
-              return (
+      {safeTotalPages > 1 && (
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => onPageChange(activePage - 1)}
+            disabled={activePage <= 1}
+            aria-label="Previous page"
+          >
+            <ChevronLeft />
+          </Button>
+          <div className="hidden items-center gap-1 sm:flex">
+            {pageNumbers.map((item) =>
+              typeof item === "number" ? (
                 <Button
                   key={item}
                   type="button"
-                  variant={isActive ? "default" : "ghost"}
-                  size="sm"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => onPageChange(item)}
+                  aria-label={`Page ${item}`}
+                  aria-current={item === activePage ? "page" : undefined}
                   className={cn(
-                    "h-8 w-8 p-0 text-xs font-medium",
-                    isActive
-                      ? "pointer-events-none font-semibold"
-                      : "text-muted-foreground hover:text-foreground"
+                    "tabular-nums",
+                    item === activePage
+                      ? "bg-primary-soft text-primary-text hover:bg-primary-soft"
+                      : "text-muted-foreground"
                   )}
-                  aria-current={isActive ? "page" : undefined}
                 >
                   {item}
                 </Button>
+              ) : (
+                <span
+                  key={item}
+                  aria-hidden
+                  className="w-6 text-center text-muted-foreground"
+                >
+                  …
+                </span>
               )
-            }
-
-            return (
-              <span
-                key={`ellipsis-${idx}`}
-                className="flex size-8 items-center justify-center text-muted-foreground"
-                aria-hidden
-              >
-                <MoreHorizontal className="size-3.5" />
-              </span>
-            )
-          })}
+            )}
+          </div>
+          <span className="px-2 tabular-nums sm:hidden">
+            {activePage} / {safeTotalPages}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => onPageChange(activePage + 1)}
+            disabled={activePage >= safeTotalPages}
+            aria-label="Next page"
+          >
+            <ChevronRight />
+          </Button>
         </div>
-
-        {/* Mobile current indicator */}
-        <div className="px-2 text-xs font-semibold sm:hidden">
-          {activePage} / {safeTotalPages}
-        </div>
-
-        {/* Next Button */}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            if (activePage < safeTotalPages) onPageChange(activePage + 1)
-          }}
-          disabled={activePage >= safeTotalPages}
-          className="h-8 gap-1 px-2.5 text-xs font-medium"
-          aria-label="Go to next page"
-        >
-          <span className="hidden sm:inline">Next</span>
-          <ChevronRight className="size-3.5" />
-        </Button>
-      </div>
-    </div>
+      )}
+    </nav>
   )
 }

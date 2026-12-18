@@ -15,15 +15,15 @@ import {
   TableCell,
 } from "@/components/ui/table"
 import {
+  ConfirmationModal,
   SearchableSelect,
-  TableEmptyStateRow,
+  EmptyStateRow,
   TableToolbar,
   DataTablePagination,
 } from "@/components/ui/shared"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { Plus, Coins } from "lucide-react"
 import { ActionButton } from "@/components/ui/action-button"
-import { DeleteModal } from "@/components/ui/delete-modal"
 import {
   useQuizPackagesQuery,
   useDeleteQuizPackageMutation,
@@ -229,14 +229,14 @@ function QuizPackagesPage() {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={6}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : packages.length === 0 ? (
                   debouncedSearch ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={6}
                       variant="search"
                       searchQuery={debouncedSearch}
@@ -246,7 +246,7 @@ function QuizPackagesPage() {
                       }}
                     />
                   ) : selectedCategoryId !== "all" ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={6}
                       variant="filter"
                       title="No quiz packages found in this category"
@@ -257,7 +257,7 @@ function QuizPackagesPage() {
                       }}
                     />
                   ) : (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={6}
                       variant="empty"
                       title="No quiz packages created yet"
@@ -391,7 +391,9 @@ function QuizPackagesPage() {
       )}
 
       {/* Quizpack Delete Confirmation Dialog */}
-      <DeleteModal
+      <ConfirmationModal
+        variant="destructive"
+        title="Delete this quiz package?"
         open={deleteAlertOpen}
         onOpenChange={setDeleteAlertOpen}
         description={

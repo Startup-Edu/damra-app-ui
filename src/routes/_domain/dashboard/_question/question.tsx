@@ -16,10 +16,10 @@ import {
 } from "@/components/ui/table"
 import { Plus, UploadCloud } from "lucide-react"
 import { ActionButton } from "@/components/ui/action-button"
-import { DeleteModal } from "@/components/ui/delete-modal"
 import {
+  ConfirmationModal,
   SearchableSelect,
-  TableEmptyStateRow,
+  EmptyStateRow,
   TableToolbar,
   DataTablePagination,
 } from "@/components/ui/shared"
@@ -470,14 +470,14 @@ function QuestionsPage() {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={8}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : questions.length === 0 ? (
                   debouncedSearch ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={8}
                       variant="search"
                       searchQuery={debouncedSearch}
@@ -490,7 +490,7 @@ function QuestionsPage() {
                     selectedCategoryId !== "all" ||
                     selectedType !== "all" ||
                     selectedDifficulty !== "all" ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={8}
                       variant="filter"
                       title="No questions match active filters"
@@ -504,7 +504,7 @@ function QuestionsPage() {
                       }}
                     />
                   ) : (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={8}
                       variant="empty"
                       title="No questions found"
@@ -579,7 +579,9 @@ function QuestionsPage() {
       />
 
       {/* Question Delete Confirmation Dialog (using reusable DeleteModal) */}
-      <DeleteModal
+      <ConfirmationModal
+        variant="destructive"
+        title="Delete this question?"
         open={deleteAlertOpen}
         onOpenChange={setDeleteAlertOpen}
         description={

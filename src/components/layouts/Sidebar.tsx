@@ -145,7 +145,7 @@ export function Sidebar() {
         inert={!isDesktop && !mobileOpen}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-64 flex-col",
-          "border-r border-sidebar-border bg-sidebar text-sidebar-foreground",
+          "border-sidebar-border border-r bg-sidebar text-sidebar-foreground",
           "transition-[width,transform] duration-200 ease-out motion-reduce:transition-none",
           drawerOpen ? "translate-x-0" : "-translate-x-full",
           "lg:translate-x-0",
@@ -154,7 +154,7 @@ export function Sidebar() {
       >
         <div
           className={cn(
-            "flex h-16 shrink-0 items-center border-b border-sidebar-border",
+            "border-sidebar-border flex h-16 shrink-0 items-center border-b",
             rail ? "justify-center px-0" : "justify-between px-6"
           )}
         >
@@ -193,7 +193,7 @@ export function Sidebar() {
                 {groupIdx > 0 && (
                   <div
                     aria-hidden
-                    className="my-1 border-t border-sidebar-border/60"
+                    className="border-sidebar-border/60 my-1 border-t"
                   />
                 )}
                 {group.groupName && !rail && (

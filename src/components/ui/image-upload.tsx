@@ -1,26 +1,17 @@
 import { useState, useRef, useCallback } from "react"
 import { useOnChange } from "@/hooks/use-on-change"
-import {
-  UploadCloud,
-  Image as ImageIcon,
-  Trash2,
-  RefreshCw,
-  AlertCircle,
-  ExternalLink,
-  Link as LinkIcon,
-  Eye,
-  FileImage,
-  Sparkles,
-} from "lucide-react"
+import { Link as LinkIcon, Trash2, UploadCloud } from "lucide-react"
+import { Alert } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import {
   compressImage,
   formatBytes,
@@ -49,8 +40,6 @@ export interface ImageUploadProps {
   maxSizeMB?: number
   /** Compression settings */
   compression?: CompressionOptions
-  /** Aspect ratio hint for preview box (default: 'square') */
-  aspectRatio?: "square" | "video" | "banner" | "auto"
   /** Disabled state */
   disabled?: boolean
   /** Custom class for root container */
@@ -81,7 +70,6 @@ export function ImageUpload({
     quality: 0.82,
     format: "image/webp",
   },
-  aspectRatio = "square",
   disabled = false,
   className,
   allowDirectUrl = true,
@@ -246,296 +234,174 @@ export function ImageUpload({
     }
   }
 
-  const ratioClass = {
-    square: "aspect-square max-w-[200px]",
-    video: "aspect-video max-w-[320px]",
-    banner: "aspect-[3/1] max-w-[400px]",
-    auto: "min-h-[140px]",
-  }[aspectRatio]
-
   const displayUrl = localPreview || value
-  const hasImage = Boolean(displayUrl)
+  const busy = uploadState === "compressing" || uploadState === "uploading"
+  const busyText = uploadState === "compressing" ? "Compressing…" : "Uploading…"
+  const pickFile = () => inputRef.current?.click()
 
   return (
     <div className={cn("space-y-2", className)}>
-      {/* Header & Controls */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          {label && (
-            <label className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
-              <FileImage className="size-3.5 text-primary" />
-              {label}
-            </label>
-          )}
+          {label && <p className="text-sm font-medium">{label}</p>}
           {description && (
-            <p className="mt-0.5 text-[10px] text-muted-foreground">
-              {description}
-            </p>
+            <p className="text-xs text-muted-foreground">{description}</p>
           )}
         </div>
-
         {allowDirectUrl && (
           <Button
             type="button"
             variant="ghost"
-            size="sm"
-            className="h-6 px-2 text-[10px] text-muted-foreground hover:text-foreground"
+            size="xs"
+            className="text-muted-foreground"
             onClick={() => setUrlMode((prev) => !prev)}
           >
-            <LinkIcon className="mr-1 size-3" />
-            {urlMode ? "Upload Mode" : "Paste URL"}
+            <LinkIcon />
+            {urlMode ? "Upload a file" : "Paste a link"}
           </Button>
         )}
       </div>
 
-      {/* Manual URL Input mode */}
-      {urlMode ? (
-        <div className="animate-fade-in flex items-center gap-2 rounded-lg border border-border bg-muted/30 p-2">
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+        className="hidden"
+        aria-label={label ?? "Image file"}
+        disabled={disabled}
+        onChange={handleFileInputChange}
+      />
+
+      {urlMode && (
+        <div className="flex items-center gap-2">
           <Input
-            placeholder="https://example.com/icon.webp"
+            aria-label="Image link"
+            placeholder="https://example.com/image.webp"
             value={manualUrl}
             onChange={(e) => setManualUrl(e.target.value)}
             disabled={disabled}
-            className="h-8 font-mono text-xs"
           />
           <Button
             type="button"
-            size="sm"
-            className="h-8 px-3 text-xs"
+            variant="secondary"
             onClick={handleManualUrlApply}
             disabled={disabled}
           >
             Apply
           </Button>
         </div>
-      ) : null}
+      )}
 
-      {/* Main Upload / Preview Area */}
-      {hasImage ? (
-        /* Populated Preview Card */
-        <div className="animate-fade-in relative flex items-center gap-3 rounded-xl border border-border bg-card/60 p-3 shadow-xs backdrop-blur-xs">
-          {/* Hidden File Input */}
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
-            className="hidden"
-            disabled={disabled}
-            onChange={handleFileInputChange}
-          />
-
-          {/* Thumbnail */}
-          <div
-            className="group relative flex size-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/40"
+      {displayUrl ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted p-3">
+          <button
+            type="button"
             onClick={() => setPreviewOpen(true)}
-            title="Click to view full preview"
+            aria-label="View full size"
+            className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-card"
           >
             <img
-              src={displayUrl || ""}
-              alt="Uploaded preview"
-              className="h-full w-full object-contain p-1 transition-transform group-hover:scale-110"
+              src={displayUrl}
+              alt=""
+              className="size-full object-contain p-1"
               onError={() => {
                 if (!localPreview) {
                   setErrorMessage("Unable to preview image from URL.")
                 }
               }}
             />
-            <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-white opacity-0 transition-opacity group-hover:opacity-100">
-              <Eye className="size-4" />
-            </div>
+          </button>
+
+          <div className="min-w-32 flex-1">
+            <p className="truncate text-sm font-medium">
+              {compressionStats?.file.name || "Current image"}
+            </p>
+            <p
+              role="status"
+              className="text-xs text-muted-foreground tabular-nums"
+            >
+              {busy
+                ? busyText
+                : compressionStats &&
+                  `${formatBytes(compressionStats.originalSizeBytes)} → ${formatBytes(compressionStats.compressedSizeBytes)}`}
+            </p>
           </div>
 
-          {/* Details & Compression Stats */}
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="max-w-[180px] truncate text-xs font-semibold text-foreground">
-                {compressionStats?.file.name || "Category Icon"}
-              </span>
-              {compressionStats && compressionStats.savedPercentage > 0 && (
-                <Badge className="h-4 bg-emerald-600 px-1.5 py-0 font-mono text-[9px] text-white hover:bg-emerald-600">
-                  -{compressionStats.savedPercentage}%
-                </Badge>
-              )}
-            </div>
-
-            <div className="font-mono text-[10px] text-muted-foreground">
-              {compressionStats ? (
-                <span>
-                  {formatBytes(compressionStats.originalSizeBytes)} →{" "}
-                  <span className="font-semibold text-foreground">
-                    {formatBytes(compressionStats.compressedSizeBytes)}
-                  </span>
-                  {compressionStats.width > 0 &&
-                    ` (${compressionStats.width}×${compressionStats.height}px)`}
-                </span>
-              ) : (
-                <span>Active image icon</span>
-              )}
-            </div>
-
-            {displayUrl && (
-              <div className="flex items-center gap-2 pt-0.5 text-[10px]">
-                <button
-                  type="button"
-                  onClick={() => setPreviewOpen(true)}
-                  className="flex cursor-pointer items-center gap-1 font-medium text-primary hover:underline"
-                >
-                  <Eye className="size-3" /> View
-                </button>
-                <span className="text-muted-foreground/40">•</span>
-                <a
-                  href={displayUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                >
-                  Open in tab <ExternalLink className="size-2.5" />
-                </a>
-              </div>
-            )}
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="sm"
-              className="h-8 gap-1.5 px-2.5 text-xs"
-              onClick={() => inputRef.current?.click()}
+              onClick={pickFile}
               disabled={disabled}
+              loading={busy}
             >
-              <RefreshCw className="size-3" />
-              <span>Change</span>
+              Change
             </Button>
-
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              className="size-8 p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              size="icon-sm"
+              className="text-muted-foreground hover:bg-destructive-soft hover:text-destructive"
               onClick={handleRemove}
-              disabled={disabled}
-              title="Remove icon"
+              disabled={disabled || busy}
+              aria-label="Remove image"
             >
-              <Trash2 className="size-4" />
+              <Trash2 />
             </Button>
           </div>
-
-          {/* Loading overlay during compression / upload */}
-          {(uploadState === "compressing" || uploadState === "uploading") && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-xl bg-background/90 backdrop-blur-xs">
-              <RefreshCw className="size-4 animate-spin text-primary" />
-              <span className="text-xs font-medium">
-                {uploadState === "compressing"
-                  ? "Compressing..."
-                  : "Uploading..."}
-              </span>
-            </div>
-          )}
         </div>
       ) : (
-        /* Dropzone when no image is selected */
-        <div
-          className={cn(
-            "group relative cursor-pointer overflow-hidden rounded-xl border-2 border-dashed p-4 transition-all duration-200",
-            ratioClass,
-            dragActive
-              ? "scale-[1.01] border-primary bg-primary/5 ring-4 ring-primary/10"
-              : "border-border/80 bg-muted/20 hover:border-primary/50 hover:bg-muted/30",
-            disabled && "cursor-not-allowed opacity-60 hover:border-border"
-          )}
+        <button
+          type="button"
+          disabled={disabled || busy}
+          onClick={pickFile}
           onDragEnter={handleDrag}
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
           onDrop={handleDrop}
-          onClick={() => {
-            if (!disabled) {
-              inputRef.current?.click()
-            }
-          }}
-        >
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
-            className="hidden"
-            disabled={disabled}
-            onChange={handleFileInputChange}
-          />
-
-          <div className="flex flex-col items-center justify-center px-2 py-2 text-center">
-            <div
-              className={cn(
-                "mb-1.5 flex size-9 items-center justify-center rounded-full transition-colors",
-                dragActive
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary"
-              )}
-            >
-              <UploadCloud className="size-4.5" />
-            </div>
-
-            <p className="text-xs font-semibold text-foreground">
-              {dragActive
-                ? "Drop image here"
-                : "Click to upload or drag & drop"}
-            </p>
-            <p className="mt-0.5 text-[10px] text-muted-foreground">
-              PNG, JPG, WebP, SVG (Auto-compressed in browser)
-            </p>
-            <div className="mt-1.5 flex items-center gap-1">
-              <Badge
-                variant="outline"
-                className="border-primary/20 px-1.5 py-0 font-mono text-[9px] text-primary"
-              >
-                <Sparkles className="mr-1 inline size-2.5" />
-                Browser Compressed
-              </Badge>
-            </div>
-          </div>
-
-          {(uploadState === "compressing" || uploadState === "uploading") && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/90 p-4 backdrop-blur-xs">
-              <RefreshCw className="mb-1.5 size-5 animate-spin text-primary" />
-              <p className="text-xs font-semibold text-foreground">
-                {uploadState === "compressing"
-                  ? "Compressing image..."
-                  : "Uploading file..."}
-              </p>
-            </div>
+          className={cn(
+            "flex w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-input px-4 py-6 text-center transition-colors duration-120 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50",
+            dragActive && "border-primary bg-primary-soft"
           )}
-        </div>
+        >
+          {busy ? (
+            <Spinner className="mb-1 size-5" />
+          ) : (
+            <UploadCloud
+              aria-hidden
+              className="mb-1 size-5 text-muted-foreground"
+            />
+          )}
+          <span className="text-sm font-medium">
+            {busy
+              ? busyText
+              : dragActive
+                ? "Drop the image here"
+                : "Choose an image or drop it here"}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            PNG, JPG, WebP, SVG or GIF, up to {maxSizeMB} MB
+          </span>
+        </button>
       )}
 
-      {/* Error notification */}
-      {errorMessage && (
-        <div className="animate-fade-in flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-2 text-xs text-destructive">
-          <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
-          <p className="text-[11px] leading-tight font-medium">
-            {errorMessage}
-          </p>
-        </div>
-      )}
+      {errorMessage && <Alert variant="destructive">{errorMessage}</Alert>}
 
-      {/* Full Preview Modal */}
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent size="lg" aria-describedby={undefined}>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-sm font-semibold">
-              <ImageIcon className="size-4" />
-              Image Preview
-            </DialogTitle>
+            <DialogTitle>Image preview</DialogTitle>
           </DialogHeader>
-          <div className="flex max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-lg border bg-muted/30 p-4">
+          <DialogBody>
             {displayUrl && (
               <img
                 src={displayUrl}
-                alt="Full preview"
-                className="max-h-[50vh] max-w-full rounded object-contain"
+                alt={label ?? "Uploaded image"}
+                className="mx-auto max-h-[60dvh] rounded-md object-contain"
               />
             )}
-          </div>
+          </DialogBody>
         </DialogContent>
       </Dialog>
     </div>

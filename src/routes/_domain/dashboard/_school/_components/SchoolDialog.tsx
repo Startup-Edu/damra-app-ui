@@ -254,7 +254,6 @@ export function SchoolDialog({
               value={draft.logoUrl}
               onChange={(url) => set("logoUrl", url || "")}
               disabled={busy}
-              aspectRatio="square"
               maxSizeMB={5}
               compression={{
                 maxWidth: 400,

@@ -15,10 +15,10 @@ import {
   TableCell,
 } from "@/components/ui/table"
 import { Plus } from "lucide-react"
-import { DeleteModal } from "@/components/ui/delete-modal"
 import {
+  ConfirmationModal,
   SearchableSelect,
-  TableEmptyStateRow,
+  EmptyStateRow,
   TableToolbar,
   DataTablePagination,
 } from "@/components/ui/shared"
@@ -257,14 +257,14 @@ function LearningPathPage() {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={8}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : learningPaths.length === 0 ? (
                   debouncedSearch ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={8}
                       variant="search"
                       searchQuery={debouncedSearch}
@@ -275,7 +275,7 @@ function LearningPathPage() {
                     />
                   ) : selectedCategoryId !== "all" ||
                     selectedGradeId !== "all" ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={8}
                       variant="filter"
                       title="No learning paths match active filters"
@@ -287,7 +287,7 @@ function LearningPathPage() {
                       }}
                     />
                   ) : (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={8}
                       variant="empty"
                       title="No learning paths created yet"
@@ -473,7 +473,9 @@ function LearningPathPage() {
       />
 
       {/* Learning Path Delete Confirmation Dialog */}
-      <DeleteModal
+      <ConfirmationModal
+        variant="destructive"
+        title="Delete this learning path?"
         open={deleteAlertOpen}
         onOpenChange={setDeleteAlertOpen}
         description={

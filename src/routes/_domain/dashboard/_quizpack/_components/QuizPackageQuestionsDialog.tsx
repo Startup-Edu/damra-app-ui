@@ -431,8 +431,7 @@ function QuizPackageQuestionsContent({
             <SearchInput
               placeholder="Search questions by text..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onClear={() => setSearch("")}
+              onValueChange={setSearch}
               containerClassName="flex-1 min-w-[200px]"
             />
 

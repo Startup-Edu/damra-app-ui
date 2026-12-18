@@ -317,7 +317,6 @@ export function CategoryDialog({
               value={iconUrl}
               onChange={(url) => setIconUrl(url || "")}
               disabled={isLoading}
-              aspectRatio="square"
               maxSizeMB={5}
               compression={{
                 maxWidth: 400,

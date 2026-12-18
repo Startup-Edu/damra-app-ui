@@ -19,7 +19,7 @@ import {
   TableCell,
 } from "@/components/ui/table"
 import {
-  TableEmptyStateRow,
+  EmptyStateRow,
   TableToolbar,
   DataTablePagination,
   SearchableSelect,
@@ -420,10 +420,6 @@ function StudentVerificationPage() {
             setSearch(val)
             setPage(1)
           }}
-          onSearchClear={() => {
-            setSearch("")
-            setPage(1)
-          }}
           onRefresh={() => {
             refetch().then(() => {
               toast.success("Student verifications refreshed")
@@ -530,13 +526,13 @@ function StudentVerificationPage() {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={7}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : items.length === 0 ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={7}
                     variant={hasActiveFilters ? "search" : "empty"}
                     title={
@@ -553,19 +549,8 @@ function StudentVerificationPage() {
                           ? "The verification queue is clear. All student submissions have been processed."
                           : "When students upload their ID cards for exam verification, requests will appear here."
                     }
-                    action={
-                      hasActiveFilters ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={handleResetFilters}
-                          className="mt-2"
-                        >
-                          <RotateCcw className="mr-1.5 size-3.5" />
-                          Clear Filters
-                        </Button>
-                      ) : undefined
-                    }
+                    actionLabel="Reset filters"
+                    onAction={hasActiveFilters ? handleResetFilters : undefined}
                   />
                 ) : (
                   items.map((item) => {

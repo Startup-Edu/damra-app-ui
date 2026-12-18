@@ -429,7 +429,6 @@ export function ContestDialog({ open, onOpenChange, contest }: Props) {
               value={d.thumbnailUrl}
               onChange={(url) => set("thumbnailUrl", url || "")}
               disabled={busy}
-              aspectRatio="video"
               maxSizeMB={5}
               compression={{
                 maxWidth: 1200,

@@ -49,12 +49,10 @@ describe("WalletSheet", () => {
   })
 
   it("requires a reason, then sends a signed amount with a request id", async () => {
-    const adjust = vi
-      .spyOn(ledgerService, "adjust")
-      .mockResolvedValue({
-        ...wallet,
-        data: { applied: true, balance: 90, transaction_id: "T1" },
-      })
+    const adjust = vi.spyOn(ledgerService, "adjust").mockResolvedValue({
+      ...wallet,
+      data: { applied: true, balance: 90, transaction_id: "T1" },
+    })
     renderSheet()
     await screen.findByText("Adjust balance")
 

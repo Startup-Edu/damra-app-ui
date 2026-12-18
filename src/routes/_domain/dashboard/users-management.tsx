@@ -15,9 +15,9 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table"
-import { DeleteModal } from "@/components/ui/delete-modal"
 import {
-  TableEmptyStateRow,
+  ConfirmationModal,
+  EmptyStateRow,
   TableToolbar,
   DataTablePagination,
 } from "@/components/ui/shared"
@@ -166,14 +166,14 @@ function UsersManagementPage() {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={5}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : users.length === 0 ? (
                   debouncedSearch ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={5}
                       variant="search"
                       searchQuery={debouncedSearch}
@@ -183,7 +183,7 @@ function UsersManagementPage() {
                       }}
                     />
                   ) : (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={5}
                       variant="empty"
                       title="No users registered yet"
@@ -300,7 +300,9 @@ function UsersManagementPage() {
       />
 
       {/* User Delete Confirmation Dialog */}
-      <DeleteModal
+      <ConfirmationModal
+        variant="destructive"
+        title="Delete this user?"
         open={deleteAlertOpen}
         onOpenChange={setDeleteAlertOpen}
         description={

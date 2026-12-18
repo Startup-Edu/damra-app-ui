@@ -14,9 +14,9 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table"
-import { DeleteModal } from "@/components/ui/delete-modal"
 import {
-  TableEmptyStateRow,
+  ConfirmationModal,
+  EmptyStateRow,
   TableToolbar,
   DataTablePagination,
 } from "@/components/ui/shared"
@@ -169,14 +169,14 @@ function GradesPage() {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={6}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : grades.length === 0 ? (
                   debouncedSearch ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={6}
                       variant="search"
                       searchQuery={debouncedSearch}
@@ -186,7 +186,7 @@ function GradesPage() {
                       }}
                     />
                   ) : (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={6}
                       variant="empty"
                       title="No grades configured yet"
@@ -288,7 +288,9 @@ function GradesPage() {
       />
 
       {/* Grade Delete Confirmation Dialog */}
-      <DeleteModal
+      <ConfirmationModal
+        variant="destructive"
+        title="Delete this grade?"
         open={deleteAlertOpen}
         onOpenChange={setDeleteAlertOpen}
         description={

@@ -6,12 +6,11 @@ import {
   ChevronRight,
   ChevronDown,
   X,
-  Check,
-  RotateCcw,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { controlClass } from "@/components/ui/control"
+import { useFieldControl } from "@/components/ui/field"
 import {
   Popover,
   PopoverContent,
@@ -39,17 +38,14 @@ export interface DateRangePickerProps {
     | { startDate?: string; endDate?: string }
     | { from?: Date; to?: Date }
   onChange: (range: DateRange | undefined) => void
-  label?: string
   placeholder?: string
   disabled?: boolean
-  required?: boolean
   className?: string
   triggerClassName?: string
   align?: "start" | "center" | "end"
   presets?: DateRangePreset[]
   minDate?: Date
   maxDate?: Date
-  error?: string
   showClear?: boolean
 }
 
@@ -168,7 +164,7 @@ export const DEFAULT_DATE_PRESETS: DateRangePreset[] = [
   },
   {
     id: "last7",
-    label: "Last 7 Days",
+    label: "Last 7 days",
     getRange: () => {
       const today = new Date()
       const to = new Date(
@@ -186,7 +182,7 @@ export const DEFAULT_DATE_PRESETS: DateRangePreset[] = [
   },
   {
     id: "last30",
-    label: "Last 30 Days",
+    label: "Last 30 days",
     getRange: () => {
       const today = new Date()
       const to = new Date(
@@ -204,7 +200,7 @@ export const DEFAULT_DATE_PRESETS: DateRangePreset[] = [
   },
   {
     id: "thisMonth",
-    label: "This Month",
+    label: "This month",
     getRange: () => {
       const today = new Date()
       const from = new Date(today.getFullYear(), today.getMonth(), 1)
@@ -218,7 +214,7 @@ export const DEFAULT_DATE_PRESETS: DateRangePreset[] = [
   },
   {
     id: "lastMonth",
-    label: "Last Month",
+    label: "Last month",
     getRange: () => {
       const today = new Date()
       const from = new Date(today.getFullYear(), today.getMonth() - 1, 1)
@@ -228,7 +224,7 @@ export const DEFAULT_DATE_PRESETS: DateRangePreset[] = [
   },
   {
     id: "thisYear",
-    label: "This Year",
+    label: "This year",
     getRange: () => {
       const today = new Date()
       const from = new Date(today.getFullYear(), 0, 1)
@@ -245,19 +241,19 @@ export const DEFAULT_DATE_PRESETS: DateRangePreset[] = [
 export function DateRangePicker({
   value,
   onChange,
-  label,
-  placeholder = "Select date range",
+  placeholder = "Select dates",
   disabled = false,
-  required = false,
   className,
   triggerClassName,
   align = "start",
   presets = DEFAULT_DATE_PRESETS,
   minDate,
   maxDate,
-  error,
   showClear = true,
 }: DateRangePickerProps) {
+  const control = useFieldControl({})
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
+
   // Normalize incoming range value
   const normalizedValue = React.useMemo(() => {
     if (!value) return undefined
@@ -273,8 +269,6 @@ export function DateRangePicker({
     { from?: Date; to?: Date } | undefined
   >(normalizedValue)
   const [hoverDate, setHoverDate] = React.useState<Date | null>(null)
-  const [hoveredPreset, setHoveredPreset] =
-    React.useState<DateRangePreset | null>(null)
   const [activePresetId, setActivePresetId] = React.useState<string | null>(
     null
   )
@@ -382,11 +376,7 @@ export function DateRangePicker({
   }
 
   // Clear button
-  const handleClear = (e?: React.MouseEvent) => {
-    if (e) {
-      e.stopPropagation()
-      e.preventDefault()
-    }
+  const handleClear = () => {
     setInternalRange(undefined)
     setHoverDate(null)
     setActivePresetId(null)
@@ -475,403 +465,325 @@ export function DateRangePicker({
   const hasValue = Boolean(internalRange?.from)
 
   return (
-    <div className={cn("inline-flex flex-col gap-1.5", className)}>
-      {label && (
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold text-foreground">
-            {label}
-            {required && <span className="ml-1 text-destructive">*</span>}
-          </label>
-
-          {hasValue && (
-            <Badge
-              variant="outline"
-              className="px-1.5 py-0 font-mono text-[10px]"
-            >
-              {dayCount} {dayLabel}
-            </Badge>
-          )}
-        </div>
-      )}
-
-      <Popover open={isOpen} onOpenChange={setIsOpen}>
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <div
+        className={cn("relative w-full sm:w-60", className, triggerClassName)}
+      >
         <PopoverTrigger asChild>
-          <Button
+          <button
+            ref={triggerRef}
             type="button"
-            variant="outline"
             disabled={disabled}
+            aria-label={
+              control.id
+                ? undefined
+                : hasValue
+                  ? `${placeholder}: ${formatRangeDisplay()}`
+                  : placeholder
+            }
             className={cn(
-              "h-9 w-[230px] justify-between border border-input bg-input/20 px-3 text-xs font-normal transition-[border-color,box-shadow,background-color] duration-160 ease-[var(--ease-out)] outline-none hover:bg-input/30",
-              "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30",
-              "data-[state=open]:border-primary data-[state=open]:ring-2 data-[state=open]:ring-primary/30",
-              "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-              "dark:bg-input/30 dark:hover:bg-input/50",
-              !hasValue && "text-muted-foreground",
-              hasValue &&
-                "border-primary/40 bg-primary/5 font-medium text-foreground hover:bg-primary/10",
-              error && "border-destructive/50 bg-destructive/5",
-              triggerClassName
+              controlClass,
+              "flex h-9 items-center gap-2 pr-9 pl-3 text-left pointer-coarse:min-h-11",
+              !hasValue && "text-subtle-foreground"
             )}
+            {...control}
           >
-            <div className="flex min-w-0 flex-1 items-center truncate text-left">
-              <IconCalendar
-                className={cn(
-                  "mr-2 size-3.5 shrink-0",
-                  hasValue ? "text-primary" : "text-muted-foreground"
-                )}
-              />
-              <span className="truncate text-xs">{formatRangeDisplay()}</span>
-            </div>
-
-            <div className="ml-1 flex shrink-0 items-center gap-1.5">
-              {hasValue && (
-                <span className="inline-flex h-4 shrink-0 items-center rounded-full border-0 bg-primary/15 px-1.5 py-0 font-mono text-[10px] font-semibold text-primary">
-                  {dayCount}d
-                </span>
-              )}
-
-              {showClear && hasValue && (
-                <span
-                  role="button"
-                  tabIndex={0}
-                  onClick={handleClear}
-                  className="cursor-pointer rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                  title="Clear date range"
-                >
-                  <X className="size-3" />
-                </span>
-              )}
-
-              {!hasValue && (
-                <ChevronDown className="pointer-events-none size-3.5 shrink-0 opacity-50" />
-              )}
-            </div>
-          </Button>
+            <IconCalendar
+              aria-hidden
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+            <span className="truncate">{formatRangeDisplay()}</span>
+          </button>
         </PopoverTrigger>
+        {showClear && hasValue && !disabled ? (
+          <button
+            type="button"
+            aria-label="Clear dates"
+            onClick={() => {
+              handleClear()
+              triggerRef.current?.focus()
+            }}
+            className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+          >
+            <X aria-hidden className="size-4" />
+          </button>
+        ) : (
+          <ChevronDown
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+        )}
+      </div>
 
-        <PopoverContent
-          className="z-[1100] w-auto overflow-hidden rounded-2xl border border-border bg-popover p-0 shadow-2xl"
-          align={align}
-          sideOffset={6}
-          collisionPadding={16}
-        >
-          {/* Two-Column Enterprise Workspace */}
-          <div className="flex flex-col divide-y divide-border sm:flex-row sm:divide-x sm:divide-y-0">
-            {/* Left Column: Vertical Presets Sidebar */}
-            <div className="flex w-full shrink-0 flex-col justify-between bg-muted/20 p-2.5 select-none sm:w-[145px]">
-              <div className="space-y-1">
-                <span className="block px-2 py-1 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                  Quick Select
-                </span>
-                <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-1">
-                  {presets.map((preset) => {
-                    const isSelected = activePresetId === preset.id
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => handlePresetClick(preset)}
-                        onMouseEnter={() => setHoveredPreset(preset)}
-                        onMouseLeave={() => setHoveredPreset(null)}
-                        className={cn(
-                          "flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors",
-                          isSelected
-                            ? "bg-primary font-semibold text-primary-foreground shadow-xs"
-                            : "text-foreground/80 hover:bg-muted hover:text-foreground"
-                        )}
-                      >
-                        <span className="truncate">{preset.label}</span>
-                        {isSelected && (
-                          <Check className="ml-1 size-3 shrink-0" />
-                        )}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
+      <PopoverContent
+        aria-label={placeholder}
+        className="w-auto max-w-[calc(100vw-2rem)] p-0"
+        align={align}
+        sideOffset={6}
+        collisionPadding={16}
+      >
+        <div className="flex flex-col sm:flex-row">
+          {/* Presets */}
+          <div className="shrink-0 p-2 select-none sm:w-36">
+            <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-1">
+              {presets.map((preset) => {
+                const isSelected = activePresetId === preset.id
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handlePresetClick(preset)}
+                    className={cn(
+                      "flex min-h-8 w-full cursor-pointer items-center rounded-sm px-2.5 text-left text-sm transition-colors duration-120 pointer-coarse:min-h-11",
+                      isSelected
+                        ? "bg-primary-soft font-medium text-primary-text"
+                        : "hover:bg-accent"
+                    )}
+                  >
+                    <span className="truncate">{preset.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
 
-              {/* Hover / Active Preset Range Hint */}
-              <div className="mt-3 border-t border-border/60 pt-2.5">
-                <div className="rounded-lg border border-border/60 bg-background/80 px-2 py-1.5 text-[11px]">
-                  <span className="block text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    {hoveredPreset ? hoveredPreset.label : "Selected"}
+          {/* Calendar */}
+          <div className="p-3 sm:w-[19rem]">
+            {/* Header: Month & Year Title + Switcher + Prev/Next Controls */}
+            <div className="mb-2 flex items-center justify-between">
+              {viewMode === "days" ? (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("months")}
+                  className="flex h-8 cursor-pointer items-center gap-1 rounded-sm px-2 text-sm font-semibold hover:bg-accent"
+                  aria-label={`${MONTH_NAMES[viewDate.getMonth()]} ${viewDate.getFullYear()}, choose a month`}
+                >
+                  <span>
+                    {MONTH_NAMES[viewDate.getMonth()]} {viewDate.getFullYear()}
                   </span>
-                  <span className="mt-0.5 block truncate font-medium text-foreground">
-                    {hoveredPreset
-                      ? (() => {
-                          const r = hoveredPreset.getRange()
-                          return isSameDay(r.from, r.to)
-                            ? formatDisplayDate(r.from)
-                            : `${formatDisplayDate(r.from, false)} – ${formatDisplayDate(r.to)}`
-                        })()
-                      : hasValue
-                        ? `${dayCount} ${dayLabel}`
-                        : "Click to pick"}
-                  </span>
-                </div>
+                  <ChevronDown className="size-3 opacity-60" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("days")}
+                  className="flex h-8 cursor-pointer items-center gap-1 rounded-sm px-2 text-sm font-semibold hover:bg-accent"
+                  aria-label={`${viewDate.getFullYear()}, back to days`}
+                >
+                  <span>{viewDate.getFullYear()}</span>
+                </button>
+              )}
+
+              <div className="flex items-center gap-0.5">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={handlePrevMonth}
+                  className="text-muted-foreground"
+                  aria-label={
+                    viewMode === "months" ? "Previous year" : "Previous month"
+                  }
+                >
+                  <ChevronLeft className="size-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={handleNextMonth}
+                  className="text-muted-foreground"
+                  aria-label={
+                    viewMode === "months" ? "Next year" : "Next month"
+                  }
+                >
+                  <ChevronRight className="size-4" />
+                </Button>
               </div>
             </div>
 
-            {/* Right Column: Calendar Workspace */}
-            <div className="flex w-full shrink-0 flex-col justify-between p-3.5 sm:w-[315px]">
-              {/* Header: Month & Year Title + Switcher + Prev/Next Controls */}
-              <div className="mb-1 flex items-center justify-between border-b border-border/60 pb-2">
-                {viewMode === "days" ? (
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("months")}
-                    className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-xs font-bold text-foreground transition-colors select-none hover:bg-muted/60 hover:text-primary"
-                    title="Click to switch month/year"
-                  >
-                    <span>
-                      {MONTH_NAMES[viewDate.getMonth()]}{" "}
-                      {viewDate.getFullYear()}
-                    </span>
-                    <ChevronDown className="size-3 opacity-60" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("days")}
-                    className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 font-mono text-xs font-bold text-primary transition-colors select-none hover:bg-muted/60"
-                  >
-                    <span>{viewDate.getFullYear()}</span>
-                    <span className="ml-1 text-[10px] font-normal text-muted-foreground">
-                      (Back to calendar)
-                    </span>
-                  </button>
-                )}
-
-                <div className="flex items-center gap-0.5">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={handlePrevMonth}
-                    className="size-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-                    title={
-                      viewMode === "months" ? "Previous year" : "Previous month"
-                    }
-                  >
-                    <ChevronLeft className="size-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleNextMonth}
-                    className="size-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-                    title={viewMode === "months" ? "Next year" : "Next month"}
-                  >
-                    <ChevronRight className="size-4" />
-                  </Button>
-                </div>
+            {/* View Mode: Month Grid Switcher */}
+            {viewMode === "months" ? (
+              <div className="grid grid-cols-3 gap-1.5 py-4">
+                {MONTH_SHORT.map((mShort, idx) => {
+                  const isCurrent = viewDate.getMonth() === idx
+                  return (
+                    <Button
+                      key={mShort}
+                      type="button"
+                      variant={isCurrent ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => {
+                        setViewDate(new Date(viewDate.getFullYear(), idx, 1))
+                        setViewMode("days")
+                      }}
+                      aria-pressed={isCurrent}
+                    >
+                      {mShort}
+                    </Button>
+                  )
+                })}
               </div>
+            ) : (
+              <>
+                {/* Calendar Days Header */}
+                <div className="grid grid-cols-7 pb-1 text-center">
+                  {DAY_LABELS.map((dayLabel) => (
+                    <div
+                      key={dayLabel}
+                      className="text-xs text-muted-foreground select-none"
+                    >
+                      {dayLabel}
+                    </div>
+                  ))}
+                </div>
 
-              {/* View Mode: Month Grid Switcher */}
-              {viewMode === "months" ? (
-                <div className="grid grid-cols-3 gap-1.5 py-4">
-                  {MONTH_SHORT.map((mShort, idx) => {
-                    const isCurrent = viewDate.getMonth() === idx
+                {/* 42-cell Calendar Grid */}
+                <div
+                  className="grid grid-cols-7 gap-y-0.5"
+                  onMouseLeave={() => setHoverDate(null)}
+                >
+                  {calendarCells.map((cell) => {
+                    const cellDate = cell.date
+                    const isCurrent = cell.isCurrentMonth
+                    const isToday = isSameDay(cellDate, today)
+
+                    const isRangeStart =
+                      effectiveRange.start &&
+                      isSameDay(cellDate, effectiveRange.start)
+                    const isRangeEnd =
+                      effectiveRange.end &&
+                      isSameDay(cellDate, effectiveRange.end)
+                    const isRangeMiddle =
+                      effectiveRange.start &&
+                      effectiveRange.end &&
+                      isAfterDay(cellDate, effectiveRange.start) &&
+                      isBeforeDay(cellDate, effectiveRange.end)
+
+                    const isDisabled =
+                      Boolean(minDate && isBeforeDay(cellDate, minDate)) ||
+                      Boolean(maxDate && isAfterDay(cellDate, maxDate))
+
                     return (
-                      <Button
-                        key={mShort}
-                        type="button"
-                        variant={isCurrent ? "default" : "ghost"}
-                        size="sm"
-                        onClick={() => {
-                          setViewDate(new Date(viewDate.getFullYear(), idx, 1))
-                          setViewMode("days")
-                        }}
+                      <div
+                        key={cell.key}
                         className={cn(
-                          "h-9 rounded-lg text-xs font-medium",
-                          isCurrent && "font-bold shadow-xs"
+                          "flex h-9 items-center justify-center pointer-coarse:h-10",
+                          // Range middle ribbon connection
+                          isRangeMiddle && "bg-primary-soft",
+                          isRangeStart &&
+                            effectiveRange.end &&
+                            !isSameDay(
+                              effectiveRange.start,
+                              effectiveRange.end
+                            ) &&
+                            "rounded-l-sm bg-primary-soft",
+                          isRangeEnd &&
+                            effectiveRange.start &&
+                            !isSameDay(
+                              effectiveRange.start,
+                              effectiveRange.end
+                            ) &&
+                            "rounded-r-sm bg-primary-soft"
                         )}
                       >
-                        {mShort}
-                      </Button>
-                    )
-                  })}
-                </div>
-              ) : (
-                <>
-                  {/* Calendar Days Header */}
-                  <div className="grid grid-cols-7 pb-1 text-center">
-                    {DAY_LABELS.map((dayLabel) => (
-                      <div
-                        key={dayLabel}
-                        className="py-0.5 text-[11px] font-semibold text-muted-foreground/70 select-none"
-                      >
-                        {dayLabel}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* 42-cell Calendar Grid */}
-                  <div
-                    className="grid grid-cols-7 gap-y-0.5"
-                    onMouseLeave={() => setHoverDate(null)}
-                  >
-                    {calendarCells.map((cell) => {
-                      const cellDate = cell.date
-                      const isCurrent = cell.isCurrentMonth
-                      const isToday = isSameDay(cellDate, today)
-
-                      const isRangeStart =
-                        effectiveRange.start &&
-                        isSameDay(cellDate, effectiveRange.start)
-                      const isRangeEnd =
-                        effectiveRange.end &&
-                        isSameDay(cellDate, effectiveRange.end)
-                      const isRangeMiddle =
-                        effectiveRange.start &&
-                        effectiveRange.end &&
-                        isAfterDay(cellDate, effectiveRange.start) &&
-                        isBeforeDay(cellDate, effectiveRange.end)
-
-                      const isDisabled =
-                        Boolean(minDate && isBeforeDay(cellDate, minDate)) ||
-                        Boolean(maxDate && isAfterDay(cellDate, maxDate))
-
-                      return (
-                        <div
-                          key={cell.key}
-                          className={cn(
-                            "relative flex h-8 items-center justify-center",
-                            // Range middle ribbon connection
-                            isRangeMiddle && "bg-primary/12",
-                            isRangeStart &&
-                              effectiveRange.end &&
-                              !isSameDay(
-                                effectiveRange.start,
-                                effectiveRange.end
-                              ) &&
-                              "rounded-l-md bg-gradient-to-r from-transparent to-primary/12",
-                            isRangeEnd &&
-                              effectiveRange.start &&
-                              !isSameDay(
-                                effectiveRange.start,
-                                effectiveRange.end
-                              ) &&
-                              "rounded-r-md bg-gradient-to-l from-transparent to-primary/12"
+                        <button
+                          type="button"
+                          disabled={isDisabled}
+                          aria-label={formatDisplayDate(cellDate)}
+                          aria-current={isToday ? "date" : undefined}
+                          aria-pressed={Boolean(
+                            isRangeStart || isRangeEnd || isRangeMiddle
                           )}
-                        >
-                          <button
-                            type="button"
-                            disabled={isDisabled}
-                            onClick={() => {
-                              if (!cell.isCurrentMonth) {
-                                setViewDate(
-                                  new Date(
-                                    cellDate.getFullYear(),
-                                    cellDate.getMonth(),
-                                    1
-                                  )
+                          onClick={() => {
+                            if (!cell.isCurrentMonth) {
+                              setViewDate(
+                                new Date(
+                                  cellDate.getFullYear(),
+                                  cellDate.getMonth(),
+                                  1
                                 )
-                              }
-                              handleDayClick(cellDate)
-                            }}
-                            onMouseEnter={() => {
-                              if (internalRange?.from && !internalRange.to) {
-                                setHoverDate(cellDate)
-                              }
-                            }}
-                            className={cn(
-                              "relative flex size-7 cursor-pointer items-center justify-center rounded-md text-xs font-medium transition-colors outline-none",
-                              // Outside month
-                              !isCurrent &&
-                                "font-normal text-muted-foreground/30 hover:bg-transparent",
-                              isCurrent && "text-foreground",
-                              // Hover on unselected
-                              !isRangeStart &&
-                                !isRangeEnd &&
-                                !isRangeMiddle &&
-                                "hover:bg-muted/80",
-                              // Range middle
-                              isRangeMiddle &&
-                                "rounded-none font-semibold text-primary hover:bg-primary/25",
-                              // Range endpoints
-                              (isRangeStart || isRangeEnd) &&
-                                "bg-primary font-bold text-primary-foreground shadow-xs hover:bg-primary/95",
-                              // Today ring indicator
-                              isToday &&
-                                !isRangeStart &&
-                                !isRangeEnd &&
-                                !isRangeMiddle &&
-                                "font-bold ring-1 ring-primary/40"
-                            )}
-                          >
-                            {cellDate.getDate()}
-
-                            {/* Today dot indicator */}
-                            {isToday &&
+                              )
+                            }
+                            handleDayClick(cellDate)
+                          }}
+                          onMouseEnter={() => {
+                            if (internalRange?.from && !internalRange.to) {
+                              setHoverDate(cellDate)
+                            }
+                          }}
+                          className={cn(
+                            "relative flex size-9 cursor-pointer items-center justify-center rounded-sm text-sm tabular-nums transition-colors duration-120 disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:size-10",
+                            // Outside month
+                            !isCurrent && "text-subtle-foreground",
+                            isCurrent && "text-foreground",
+                            // Hover on unselected
+                            !isRangeStart &&
+                              !isRangeEnd &&
+                              !isRangeMiddle &&
+                              "hover:bg-accent",
+                            // Range middle
+                            isRangeMiddle && "rounded-none text-primary-text",
+                            // Range endpoints
+                            (isRangeStart || isRangeEnd) &&
+                              "bg-primary font-medium text-primary-foreground",
+                            // Today ring indicator
+                            isToday &&
                               !isRangeStart &&
                               !isRangeEnd &&
-                              !isRangeMiddle && (
-                                <span
-                                  aria-hidden
-                                  className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary"
-                                />
-                              )}
-                          </button>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </>
-              )}
+                              !isRangeMiddle &&
+                              "font-semibold"
+                          )}
+                        >
+                          <span aria-hidden>{cellDate.getDate()}</span>
 
-              {/* Bottom Action Footer */}
-              <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-2.5">
-                <div className="flex min-w-0 items-center gap-1.5 pr-2">
-                  {showClear && hasValue && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleClear}
-                      className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-destructive"
-                    >
-                      <RotateCcw className="size-3" />
-                      Clear
-                    </Button>
-                  )}
-                  {!hasValue && (
-                    <span className="truncate text-[11px] text-muted-foreground italic">
-                      Click dates to select
-                    </span>
-                  )}
+                          {/* Today dot indicator */}
+                          {isToday &&
+                            !isRangeStart &&
+                            !isRangeEnd &&
+                            !isRangeMiddle && (
+                              <span
+                                aria-hidden
+                                className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary"
+                              />
+                            )}
+                        </button>
+                      </div>
+                    )
+                  })}
                 </div>
+              </>
+            )}
 
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleCancel}
-                    className="h-7 px-2.5 text-xs"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handleApply}
-                    disabled={!internalRange?.from}
-                    className="h-7 gap-1 px-3 text-xs font-semibold"
-                  >
-                    <Check className="size-3" />
-                    Apply
-                  </Button>
-                </div>
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <span className="text-xs text-muted-foreground" role="status">
+                {internalRange?.from
+                  ? `${dayCount} ${dayLabel}`
+                  : "Pick the first and last day"}
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleCancel}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleApply}
+                  disabled={!internalRange?.from}
+                >
+                  Apply
+                </Button>
               </div>
             </div>
           </div>
-        </PopoverContent>
-      </Popover>
-
-      {error && <p className="text-xs font-medium text-destructive">{error}</p>}
-    </div>
+        </div>
+      </PopoverContent>
+    </Popover>
   )
 }
 

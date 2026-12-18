@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { PageHeader } from "@/components/ui/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
-import { DeleteModal } from "@/components/ui/delete-modal"
 import { ActionButton } from "@/components/ui/action-button"
 import {
+  ConfirmationModal,
   ActiveBadge,
   DataTable,
   SearchableSelect,
@@ -278,7 +278,9 @@ function SchoolsPage() {
         school={editing}
       />
 
-      <DeleteModal
+      <ConfirmationModal
+        variant="destructive"
+        title="Delete this school?"
         open={!!toDelete}
         onOpenChange={(o) => !o && setToDelete(null)}
         description={

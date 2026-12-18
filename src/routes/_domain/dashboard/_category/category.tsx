@@ -14,9 +14,9 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table"
-import { DeleteModal } from "@/components/ui/delete-modal"
 import {
-  TableEmptyStateRow,
+  ConfirmationModal,
+  EmptyStateRow,
   TableToolbar,
   DataTablePagination,
 } from "@/components/ui/shared"
@@ -206,14 +206,14 @@ function CategoriesPage() {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={8}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : categories.length === 0 ? (
                   debouncedSearch ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={8}
                       variant="search"
                       searchQuery={debouncedSearch}
@@ -223,7 +223,7 @@ function CategoriesPage() {
                       }}
                     />
                   ) : (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={8}
                       variant="empty"
                       title="No categories created yet"
@@ -353,7 +353,9 @@ function CategoriesPage() {
       />
 
       {/* Category Delete Confirmation Dialog */}
-      <DeleteModal
+      <ConfirmationModal
+        variant="destructive"
+        title="Delete this category?"
         open={deleteAlertOpen}
         onOpenChange={setDeleteAlertOpen}
         description={

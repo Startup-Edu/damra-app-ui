@@ -194,11 +194,9 @@ export function ManagePermissionsDialog({
           <SearchInput
             placeholder="Search permissions..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onClear={() => setSearch("")}
+            onValueChange={setSearch}
             disabled={isLoading}
             containerClassName="flex-1 w-full"
-            sizeVariant="default"
           />
 
           <div className="flex w-full gap-2 sm:w-auto">

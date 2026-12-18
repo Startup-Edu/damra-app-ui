@@ -3,6 +3,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { ScrollBody } from "@/components/ui/scroll-body"
 import { XIcon } from "lucide-react"
 
 function Dialog({
@@ -37,7 +38,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/40 duration-200 supports-backdrop-filter:backdrop-blur-xs dark:bg-black/60 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 z-50 bg-scrim duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:duration-120 data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -45,12 +46,31 @@ function DialogOverlay({
   )
 }
 
+const SIZES = {
+  sm: "sm:max-w-[440px]",
+  md: "sm:max-w-[560px]",
+  lg: "sm:max-w-[720px]",
+  xl: "sm:max-w-[960px]",
+}
+
+export type DialogSize = keyof typeof SIZES
+
+/**
+ * Set a `size` and compose it from DialogHeader, DialogBody and DialogFooter:
+ * the body scrolls, the rest stays put, and phones get the full screen.
+ * For forms use FormDialog, which adds the rest of the behaviour.
+ *
+ * Without a `size` it is a plain padded box; only screens that have not moved
+ * over yet use it that way.
+ */
 function DialogContent({
   className,
   children,
+  size,
   showCloseButton = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
+  size?: DialogSize
   showCloseButton?: boolean
 }) {
   return (
@@ -58,8 +78,15 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        data-size={size}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border bg-popover p-6 text-xs/relaxed text-popover-foreground shadow-xl outline-none sm:max-w-md data-open:animate-in data-open:duration-200 data-open:ease-[var(--ease-out)] data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:duration-150 data-closed:ease-out data-closed:fade-out-0 data-closed:zoom-out-[0.96]",
+          "group/dialog fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 rounded-xl bg-popover text-sm text-popover-foreground shadow-lg outline-none data-open:animate-in data-open:duration-200 data-open:ease-out data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:duration-120 data-closed:fade-out-0",
+          size
+            ? cn(
+                "flex max-h-[calc(100dvh-4rem)] flex-col max-sm:inset-0 max-sm:max-h-none max-sm:translate-none max-sm:rounded-none sm:w-[calc(100%-2rem)]",
+                SIZES[size]
+              )
+            : "grid max-w-[calc(100%-2rem)] gap-4 p-6 sm:max-w-md",
           className
         )}
         {...props}
@@ -69,11 +96,11 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-2 right-2"
+              className="absolute top-3 right-3 text-muted-foreground"
               size="icon-sm"
+              aria-label="Close"
             >
               <XIcon />
-              <span className="sr-only">Close</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -86,36 +113,39 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-1", className)}
+      className={cn(
+        "flex flex-col gap-1 pr-8 group-data-size/dialog:shrink-0 group-data-size/dialog:pt-5 group-data-size/dialog:pr-14 group-data-size/dialog:pb-4 group-data-size/dialog:pl-6 max-sm:group-data-size/dialog:pl-4",
+        className
+      )}
       {...props}
     />
   )
 }
 
-function DialogFooter({
+/** Scrolling middle of a sized dialog. */
+function DialogBody({
   className,
-  showCloseButton = false,
-  children,
   ...props
-}: React.ComponentProps<"div"> & {
-  showCloseButton?: boolean
-}) {
+}: React.ComponentProps<typeof ScrollBody>) {
+  return (
+    <ScrollBody
+      data-slot="dialog-body"
+      className={cn("px-6 pt-1 pb-5 max-sm:px-4", className)}
+      {...props}
+    />
+  )
+}
+
+function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "flex flex-col-reverse gap-2 group-data-size/dialog:shrink-0 group-data-size/dialog:px-6 group-data-size/dialog:py-4 max-sm:group-data-size/dialog:px-4 sm:flex-row sm:justify-end",
         className
       )}
       {...props}
-    >
-      {children}
-      {showCloseButton && (
-        <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
-        </DialogPrimitive.Close>
-      )}
-    </div>
+    />
   )
 }
 
@@ -126,7 +156,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("font-heading text-sm font-medium", className)}
+      className={cn("text-lg font-semibold", className)}
       {...props}
     />
   )
@@ -139,10 +169,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn(
-        "text-xs/relaxed text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
-        className
-      )}
+      className={cn("text-sm text-muted-foreground", className)}
       {...props}
     />
   )
@@ -150,6 +177,7 @@ function DialogDescription({
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,

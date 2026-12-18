@@ -14,7 +14,7 @@ import {
 import { Plus } from "lucide-react"
 import { ActionButton } from "@/components/ui/action-button"
 import {
-  TableEmptyStateRow,
+  EmptyStateRow,
   TableToolbar,
   DataTablePagination,
   ConfirmationModal,
@@ -144,14 +144,14 @@ export function RolesTab() {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={4}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : roles.length === 0 ? (
                   debouncedSearch ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={4}
                       variant="search"
                       searchQuery={debouncedSearch}
@@ -161,7 +161,7 @@ export function RolesTab() {
                       }}
                     />
                   ) : (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={4}
                       variant="empty"
                       title="No roles created yet"

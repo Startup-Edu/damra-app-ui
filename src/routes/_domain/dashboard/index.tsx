@@ -9,12 +9,7 @@ import {
   CardDescription,
 } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import {
-  Alert,
-  AlertTitle,
-  AlertDescription,
-  AlertAction,
-} from "@/components/ui/alert"
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
 import { Spinner } from "@/components/ui/spinner"
 import {
   Users,
@@ -22,10 +17,7 @@ import {
   BookOpen,
   Layers,
   RefreshCw,
-  AlertCircle,
   Clock,
-  GraduationCap,
-  UserPlus,
 } from "lucide-react"
 import { useAuthStore } from "@/store/useAuthStore"
 import { useDashboardStatsQuery } from "./_dashboard/_hooks/useDashboard"
@@ -136,25 +128,11 @@ function AdminOverview() {
         </CardHeader>
       </Card>
 
-      {/* Pending Teacher Applications */}
       {pendingTeachers > 0 && (
-        <Alert className="flex items-center justify-between gap-4 border-sky-500/40 bg-sky-500/10 py-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/20 text-sky-700 dark:text-sky-300">
-              <UserPlus className="size-5" />
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <AlertTitle className="mb-0 text-sm font-semibold tracking-tight">
-                {pendingTeachers} teacher{pendingTeachers > 1 ? "s" : ""}{" "}
-                awaiting approval
-              </AlertTitle>
-              <AlertDescription className="text-xs">
-                New teacher accounts can't sign in until you approve them.
-              </AlertDescription>
-            </div>
-          </div>
-          <AlertAction>
-            <Button size="sm" className="h-8 shrink-0" asChild>
+        <Alert
+          variant="info"
+          action={
+            <Button size="sm" variant="secondary" asChild>
               <Link
                 to="/dashboard/teacher-applications"
                 search={{ status: "PENDING" }}
@@ -162,55 +140,50 @@ function AdminOverview() {
                 Review
               </Link>
             </Button>
-          </AlertAction>
-        </Alert>
-      )}
-
-      {/* Pending Student Verifications Alert Banner */}
-      {!isLoading && studentVerificationsData.pending > 0 && (
-        <Alert className="flex items-center justify-between gap-4 border-amber-500/40 bg-amber-500/10 py-3 text-amber-950 dark:text-amber-100">
-          <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300">
-              <GraduationCap className="size-5" />
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <AlertTitle className="mb-0 text-sm font-semibold tracking-tight text-amber-950 dark:text-amber-100">
-                {studentVerificationsData.pending} Student Verification
-                {studentVerificationsData.pending > 1 ? "s" : ""} Awaiting
-                Review
-              </AlertTitle>
-              <AlertDescription className="text-xs text-amber-800 dark:text-amber-300">
-                Action required: Student ID cards have been uploaded and need
-                verification before exam access.
-              </AlertDescription>
-            </div>
-          </div>
-          <AlertAction>
-            <Button
-              size="sm"
-              className="h-8 shrink-0 bg-amber-600 font-medium text-white hover:bg-amber-700"
-              asChild
-            >
-              <Link to="/dashboard/student-verification">Review Queue</Link>
-            </Button>
-          </AlertAction>
-        </Alert>
-      )}
-
-      {/* Error Callout using shadcn Alert */}
-      {isError && (
-        <Alert variant="destructive">
-          <AlertCircle />
-          <AlertTitle>Connection Issue</AlertTitle>
+          }
+        >
+          <AlertTitle>
+            {pendingTeachers} teacher{pendingTeachers > 1 ? "s" : ""} awaiting
+            approval
+          </AlertTitle>
           <AlertDescription>
-            Failed to load live statistics. The service might be temporarily
-            unavailable.
+            New teacher accounts can't sign in until you approve them.
           </AlertDescription>
-          <AlertAction>
-            <Button size="sm" variant="outline" onClick={handleRefresh}>
+        </Alert>
+      )}
+
+      {!isLoading && studentVerificationsData.pending > 0 && (
+        <Alert
+          variant="warning"
+          action={
+            <Button size="sm" variant="secondary" asChild>
+              <Link to="/dashboard/student-verification">Review</Link>
+            </Button>
+          }
+        >
+          <AlertTitle>
+            {studentVerificationsData.pending} student verification
+            {studentVerificationsData.pending > 1 ? "s" : ""} awaiting review
+          </AlertTitle>
+          <AlertDescription>
+            Students can't take exams until their ID card is checked.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {isError && (
+        <Alert
+          variant="destructive"
+          action={
+            <Button size="sm" variant="secondary" onClick={handleRefresh}>
               Retry
             </Button>
-          </AlertAction>
+          }
+        >
+          <AlertTitle>Couldn't load the statistics</AlertTitle>
+          <AlertDescription>
+            The service might be temporarily unavailable.
+          </AlertDescription>
         </Alert>
       )}
 

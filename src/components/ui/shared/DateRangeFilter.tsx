@@ -17,8 +17,8 @@ export function DateRangeFilter({
   value,
   onChange,
   className,
-  triggerClassName = "w-[230px] h-9 text-xs",
-  placeholder = "Submitted Date",
+  triggerClassName,
+  placeholder = "Submitted date",
 }: DateRangeFilterProps) {
   return (
     <DateRangePicker
@@ -28,7 +28,6 @@ export function DateRangeFilter({
       align="start"
       className={className}
       triggerClassName={triggerClassName}
-      showClear={true}
     />
   )
 }

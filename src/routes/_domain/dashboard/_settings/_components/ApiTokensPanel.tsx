@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { DeleteModal } from "@/components/ui/delete-modal"
 import {
   ConfirmationModal,
   DataTable,
@@ -411,7 +410,8 @@ export function ApiTokensPanel({
           })
         }
       />
-      <DeleteModal
+      <ConfirmationModal
+        variant="destructive"
         open={!!toDelete}
         onOpenChange={(o) => !o && setToDelete(null)}
         title={`Revoke “${toDelete?.name}”?`}

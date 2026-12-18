@@ -1,14 +1,16 @@
 import * as React from "react"
-import { useVirtualizer } from "@tanstack/react-virtual"
-import { Check, ChevronsUpDown, Search, X } from "lucide-react"
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Check, ChevronsUpDown, X } from "lucide-react"
+
+import { controlClass } from "@/components/ui/control"
+import { useFieldControl } from "@/components/ui/field"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { HighlightSearch } from "@/components/ui/shared/HighlightSearch"
+import { SearchInput } from "@/components/ui/search-input"
+import { cn } from "@/lib/utils"
+import { HighlightSearch } from "./HighlightSearch"
 
 export interface SearchableSelectOption {
   value: string
@@ -18,314 +20,277 @@ export interface SearchableSelectOption {
   [key: string]: unknown
 }
 
-export type SortableOptionProp =
-  | boolean
-  | "asc"
-  | "desc"
-  | ((a: SearchableSelectOption, b: SearchableSelectOption) => number)
-
 export interface SearchableSelectProps {
   id?: string
   options: SearchableSelectOption[]
   value?: string
+  /** Gets `""` when the selection is cleared. */
   onChange: (value: string) => void
   placeholder?: string
   searchPlaceholder?: string
   emptyMessage?: string
   disabled?: boolean
   clearable?: boolean
-  sortable?: SortableOptionProp
+  sortable?: "asc"
+  /** Width and spacing of the control; it fills its container by default. */
   className?: string
   triggerClassName?: string
   contentClassName?: string
-  estimateSize?: number
-  minHeight?: number
-  maxHeight?: number
+  /** Needed outside a `Field`; falls back to the placeholder. */
+  "aria-label"?: string
   /**
    * Server-side search: called on every keystroke (debounce in the caller) and
-   * local filtering is skipped — `options` are expected to already match.
+   * local filtering is skipped, as `options` are expected to already match.
    */
   onSearchChange?: (query: string) => void
-  /** Trigger label when `value` isn't among the current `options` (server search). */
+  /** Trigger text when `value` isn't among the current `options` (server search). */
   selectedLabel?: string
-  /** Shown in the list while the caller is fetching (server search). */
+  /** The caller is fetching options (server search). */
   isLoading?: boolean
 }
 
+/**
+ * Select with a search box, for more than about seven options; use `Select` for
+ * fewer. Arrow keys, Home, End, Enter and Escape work from the search box.
+ */
 export function SearchableSelect({
   id,
   options,
   value,
   onChange,
-  placeholder = "Select an option...",
-  searchPlaceholder = "Search...",
-  emptyMessage = "No results found.",
+  placeholder = "Select an option",
+  searchPlaceholder = "Search",
+  emptyMessage = "No results",
   disabled = false,
   clearable = true,
-  sortable = false,
+  sortable,
   className,
   triggerClassName,
   contentClassName,
-  estimateSize = 38,
-  minHeight = 190, // Show at least 5 items (5 * 38 = 190px)
-  maxHeight = 280,
+  "aria-label": ariaLabel,
   onSearchChange,
   selectedLabel,
   isLoading = false,
 }: SearchableSelectProps) {
+  const control = useFieldControl(id ? { id } : {})
+  const listId = React.useId()
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
   const [open, setOpen] = React.useState(false)
-  const [searchQuery, setSearchQueryState] = React.useState("")
-  const setSearchQuery = (q: string) => {
-    setSearchQueryState(q)
-    onSearchChange?.(q)
-  }
-  const [scrollElement, setScrollElement] =
-    React.useState<HTMLDivElement | null>(null)
+  const [query, setQuery] = React.useState("")
+  const [active, setActive] = React.useState(0)
 
-  const selectedOptionFound = React.useMemo(
-    () => options.find((opt) => opt.value === value),
-    [options, value]
-  )
-  const selectedOption =
-    selectedOptionFound ??
+  const search = (next: string) => {
+    setQuery(next)
+    setActive(0)
+    onSearchChange?.(next)
+  }
+
+  const visible = React.useMemo(() => {
+    const term = query.trim().toLowerCase()
+    const result =
+      term && !onSearchChange
+        ? options.filter(
+            (o) =>
+              o.label.toLowerCase().includes(term) ||
+              o.description?.toLowerCase().includes(term)
+          )
+        : options
+    return sortable
+      ? [...result].sort((a, b) => a.label.localeCompare(b.label))
+      : result
+  }, [options, query, sortable, onSearchChange])
+
+  const selected =
+    options.find((o) => o.value === value) ??
     (value && selectedLabel ? { value, label: selectedLabel } : undefined)
+  const label = ariaLabel ?? (control.id ? undefined : placeholder)
 
-  // Filter and sort options
-  const filteredOptions = React.useMemo(() => {
-    let result = options
-    if (searchQuery.trim() && !onSearchChange) {
-      const query = searchQuery.toLowerCase().trim()
-      result = result.filter(
-        (opt) =>
-          opt.label.toLowerCase().includes(query) ||
-          (opt.description && opt.description.toLowerCase().includes(query))
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      setActive(
+        Math.max(
+          0,
+          visible.findIndex((o) => o.value === value)
+        )
       )
+    } else if (query) {
+      search("")
     }
-
-    if (sortable) {
-      result = [...result]
-      if (typeof sortable === "function") {
-        result.sort(sortable)
-      } else if (sortable === "desc") {
-        result.sort((a, b) => b.label.localeCompare(a.label))
-      } else {
-        result.sort((a, b) => a.label.localeCompare(b.label))
-      }
-    }
-
-    return result
-  }, [options, searchQuery, sortable, onSearchChange])
-
-  // Virtualizer setup
-  const rowVirtualizer = useVirtualizer({
-    count: filteredOptions.length,
-    getScrollElement: () => scrollElement,
-    estimateSize: () => estimateSize,
-    overscan: 5,
-  })
-
-  // Measure container immediately on layout mount & open
-  React.useLayoutEffect(() => {
-    if (open && scrollElement) {
-      rowVirtualizer.measure()
-      const raf = requestAnimationFrame(() => {
-        rowVirtualizer.measure()
-      })
-      return () => cancelAnimationFrame(raf)
-    }
-  }, [open, scrollElement, searchQuery, filteredOptions.length, rowVirtualizer])
-
-  // Prevent Radix Dialog / parent scroll lock (e.g. react-remove-scroll) from suppressing wheel/touch scrolling
-  React.useEffect(() => {
-    if (!scrollElement) return
-
-    const handleWheel = (e: WheelEvent) => {
-      e.stopPropagation()
-      if (e.defaultPrevented) {
-        scrollElement.scrollTop += e.deltaY
-      }
-    }
-
-    const handleTouchMove = (e: TouchEvent) => {
-      e.stopPropagation()
-    }
-
-    scrollElement.addEventListener("wheel", handleWheel, { passive: false })
-    scrollElement.addEventListener("touchmove", handleTouchMove, {
-      passive: true,
-    })
-    return () => {
-      scrollElement.removeEventListener("wheel", handleWheel)
-      scrollElement.removeEventListener("touchmove", handleTouchMove)
-    }
-  }, [scrollElement])
-
-  const handleClear = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    onChange("")
+    setOpen(next)
   }
 
-  // Get virtual items or fallback if initial measurement hasn't completed
-  const rawVirtualItems = rowVirtualizer.getVirtualItems()
-  const virtualItems = React.useMemo(() => {
-    if (rawVirtualItems.length > 0) {
-      return rawVirtualItems
-    }
-    return filteredOptions.slice(0, 50).map((_, index) => ({
-      index,
-      start: index * estimateSize,
-      size: estimateSize,
-      key: index,
-    }))
-  }, [rawVirtualItems, filteredOptions, estimateSize])
+  const pick = (option: SearchableSelectOption | undefined) => {
+    if (!option || option.disabled) return
+    onChange(option.value)
+    handleOpenChange(false)
+  }
 
-  const totalContentHeight =
-    rowVirtualizer.getTotalSize() || filteredOptions.length * estimateSize
-  const containerHeight = Math.min(
-    Math.max(filteredOptions.length * estimateSize, minHeight),
-    maxHeight
-  )
+  /** Highlights the first enabled option from `from` in direction `step`. */
+  const move = (from: number, step: 1 | -1) => {
+    for (let i = from; i >= 0 && i < visible.length; i += step) {
+      if (!visible[i].disabled) return setActive(i)
+    }
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === "ArrowDown") move(active + 1, 1)
+    else if (e.key === "ArrowUp") move(active - 1, -1)
+    else if (e.key === "Home") move(0, 1)
+    else if (e.key === "End") move(visible.length - 1, -1)
+    else if (e.key === "Enter") pick(visible[active])
+    else return
+    e.preventDefault()
+  }
+
+  // Keep the highlighted option in view when the keyboard moves it.
+  React.useEffect(() => {
+    if (open)
+      document
+        .getElementById(`${listId}-${active}`)
+        ?.scrollIntoView?.({ block: "nearest" })
+  }, [open, active, listId])
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          id={id}
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          disabled={disabled}
-          className={cn(
-            "h-9 w-[220px] justify-between border border-input bg-input/20 px-3 text-xs font-normal transition-[border-color,box-shadow,background-color] duration-160 ease-[var(--ease-out)] outline-none hover:bg-input/30 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=open]:border-primary data-[state=open]:ring-2 data-[state=open]:ring-primary/30 dark:bg-input/30 dark:hover:bg-input/50",
-            !selectedOption && "text-muted-foreground",
-            triggerClassName,
-            className
-          )}
-        >
-          <span className="flex-1 truncate text-left">
-            {selectedOption ? selectedOption.label : placeholder}
-          </span>
-
-          <div className="ml-1 flex shrink-0 items-center gap-1">
-            {clearable && selectedOption && !disabled && (
-              <span
-                role="button"
-                tabIndex={0}
-                onClick={handleClear}
-                className="rounded p-0.5 opacity-50 transition-opacity hover:opacity-100"
-              >
-                <X className="h-3 w-3" />
-              </span>
+    <Popover open={open} onOpenChange={handleOpenChange}>
+      <div className={cn("relative w-full", triggerClassName, className)}>
+        <PopoverTrigger asChild>
+          <button
+            ref={triggerRef}
+            type="button"
+            role="combobox"
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            aria-controls={open ? listId : undefined}
+            aria-label={label}
+            disabled={disabled}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault()
+                handleOpenChange(true)
+              }
+            }}
+            className={cn(
+              controlClass,
+              "flex h-9 items-center pr-9 pl-3 text-left pointer-coarse:min-h-11",
+              clearable && selected && !disabled && "pr-15"
             )}
-            <ChevronsUpDown className="h-3.5 w-3.5 opacity-50" />
-          </div>
-        </Button>
-      </PopoverTrigger>
+            {...control}
+          >
+            <span
+              className={cn(
+                "min-w-0 flex-1 truncate",
+                !selected && "text-subtle-foreground"
+              )}
+            >
+              {selected?.label ?? placeholder}
+            </span>
+          </button>
+        </PopoverTrigger>
+        <ChevronsUpDown
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        {clearable && selected && !disabled && (
+          <button
+            type="button"
+            aria-label={`Clear ${selected.label}`}
+            onClick={() => {
+              onChange("")
+              triggerRef.current?.focus()
+            }}
+            className="absolute inset-y-0 right-8 flex w-7 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+          >
+            <X aria-hidden className="size-4" />
+          </button>
+        )}
+      </div>
 
       <PopoverContent
+        aria-label={label ?? searchPlaceholder}
         className={cn(
-          "w-[260px] border border-border bg-popover p-0 text-popover-foreground shadow-lg",
+          "flex w-(--radix-popover-trigger-width) min-w-60 flex-col p-1",
           contentClassName
         )}
-        align="start"
-        onWheel={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-col">
-          {/* Search Header */}
-          <div className="flex shrink-0 items-center border-b border-border px-3 py-2">
-            <Search className="mr-2 h-3.5 w-3.5 shrink-0 opacity-50" />
-            <input
-              type="text"
-              placeholder={searchPlaceholder}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="p-0.5 opacity-50 hover:opacity-100"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-          </div>
-
-          {/* Options Container */}
-          {filteredOptions.length === 0 ? (
-            <div className="py-6 text-center text-xs text-muted-foreground">
-              {isLoading ? "Searching…" : emptyMessage}
-            </div>
-          ) : (
-            <div
-              ref={setScrollElement}
-              style={{
-                height: `${containerHeight}px`,
-                maxHeight: `${maxHeight}px`,
-              }}
-              className="custom-scrollbar relative overflow-y-auto overscroll-contain p-1"
-            >
+        <SearchInput
+          value={query}
+          onValueChange={search}
+          placeholder={searchPlaceholder}
+          isLoading={isLoading}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded
+          aria-controls={listId}
+          aria-activedescendant={
+            visible.length > 0 ? `${listId}-${active}` : undefined
+          }
+          onKeyDown={handleKeyDown}
+          containerClassName="mb-1"
+          className="border-transparent bg-muted hover:border-transparent focus-visible:outline-none"
+        />
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={label ?? searchPlaceholder}
+          // Inside a dialog the page's scroll lock would swallow these.
+          onWheel={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
+          className="max-h-72 overflow-y-auto overscroll-contain"
+        >
+          {visible.map((option, index) => {
+            const isSelected = option.value === value
+            return (
               <div
-                style={{
-                  height: `${totalContentHeight}px`,
-                  width: "100%",
-                  position: "relative",
-                }}
+                key={option.value}
+                id={`${listId}-${index}`}
+                role="option"
+                aria-selected={isSelected}
+                aria-disabled={option.disabled || undefined}
+                // Keeps focus in the search box.
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseMove={() =>
+                  !option.disabled && index !== active && setActive(index)
+                }
+                onClick={() => pick(option)}
+                className={cn(
+                  "flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-sm pointer-coarse:min-h-11",
+                  index === active && "bg-accent",
+                  option.disabled && "cursor-not-allowed opacity-50"
+                )}
               >
-                {virtualItems.map((virtualRow) => {
-                  const option = filteredOptions[virtualRow.index]
-                  if (!option) return null
-                  const isSelected = option.value === value
-
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      disabled={option.disabled}
-                      style={{
-                        position: "absolute",
-                        top: 0,
-                        left: 0,
-                        width: "100%",
-                        height: `${virtualRow.size}px`,
-                        transform: `translateY(${virtualRow.start}px)`,
-                      }}
-                      onClick={() => {
-                        onChange(option.value)
-                        setOpen(false)
-                        setSearchQuery("")
-                      }}
-                      className={cn(
-                        "flex cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition-colors outline-none hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50",
-                        isSelected &&
-                          "bg-accent/80 font-semibold text-accent-foreground"
-                      )}
-                    >
-                      <div className="flex min-w-0 flex-col pr-2">
-                        <HighlightSearch
-                          text={option.label}
-                          query={searchQuery}
-                          className="truncate"
-                        />
-                        {option.description && (
-                          <HighlightSearch
-                            text={option.description}
-                            query={searchQuery}
-                            className="truncate text-[10px] text-muted-foreground"
-                          />
-                        )}
-                      </div>
-                      {isSelected && (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
-                      )}
-                    </button>
-                  )
-                })}
+                <span className="flex min-w-0 flex-col">
+                  <HighlightSearch
+                    text={option.label}
+                    query={query}
+                    className="truncate"
+                  />
+                  {option.description && (
+                    <HighlightSearch
+                      text={option.description}
+                      query={query}
+                      className="truncate text-xs text-muted-foreground"
+                    />
+                  )}
+                </span>
+                {isSelected && (
+                  <Check
+                    aria-hidden
+                    className="size-4 shrink-0 text-primary-text"
+                  />
+                )}
               </div>
-            </div>
-          )}
+            )
+          })}
         </div>
+        {visible.length === 0 && (
+          <p
+            role="status"
+            className="px-2.5 py-6 text-center text-sm text-muted-foreground"
+          >
+            {isLoading ? "Searching…" : emptyMessage}
+          </p>
+        )}
       </PopoverContent>
     </Popover>
   )
