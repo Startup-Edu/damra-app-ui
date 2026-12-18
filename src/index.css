@@ -7,7 +7,7 @@
 
 /* Stories and docs must not add classes to the production CSS. */
 @source not "./**/*.stories.tsx";
-@source not "./**/*.mdx";
+@source not "./docs";
 
 @font-face {
   font-family: "Inter Khmer Looped";

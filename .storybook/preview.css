@@ -1,0 +1,10 @@
+/* The app's styles, plus the classes only docs and stories use. */
+@import "../src/index.css";
+
+@source "../src/docs";
+@source "../src/components/ui/**/*.stories.tsx";
+
+/* Tailwind's reset removes the numbers that Storybook expects to be there. */
+.sbdocs-content ol:not([class]) {
+  list-style: decimal;
+}

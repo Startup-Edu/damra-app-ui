@@ -1,0 +1,58 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Foundations/Spacing and layout" />
+
+# Spacing and layout
+
+Space does the work that borders did: things that belong together sit close, and
+groups sit apart.
+
+## Spacing
+
+Steps of 4px, from Tailwind's scale.
+
+| Gap  | Class       | Between                                |
+| ---- | ----------- | -------------------------------------- |
+| 6px  | `gap-1.5`   | A label and its control                |
+| 8px  | `gap-2`     | Buttons, an icon and its text          |
+| 12px | `gap-3`     | Stat tiles                             |
+| 16px | `gap-4`     | Form fields in a grid, cards on a page |
+| 20px | `space-y-5` | Rows of a form, sections of a page     |
+| 24px | `space-y-6` | Groups inside a sheet                  |
+
+## Control sizes
+
+| Size      | Height | Use                       |
+| --------- | ------ | ------------------------- |
+| `default` | 36px   | Almost everything         |
+| `sm`      | 32px   | Inside a card or an alert |
+| `xs`      | 28px   | Inside another control    |
+
+On touch screens every control grows to at least 44px, and inputs use 16px text so
+phones don't zoom in.
+
+## Screen sizes
+
+| Name  | From   | What changes                                                                      |
+| ----- | ------ | --------------------------------------------------------------------------------- |
+| Phone | 0      | One column. Tables become cards, filters move to a sheet, dialogs fill the screen |
+| `sm`  | 640px  | Form fields go side by side                                                       |
+| `md`  | 768px  | Tables are tables, filters are inline                                             |
+| `lg`  | 1024px | The sidebar stays open                                                            |
+
+Start with the phone and add `sm:`, `md:` and `lg:` for more room. `FieldGroup`,
+`StatGrid`, `PageHeader`, `DataTable` and `TableToolbar` already do this.
+
+A page never scrolls sideways. If something is wide by nature, let that one thing
+scroll.
+
+## Corners
+
+| Class          | Use                       |
+| -------------- | ------------------------- |
+| `rounded-xs`   | Checkboxes                |
+| `rounded-sm`   | Small buttons, menu items |
+| `rounded-md`   | Buttons, inputs           |
+| `rounded-lg`   | Cards, menus              |
+| `rounded-xl`   | Dialogs                   |
+| `rounded-full` | Badges, avatars, switches |

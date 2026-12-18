@@ -1,0 +1,24 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+import { Starter } from "../blocks"
+import * as Examples from "../patterns.stories"
+import code from "../examples/SettingsPage.tsx?raw"
+
+<Meta title="Patterns/Settings form" />
+
+# Settings form
+
+For settings that stay on the page instead of opening in a dialog.
+
+<Canvas of={Examples.Settings} sourceState="none" />
+
+## Rules
+
+- **One card per topic**, each with its own Save. People should know exactly what they are saving.
+- Save is off until something changes. Then "Undo changes" appears next to it.
+- Keep the form narrow (`max-w-2xl`). Wide inputs are hard to scan.
+- Say what a setting does in its hint, with the unit: "Coins that players get when a contest ends."
+- Here errors may show while people type, because the values were valid to begin with.
+
+## Starter
+
+<Starter code={code} />

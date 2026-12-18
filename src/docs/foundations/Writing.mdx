@@ -1,0 +1,35 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Foundations/Writing" />
+
+# Writing
+
+Plain, short and specific. Write for people who read English as a second language.
+
+| Where         | Write                                                       | Not                                   |
+| ------------- | ----------------------------------------------------------- | ------------------------------------- |
+| Button        | Add school                                                  | Submit, OK, Add New School            |
+| Page title    | Student verification                                        | Manage Student Verifications          |
+| Dialog title  | Delete this school?                                         | Confirm, Are you sure?                |
+| Dialog text   | Net Yang High School will be removed. This can't be undone. | This action is irreversible!          |
+| Field label   | Contact number                                              | Please enter contact number           |
+| Field error   | Enter the English name.                                     | Invalid input                         |
+| Success toast | School added                                                | School has been created successfully! |
+| Empty list    | No schools yet                                              | No data                               |
+
+## Rules
+
+- **Buttons start with a verb** and say what will happen. The button in a dialog repeats the verb in its title.
+- **Errors say how to fix it.** Leave out "please", "sorry" and "oops".
+- **Same thing, same word.** Add, edit, delete. Not create, modify and remove.
+- **Sentence case**, no exclamation marks, and no full stop on labels, buttons and titles.
+- **Placeholders are examples** ("Sisowath High School"). Anything people must know goes in the hint, because a placeholder disappears.
+
+## Numbers and dates
+
+| What          | Looks like         | With                                 |
+| ------------- | ------------------ | ------------------------------------ |
+| Date and time | 18 Dec 2026, 09:12 | `formatDateTime()` in `lib/datetime` |
+| Duration      | 24:30              | `formatDuration()` in `lib/datetime` |
+| Large number  | 12,400             | `toLocaleString("en-US")`            |
+| Nothing there | —                  | `DescriptionItem` does this          |

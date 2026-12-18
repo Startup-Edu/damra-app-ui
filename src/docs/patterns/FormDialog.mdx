@@ -1,0 +1,52 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+import { Starter } from "../blocks"
+import * as Examples from "../patterns.stories"
+import * as FormDialogStories from "../../components/ui/shared/FormDialog.stories"
+import code from "../examples/FormDialogExample.tsx?raw"
+
+<Meta title="Patterns/Form dialog" />
+
+# Form dialog
+
+For adding or editing a record with up to about ten fields. Use a page when there
+are more, or when people need to look something up while they fill it in.
+
+Press "Add grade" to open it.
+
+<Canvas of={Examples.List} sourceState="none" />
+
+## Sizes
+
+| Size | Width | Use                                         |
+| ---- | ----- | ------------------------------------------- |
+| `sm` | 440px | One or two fields                           |
+| `md` | 560px | The default                                 |
+| `lg` | 720px | Two columns with long content, or a picture |
+| `xl` | 960px | Picking from a large list                   |
+
+Phones always get the full screen.
+
+## Fields
+
+- One `Field` per control. It connects the label, hint and error.
+- Mark fields that are **required**. If nearly all of them are, write "(optional)" on the others instead.
+- `FieldGroup` puts short, related fields side by side. Long ones take the full width.
+- A `Switch` takes effect as a setting, with `orientation="horizontal"`. A `Checkbox` agrees to something or picks several.
+- Up to seven choices: `Select`. More: `SearchableSelect`.
+
+## Errors
+
+- Check when the form is sent, not while people type. Clear a field's error when they change it.
+- `FormDialog` turns off the browser's own checks, so check emails and links with `isValid()` from `lib/validation`.
+- When the API refuses something, `fieldErrors(error)` from `api/client` gives its messages by field. Show the rest in the `error` prop.
+
+<Canvas of={FormDialogStories.InvalidSubmit} sourceState="none" />
+
+## Closing
+
+Pass `isDirty`, and closing with unsaved changes asks first. Pass `isPending`, and
+everything locks while it saves.
+
+## Starter
+
+<Starter code={code} />

@@ -10,7 +10,8 @@ import {
 import { ThemeProvider, useTheme } from "../src/components/theme-provider"
 import { Toaster } from "../src/components/ui/sonner"
 import { TooltipProvider } from "../src/components/ui/tooltip"
-import "../src/index.css"
+import { ThemedDocs } from "./docs-container"
+import "./preview.css"
 
 /** Just enough router for components that render links. */
 const router = createRouter({
@@ -64,6 +65,7 @@ const preview: Preview = {
   initialGlobals: { theme: import.meta.env.STORYBOOK_THEME ?? "light" },
   parameters: {
     a11y: { test: "error" },
+    docs: { container: ThemedDocs },
     backgrounds: { disable: true },
     controls: { expanded: true },
     viewport: {

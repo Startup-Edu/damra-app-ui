@@ -1,0 +1,79 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+import { OnPage } from "../blocks"
+
+<Meta title="Foundations/Typography" />
+
+# Typography
+
+One family, **Inter Khmer Looped**, for Khmer and English. Line heights are taller
+than usual because Khmer stacks letters above and below the line.
+
+## Sizes
+
+<OnPage>
+  <div className="space-y-5">
+    <div>
+      <p className="text-2xl font-semibold">
+        Student verification · ផ្ទៀងផ្ទាត់សិស្ស
+      </p>
+      <p className="text-xs text-muted-foreground">
+        text-2xl font-semibold · 28/40 · page title
+      </p>
+    </div>
+    <div>
+      <p className="text-xl font-semibold">1,204 · ១,២០៤</p>
+      <p className="text-xs text-muted-foreground">
+        text-xl font-semibold · 22/32 · a key number
+      </p>
+    </div>
+    <div>
+      <p className="text-lg font-semibold">Add school · បន្ថែមសាលា</p>
+      <p className="text-xs text-muted-foreground">
+        text-lg font-semibold · 18/28 · dialog title
+      </p>
+    </div>
+    <div>
+      <p className="text-base font-semibold">
+        Contest rewards · រង្វាន់ការប្រកួត
+      </p>
+      <p className="text-xs text-muted-foreground">
+        text-base font-semibold · 16/26 · card title
+      </p>
+    </div>
+    <div>
+      <p className="text-sm">
+        Preah Sisowath High School · វិទ្យាល័យព្រះស៊ីសុវត្ថិ
+      </p>
+      <p className="text-xs text-muted-foreground">
+        text-sm · 14/22 · everything else: tables, forms, buttons, body
+      </p>
+    </div>
+    <div>
+      <p className="text-xs">18 Dec 2026, 09:12 · ១៨ ធ្នូ ២០២៦</p>
+      <p className="text-xs text-muted-foreground">
+        text-xs · 12/18 · badges, hints, table headers, second lines
+      </p>
+    </div>
+  </div>
+</OnPage>
+
+Nothing is smaller than 12px. `text-[10px]` and other pixel sizes aren't allowed.
+
+## Weight
+
+| Class           | Use                                |
+| --------------- | ---------------------------------- |
+| `font-normal`   | Body text and table cells          |
+| `font-medium`   | Labels, buttons, the name in a row |
+| `font-semibold` | Titles and key numbers             |
+
+No bold (700) or heavier. On screen at these sizes it shouts.
+
+## Rules
+
+- **Sentence case** for everything: "Add school", not "Add School" or "ADD SCHOOL".
+- **No letter spacing and no uppercase.** Khmer has neither.
+- **Numbers that line up** get `tabular-nums`. Right-aligned table columns have it already.
+- **Let text wrap.** Cut it off (`truncate`) only when the full text is one click away.
+- **Long paragraphs** stop at `max-w-prose`.
+- Give Khmer content `lang="km"` when it's more than a name, so screen readers switch voice.
