@@ -53,9 +53,6 @@ export function useCreateLearningPathMutation() {
         queryClient.invalidateQueries({ queryKey: ["learning-paths"] })
       }
     },
-    onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || "Failed to create learning path")
-    },
   })
 }
 
@@ -70,9 +67,6 @@ export function useUpdateLearningPathMutation() {
         queryClient.invalidateQueries({ queryKey: ["learning-paths"] })
         queryClient.invalidateQueries({ queryKey: ["learning-path", id] })
       }
-    },
-    onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || "Failed to update learning path")
     },
   })
 }
@@ -101,13 +95,9 @@ export function useSyncQuizPackagesMutation() {
       superAdminLearningPathService.syncQuizPackages(id, packageIds),
     onSuccess: (res, { id }) => {
       if (res.success) {
-        toast.success("Attached quiz packages updated successfully")
         queryClient.invalidateQueries({ queryKey: ["learning-paths"] })
         queryClient.invalidateQueries({ queryKey: ["learning-path", id] })
       }
-    },
-    onError: (error: Error) => {
-      toast.error(error?.message || "Failed to sync quiz packages")
     },
   })
 }

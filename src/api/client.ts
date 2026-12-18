@@ -65,7 +65,10 @@ type ErrorBody = {
 function issueText(issue?: Issue): string {
   if (!issue?.message) return ""
   const path = Array.isArray(issue.path) ? issue.path.join(".") : issue.path
-  return path ? `${path}: ${issue.message}` : issue.message
+  // "id" and "field" name nothing a person can see on the screen.
+  return path && path !== "id" && path !== "field"
+    ? `${path}: ${issue.message}`
+    : issue.message
 }
 
 /** Every issue in an error body, wherever the API put it. */

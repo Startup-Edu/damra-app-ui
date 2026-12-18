@@ -1,35 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { requirePermission } from "@/lib/route-guards"
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { PageHeader } from "@/components/ui/page-header"
-import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table"
+import { toast } from "sonner"
 import { Plus } from "lucide-react"
+import { requirePermission } from "@/lib/route-guards"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { PageHeader } from "@/components/ui/page-header"
 import { ActionButton } from "@/components/ui/action-button"
 import {
+  ActiveBadge,
   ConfirmationModal,
-  EmptyStateRow,
+  DataTable,
   TableToolbar,
-  DataTablePagination,
+  type DataTableColumn,
 } from "@/components/ui/shared"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import {
-  useQuestionTypesQuery,
   useDeleteQuestionTypeMutation,
+  useQuestionTypesQuery,
 } from "./_hooks/useQuestiontype"
-import type { QuestionTypeConfigItem as QuestionTypeItem } from "./_types/questiontype.types"
 import { QuestiontypeDialog } from "./_components/QuestiontypeDialog"
-import { toast } from "sonner"
+import type { QuestionTypeConfigItem } from "./_types/questiontype.types"
 
 export const Route = createFileRoute(
   "/_domain/dashboard/_questiontype/question-types"
@@ -38,271 +30,160 @@ export const Route = createFileRoute(
   component: QuestionTypesPage,
 })
 
+const PAGE_SIZE = 10
+
 function QuestionTypesPage() {
   const [page, setPage] = useState(1)
-  const [limit] = useState(10)
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
-
-  // Dialog triggers
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [activeQuestiontype, setActiveQuestiontype] =
-    useState<QuestionTypeItem | null>(null)
+  const [editing, setEditing] = useState<QuestionTypeConfigItem | null>(null)
+  const [toDelete, setToDelete] = useState<QuestionTypeConfigItem | null>(null)
 
-  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
-  const [questiontypeToDelete, setQuestiontypeToDelete] =
-    useState<QuestionTypeItem | null>(null)
-
-  // Fetch question types
   const { data, isLoading, isFetching, isError, refetch } =
-    useQuestionTypesQuery(page, limit, debouncedSearch)
+    useQuestionTypesQuery(page, PAGE_SIZE, debouncedSearch)
   const deleteMutation = useDeleteQuestionTypeMutation()
 
-  const questionTypes = data?.data || []
-  const totalElements = data?.total_elements || 0
-  const totalPages = data?.total_pages || 1
-
-  const handleAdd = () => {
-    setActiveQuestiontype(null)
+  const openDialog = (type: QuestionTypeConfigItem | null) => {
+    setEditing(type)
     setDialogOpen(true)
   }
-
-  const handleEdit = (qt: QuestionTypeItem) => {
-    setActiveQuestiontype(qt)
-    setDialogOpen(true)
+  const changeSearch = (value: string) => {
+    setSearch(value)
+    setPage(1)
   }
 
-  const handleDeleteTrigger = (qt: QuestionTypeItem) => {
-    setQuestiontypeToDelete(qt)
-    setDeleteAlertOpen(true)
-  }
-
-  const handleDeleteConfirm = () => {
-    if (questiontypeToDelete) {
-      deleteMutation.mutate(questiontypeToDelete.id, {
-        onSuccess: () => {
-          setDeleteAlertOpen(false)
-          setQuestiontypeToDelete(null)
-        },
-      })
-    }
-  }
+  const columns: DataTableColumn<QuestionTypeConfigItem>[] = [
+    {
+      id: "type",
+      header: "Question type",
+      cell: (q) => (
+        <>
+          <div className="font-medium">{q.name_en}</div>
+          <div className="text-xs font-normal text-muted-foreground">
+            {q.name_kh}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "code",
+      header: "Code",
+      cell: (q) => <Badge>{q.code}</Badge>,
+    },
+    {
+      id: "description",
+      header: "Description",
+      mobile: "hidden",
+      cellClassName: "max-w-72 truncate text-muted-foreground",
+      cell: (q) => q.description_en || "—",
+    },
+    {
+      id: "order",
+      header: "Sort order",
+      align: "right",
+      cell: (q) => q.sort_order,
+    },
+    {
+      id: "status",
+      header: "Status",
+      cell: (q) => <ActiveBadge active={q.is_active} />,
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: (q) => (
+        <div className="flex justify-end gap-1">
+          <ActionButton
+            actionType="edit"
+            tooltip="Edit question type"
+            onClick={() => openDialog(q)}
+          />
+          <ActionButton
+            actionType="delete"
+            tooltip="Delete question type"
+            onClick={() => setToDelete(q)}
+          />
+        </div>
+      ),
+    },
+  ]
 
   return (
-    <div className="animate-fade-in">
-      {/* Page Header */}
+    <>
       <PageHeader
-        title="Question Types"
-        description="Manage the configuration of study question formats, translation labels, and order sequences."
+        title="Question types"
+        description="The kinds of question teachers can write, such as multiple choice or matching."
       >
-        <Button onClick={handleAdd}>
-          <Plus className="mr-1.5 size-4" /> Add Type
+        <Button onClick={() => openDialog(null)}>
+          <Plus /> Add question type
         </Button>
       </PageHeader>
 
-      {/* Main Content Card */}
-      <Card className="py-0">
-        {/* Toolbar */}
+      <Card>
         <TableToolbar
-          searchPlaceholder="Search question types by code or name..."
+          searchPlaceholder="Search code or name"
           searchValue={search}
-          onSearchChange={(val) => {
-            setSearch(val)
-            setPage(1)
-          }}
-          onRefresh={() => {
-            refetch().then(() => {
-              toast.success("Question types list refreshed successfully")
-            })
-          }}
+          onSearchChange={changeSearch}
+          onRefresh={() =>
+            refetch().then(() => toast.success("Question types refreshed"))
+          }
           isRefreshing={isFetching}
         />
-
-        <CardContent className="p-0">
-          <div className="relative w-full overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[120px]">Code</TableHead>
-                  <TableHead>English Name</TableHead>
-                  <TableHead>Khmer Name</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Sort Order</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="w-[120px] text-right">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {isLoading ? (
-                  // Loading Skeletons
-                  Array.from({ length: 5 }).map((_, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell className="pl-6">
-                        <Skeleton className="h-4 w-12" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-32" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-32" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-40" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-8" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-5 w-14 rounded-full" />
-                      </TableCell>
-                      <TableCell className="pr-6">
-                        <div className="flex justify-end gap-2">
-                          <Skeleton className="size-8 rounded-md" />
-                          <Skeleton className="size-8 rounded-md" />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : isError ? (
-                  <EmptyStateRow
-                    colSpan={7}
-                    variant="error"
-                    onAction={() => refetch()}
-                  />
-                ) : questionTypes.length === 0 ? (
-                  debouncedSearch ? (
-                    <EmptyStateRow
-                      colSpan={7}
-                      variant="search"
-                      searchQuery={debouncedSearch}
-                      onClear={() => {
-                        setSearch("")
-                        setPage(1)
-                      }}
-                    />
-                  ) : (
-                    <EmptyStateRow
-                      colSpan={7}
-                      variant="empty"
-                      title="No question types configured"
-                      description="Configure your question types and validation schemas."
-                      actionLabel="Add Question Type"
-                      actionIcon={Plus}
-                      onAction={() => {
-                        setActiveQuestiontype(null)
-                        setDialogOpen(true)
-                      }}
-                    />
-                  )
-                ) : (
-                  // Data List
-                  questionTypes.map((qt) => (
-                    <TableRow key={qt.id}>
-                      {/* Code */}
-                      <TableCell>
-                        <Badge
-                          variant="outline"
-                          className="font-mono text-xs font-semibold uppercase"
-                        >
-                          {qt.code}
-                        </Badge>
-                      </TableCell>
-
-                      {/* English Name */}
-                      <TableCell className="text-xs font-medium">
-                        {qt.name_en}
-                      </TableCell>
-
-                      {/* Khmer Name */}
-                      <TableCell className="text-xs text-muted-foreground">
-                        {qt.name_kh}
-                      </TableCell>
-
-                      {/* Description */}
-                      <TableCell className="max-w-[200px] truncate text-xs text-muted-foreground">
-                        {qt.description_en || <span>-</span>}
-                      </TableCell>
-
-                      {/* Sort Order */}
-                      <TableCell className="text-xs font-medium">
-                        {qt.sort_order}
-                      </TableCell>
-
-                      {/* Status Column */}
-                      <TableCell>
-                        {qt.is_active ? (
-                          <Badge variant="success">Active</Badge>
-                        ) : (
-                          <Badge variant="destructive">Inactive</Badge>
-                        )}
-                      </TableCell>
-
-                      {/* Actions Column */}
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <ActionButton
-                            actionType="edit"
-                            tooltip="Edit Type"
-                            onClick={() => handleEdit(qt)}
-                          />
-                          <ActionButton
-                            actionType="delete"
-                            tooltip="Delete Type"
-                            onClick={() => handleDeleteTrigger(qt)}
-                          />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Pagination Footer */}
-          {!isLoading && !isError && questionTypes.length > 0 && (
-            <DataTablePagination
-              currentPage={page}
-              totalPages={totalPages}
-              totalElements={totalElements}
-              pageSize={limit}
-              onPageChange={setPage}
-              itemLabel="question types"
-            />
-          )}
-        </CardContent>
+        <DataTable
+          columns={columns}
+          rows={data?.data ?? []}
+          getRowId={(q) => q.id}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => refetch()}
+          searchQuery={debouncedSearch || undefined}
+          onClearSearch={() => changeSearch("")}
+          empty={{
+            title: "No question types yet",
+            description: "Add one before anyone can write questions.",
+            actionLabel: "Add question type",
+            onAction: () => openDialog(null),
+          }}
+          pagination={{
+            page,
+            totalPages: data?.total_pages ?? 1,
+            totalElements: data?.total_elements ?? 0,
+            pageSize: PAGE_SIZE,
+            onPageChange: setPage,
+            itemLabel: "question types",
+          }}
+        />
       </Card>
 
-      {/* Question Type Create/Edit Dialog Form */}
       <QuestiontypeDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        questiontype={activeQuestiontype}
+        questiontype={editing}
       />
 
-      {/* Question Type Delete Confirmation Dialog */}
       <ConfirmationModal
         variant="destructive"
         title="Delete this question type?"
-        open={deleteAlertOpen}
-        onOpenChange={setDeleteAlertOpen}
+        open={!!toDelete}
+        onOpenChange={(open) => !open && setToDelete(null)}
         description={
           <>
-            This will permanently delete the question type{" "}
-            <span className="font-semibold text-destructive">
-              "{questiontypeToDelete?.name_en}"
+            <span className="font-medium text-foreground">
+              {toDelete?.name_en} ({toDelete?.code})
             </span>{" "}
-            ({questiontypeToDelete?.code}). All questions of this type will be
-            affected. This operation cannot be undone.
+            will be deleted for good. This affects every question of this type.
           </>
         }
-        onConfirm={handleDeleteConfirm}
+        onConfirm={() =>
+          toDelete &&
+          deleteMutation.mutate(toDelete.id, {
+            onSuccess: () => setToDelete(null),
+          })
+        }
         isPending={deleteMutation.isPending}
-        confirmText="Delete Type"
+        confirmText="Delete question type"
       />
-    </div>
+    </>
   )
 }

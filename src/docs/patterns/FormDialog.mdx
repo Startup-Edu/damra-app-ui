@@ -37,8 +37,8 @@ Phones always get the full screen.
 ## Errors
 
 - Check when the form is sent, not while people type. Clear a field's error when they change it.
-- `FormDialog` turns off the browser's own checks, so check emails and links with `isValid()` from `lib/validation`.
-- When the API refuses something, `fieldErrors(error)` from `api/client` gives its messages by field. Show the rest in the `error` prop.
+- `useFormDraft()` from `hooks/use-form-draft` keeps the values, the errors and whether anything changed. Its `onError` puts the API's messages under the right field, and the rest in `serverError`.
+- `FormDialog` turns off the browser's own checks, so check emails and links with `isValid()`, and numbers with `numberError()`, from `lib/validation`.
 
 <Canvas of={FormDialogStories.InvalidSubmit} sourceState="none" />
 

@@ -29,8 +29,5 @@ export function useSyncGradeCategoriesMutation() {
         })
       }
     },
-    onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || "Failed to update grade categories mapping")
-    },
   })
 }

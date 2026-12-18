@@ -1,376 +1,229 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { requirePermission } from "@/lib/route-guards"
 import { useState } from "react"
+import { toast } from "sonner"
+import { Folder, Plus, Tag } from "lucide-react"
+import { requirePermission } from "@/lib/route-guards"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Card } from "@/components/ui/card"
 import { PageHeader } from "@/components/ui/page-header"
-import { Skeleton } from "@/components/ui/skeleton"
+import { ActionButton } from "@/components/ui/action-button"
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table"
-import {
+  ActiveBadge,
   ConfirmationModal,
-  EmptyStateRow,
+  DataTable,
   TableToolbar,
-  DataTablePagination,
+  type DataTableColumn,
 } from "@/components/ui/shared"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import { Plus, Folder, Tag } from "lucide-react"
-import { ActionButton } from "@/components/ui/action-button"
 import {
   useCategoriesQuery,
   useDeleteCategoryMutation,
 } from "./_hooks/useCategory"
-import type { CategoryItem } from "./_types/category.types"
 import { CategoryDialog } from "./_components/CategoryDialog"
-import { toast } from "sonner"
+import type { CategoryItem } from "./_types/category.types"
 
 export const Route = createFileRoute("/_domain/dashboard/_category/category")({
   beforeLoad: requirePermission("read:categories"),
   component: CategoriesPage,
 })
 
-function CategoryIconCell({
-  iconUrl,
-  name,
-  isSub,
-}: {
-  iconUrl?: string | null
-  name: string
-  isSub?: boolean
-}) {
-  const [hasError, setHasError] = useState(false)
+const PAGE_SIZE = 10
 
-  if (iconUrl && !hasError) {
-    return (
-      <img
-        src={iconUrl}
-        alt={name}
-        className="size-5 object-contain"
-        onError={() => setHasError(true)}
-      />
-    )
-  }
-
-  return isSub ? (
-    <Tag className="size-4 text-emerald-500" />
-  ) : (
-    <Folder className="size-4 fill-blue-500/10 text-blue-500" />
+function CategoryIcon({ category }: { category: CategoryItem }) {
+  const [broken, setBroken] = useState(false)
+  const Fallback = category.parent_id ? Tag : Folder
+  return (
+    <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
+      {category.icon_url && !broken ? (
+        <img
+          src={category.icon_url}
+          alt=""
+          className="size-5 object-contain"
+          onError={() => setBroken(true)}
+        />
+      ) : (
+        <Fallback className="size-4 text-muted-foreground" />
+      )}
+    </div>
   )
 }
 
 function CategoriesPage() {
   const [page, setPage] = useState(1)
-  const [limit] = useState(10)
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
-
-  // Dialog triggers
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [activeCategory, setActiveCategory] = useState<CategoryItem | null>(
-    null
-  )
+  const [editing, setEditing] = useState<CategoryItem | null>(null)
+  const [toDelete, setToDelete] = useState<CategoryItem | null>(null)
 
-  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
-  const [categoryToDelete, setCategoryToDelete] = useState<CategoryItem | null>(
-    null
-  )
-
-  // Fetch categories using React Query
   const { data, isLoading, isFetching, isError, refetch } = useCategoriesQuery(
     page,
-    limit,
+    PAGE_SIZE,
     debouncedSearch
   )
   const deleteMutation = useDeleteCategoryMutation()
 
-  const categories = data?.data || []
-  const totalElements = data?.total_elements || 0
-  const totalPages = data?.total_pages || 1
-
-  const handleAdd = () => {
-    setActiveCategory(null)
+  const openDialog = (category: CategoryItem | null) => {
+    setEditing(category)
     setDialogOpen(true)
   }
-
-  const handleEdit = (category: CategoryItem) => {
-    setActiveCategory(category)
-    setDialogOpen(true)
+  const changeSearch = (value: string) => {
+    setSearch(value)
+    setPage(1)
   }
 
-  const handleDeleteTrigger = (category: CategoryItem) => {
-    setCategoryToDelete(category)
-    setDeleteAlertOpen(true)
-  }
-
-  const handleDeleteConfirm = () => {
-    if (categoryToDelete) {
-      deleteMutation.mutate(categoryToDelete.id, {
-        onSuccess: () => {
-          setDeleteAlertOpen(false)
-          setCategoryToDelete(null)
-        },
-      })
-    }
-  }
+  const columns: DataTableColumn<CategoryItem>[] = [
+    {
+      id: "category",
+      header: "Category",
+      cell: (c) => (
+        <div className="flex items-center gap-3">
+          <CategoryIcon key={c.icon_url} category={c} />
+          <div className="min-w-0">
+            <div className="font-medium">{c.name_en}</div>
+            <div className="text-xs font-normal text-muted-foreground">
+              {c.name_kh}
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "description",
+      header: "Description",
+      mobile: "hidden",
+      cellClassName: "max-w-64 text-muted-foreground",
+      cell: (c) => (
+        <>
+          <div className="truncate">{c.description_en || "—"}</div>
+          {c.description_kh && (
+            <div className="truncate text-xs">{c.description_kh}</div>
+          )}
+        </>
+      ),
+    },
+    {
+      id: "parent",
+      header: "Parent",
+      cell: (c) =>
+        c.parent?.name_en ?? (
+          <span className="text-muted-foreground">Top level</span>
+        ),
+    },
+    {
+      id: "slug",
+      header: "Slug",
+      mobile: "hidden",
+      cellClassName: "max-w-48 truncate text-muted-foreground",
+      cell: (c) => c.slug,
+    },
+    {
+      id: "order",
+      header: "Sort order",
+      align: "right",
+      cell: (c) => c.sort_order,
+    },
+    {
+      id: "status",
+      header: "Status",
+      cell: (c) => <ActiveBadge active={c.is_active} />,
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: (c) => (
+        <div className="flex justify-end gap-1">
+          <ActionButton
+            actionType="edit"
+            tooltip="Edit category"
+            onClick={() => openDialog(c)}
+          />
+          <ActionButton
+            actionType="delete"
+            tooltip="Delete category"
+            onClick={() => setToDelete(c)}
+          />
+        </div>
+      ),
+    },
+  ]
 
   return (
-    <div className="animate-fade-in">
-      {/* Page Header */}
+    <>
       <PageHeader
         title="Categories"
-        description="Organize content and quizzes into structured, 2-level taxonomy configurations."
+        description="Subjects and topics that group questions, quiz packages and learning paths."
       >
-        <Button onClick={handleAdd}>
-          <Plus className="mr-1.5 size-4" /> Add Category
+        <Button onClick={() => openDialog(null)}>
+          <Plus /> Add category
         </Button>
       </PageHeader>
 
-      {/* Main Content Card */}
-      <Card className="py-0">
-        {/* Toolbar */}
+      <Card>
         <TableToolbar
-          searchPlaceholder="Search categories by English or Khmer name..."
+          searchPlaceholder="Search categories"
           searchValue={search}
-          onSearchChange={(val) => {
-            setSearch(val)
-            setPage(1)
-          }}
-          onRefresh={() => {
-            refetch().then(() => {
-              toast.success("Categories list refreshed successfully")
-            })
-          }}
+          onSearchChange={changeSearch}
+          onRefresh={() =>
+            refetch().then(() => toast.success("Categories refreshed"))
+          }
           isRefreshing={isFetching}
         />
-
-        <CardContent className="p-0">
-          <div className="relative w-full overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[80px]">Icon</TableHead>
-                  <TableHead>Category Name</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Slug</TableHead>
-                  <TableHead>Hierarchy</TableHead>
-                  <TableHead>Sort Order</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="w-[120px] text-right">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {isLoading ? (
-                  // Loading Skeletons
-                  Array.from({ length: 5 }).map((_, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell className="pl-6">
-                        <Skeleton className="size-8 rounded-md" />
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-1.5">
-                          <Skeleton className="h-4 w-32" />
-                          <Skeleton className="h-3.5 w-24" />
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-48" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-24" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-5 w-20 rounded-full" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-8" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-5 w-14 rounded-full" />
-                      </TableCell>
-                      <TableCell className="pr-6">
-                        <div className="flex justify-end gap-2">
-                          <Skeleton className="size-8 rounded-md" />
-                          <Skeleton className="size-8 rounded-md" />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : isError ? (
-                  <EmptyStateRow
-                    colSpan={8}
-                    variant="error"
-                    onAction={() => refetch()}
-                  />
-                ) : categories.length === 0 ? (
-                  debouncedSearch ? (
-                    <EmptyStateRow
-                      colSpan={8}
-                      variant="search"
-                      searchQuery={debouncedSearch}
-                      onClear={() => {
-                        setSearch("")
-                        setPage(1)
-                      }}
-                    />
-                  ) : (
-                    <EmptyStateRow
-                      colSpan={8}
-                      variant="empty"
-                      title="No categories created yet"
-                      description="Create your first quiz category to organize your question bank."
-                      actionLabel="Create Category"
-                      actionIcon={Plus}
-                      onAction={() => {
-                        setActiveCategory(null)
-                        setDialogOpen(true)
-                      }}
-                    />
-                  )
-                ) : (
-                  // Data List
-                  categories.map((cat) => (
-                    <TableRow key={cat.id}>
-                      {/* Icon Column */}
-                      <TableCell>
-                        <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted/40">
-                          <CategoryIconCell
-                            iconUrl={cat.icon_url}
-                            name={cat.name_en}
-                            isSub={Boolean(cat.parent_id)}
-                          />
-                        </div>
-                      </TableCell>
-
-                      {/* Name Column */}
-                      <TableCell>
-                        <div className="text-xs font-semibold">
-                          {cat.name_en}
-                        </div>
-                        <div className="text-[10px] font-medium text-muted-foreground">
-                          {cat.name_kh}
-                        </div>
-                      </TableCell>
-
-                      {/* Description Column */}
-                      <TableCell className="max-w-[200px] truncate text-xs text-muted-foreground">
-                        {cat.description_en || <span className="">-</span>}
-                        {cat.description_kh && (
-                          <div className="truncate text-[10px] font-medium text-muted-foreground">
-                            {cat.description_kh}
-                          </div>
-                        )}
-                      </TableCell>
-
-                      {/* Slug Column */}
-                      <TableCell className="font-mono text-xs text-muted-foreground">
-                        {cat.slug}
-                      </TableCell>
-
-                      {/* Hierarchy Level Column */}
-                      <TableCell>
-                        {cat.parent ? (
-                          <Badge
-                            variant="outline"
-                            className="rounded-sm border-emerald-500/10 bg-muted/40 px-2 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400"
-                          >
-                            Subcategory of {cat.parent.name_en}
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant="secondary"
-                            className="rounded-sm border-blue-500/10 bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-600 dark:bg-blue-950/30 dark:text-blue-400"
-                          >
-                            Root Category
-                          </Badge>
-                        )}
-                      </TableCell>
-
-                      {/* Sort Order Column */}
-                      <TableCell className="text-xs font-medium">
-                        {cat.sort_order}
-                      </TableCell>
-
-                      {/* Status Column */}
-                      <TableCell>
-                        {cat.is_active ? (
-                          <Badge variant="success">Active</Badge>
-                        ) : (
-                          <Badge variant="destructive">Inactive</Badge>
-                        )}
-                      </TableCell>
-
-                      {/* Actions Column */}
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <ActionButton
-                            actionType="edit"
-                            tooltip="Edit Category"
-                            onClick={() => handleEdit(cat)}
-                          />
-                          <ActionButton
-                            actionType="delete"
-                            tooltip="Delete Category"
-                            onClick={() => handleDeleteTrigger(cat)}
-                          />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Pagination Footer */}
-          {!isLoading && !isError && categories.length > 0 && (
-            <DataTablePagination
-              currentPage={page}
-              totalPages={totalPages}
-              totalElements={totalElements}
-              pageSize={limit}
-              onPageChange={setPage}
-              itemLabel="categories"
-            />
-          )}
-        </CardContent>
+        <DataTable
+          columns={columns}
+          rows={data?.data ?? []}
+          getRowId={(c) => c.id}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => refetch()}
+          searchQuery={debouncedSearch || undefined}
+          onClearSearch={() => changeSearch("")}
+          empty={{
+            title: "No categories yet",
+            description: "Add the first one to start grouping questions.",
+            actionLabel: "Add category",
+            onAction: () => openDialog(null),
+          }}
+          pagination={{
+            page,
+            totalPages: data?.total_pages ?? 1,
+            totalElements: data?.total_elements ?? 0,
+            pageSize: PAGE_SIZE,
+            onPageChange: setPage,
+            itemLabel: "categories",
+          }}
+        />
       </Card>
 
-      {/* Category Create/Edit Dialog Form */}
       <CategoryDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        category={activeCategory}
+        category={editing}
       />
 
-      {/* Category Delete Confirmation Dialog */}
       <ConfirmationModal
         variant="destructive"
         title="Delete this category?"
-        open={deleteAlertOpen}
-        onOpenChange={setDeleteAlertOpen}
+        open={!!toDelete}
+        onOpenChange={(open) => !open && setToDelete(null)}
         description={
           <>
-            This will permanently delete the category{" "}
-            <span className="font-semibold">"{categoryToDelete?.name_en}"</span>{" "}
-            ({categoryToDelete?.name_kh}). This category must not contain any
-            subcategories, levels, or questions. This operation cannot be
-            undone.
+            <span className="font-medium text-foreground">
+              {toDelete?.name_en}
+            </span>{" "}
+            will be deleted for good. Categories that still have subcategories,
+            learning paths or questions can't be deleted.
           </>
         }
-        onConfirm={handleDeleteConfirm}
+        onConfirm={() =>
+          toDelete &&
+          deleteMutation.mutate(toDelete.id, {
+            onSuccess: () => setToDelete(null),
+          })
+        }
         isPending={deleteMutation.isPending}
-        confirmText="Delete Category"
+        confirmText="Delete category"
       />
-    </div>
+    </>
   )
 }

@@ -33,9 +33,6 @@ export function useCreateGradeMutation() {
         queryClient.invalidateQueries({ queryKey: ["grades"] })
       }
     },
-    onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || "Failed to create grade")
-    },
   })
 }
 
@@ -49,9 +46,6 @@ export function useUpdateGradeMutation() {
         toast.success("Grade updated successfully")
         queryClient.invalidateQueries({ queryKey: ["grades"] })
       }
-    },
-    onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || "Failed to update grade")
     },
   })
 }

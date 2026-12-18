@@ -1,311 +1,195 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { requirePermission } from "@/lib/route-guards"
 import { useState } from "react"
+import { toast } from "sonner"
+import { FolderTree, Plus } from "lucide-react"
+import { requirePermission } from "@/lib/route-guards"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Card } from "@/components/ui/card"
 import { PageHeader } from "@/components/ui/page-header"
-import { Skeleton } from "@/components/ui/skeleton"
+import { ActionButton } from "@/components/ui/action-button"
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table"
-import {
+  ActiveBadge,
   ConfirmationModal,
-  EmptyStateRow,
+  DataTable,
   TableToolbar,
-  DataTablePagination,
+  type DataTableColumn,
 } from "@/components/ui/shared"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import { Plus } from "lucide-react"
-import { ActionButton } from "@/components/ui/action-button"
-import { useGradesQuery, useDeleteGradeMutation } from "./_hooks/useGrade"
-import type { GradeItem } from "./_types/grade.types"
-import { GradeDialog } from "./_components/GradeDialog"
+import { useDeleteGradeMutation, useGradesQuery } from "./_hooks/useGrade"
 import { GradeCategoriesDialog } from "./_components/GradeCategoriesDialog"
-import { toast } from "sonner"
+import { GradeDialog } from "./_components/GradeDialog"
+import type { GradeItem } from "./_types/grade.types"
 
 export const Route = createFileRoute("/_domain/dashboard/_grade/grade")({
   beforeLoad: requirePermission("read:grades"),
   component: GradesPage,
 })
 
+const PAGE_SIZE = 10
+
 function GradesPage() {
   const [page, setPage] = useState(1)
-  const [limit] = useState(10)
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
+  const [dialog, setDialog] = useState<"edit" | "categories" | null>(null)
+  const [active, setActive] = useState<GradeItem | null>(null)
+  const [toDelete, setToDelete] = useState<GradeItem | null>(null)
 
-  // Dialog triggers
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [activeGrade, setActiveGrade] = useState<GradeItem | null>(null)
-
-  const [categoriesDialogOpen, setCategoriesDialogOpen] = useState(false)
-  const [gradeForCategories, setGradeForCategories] =
-    useState<GradeItem | null>(null)
-
-  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
-  const [gradeToDelete, setGradeToDelete] = useState<GradeItem | null>(null)
-
-  // Fetch grades using React Query
   const { data, isLoading, isFetching, isError, refetch } = useGradesQuery(
     page,
-    limit,
+    PAGE_SIZE,
     debouncedSearch
   )
   const deleteMutation = useDeleteGradeMutation()
 
-  const grades = data?.data || []
-  const totalElements = data?.total_elements || 0
-  const totalPages = data?.total_pages || 1
-
-  const handleAdd = () => {
-    setActiveGrade(null)
-    setDialogOpen(true)
+  const openDialog = (next: "edit" | "categories", grade: GradeItem | null) => {
+    setActive(grade)
+    setDialog(next)
+  }
+  const closeDialog = (open: boolean) => !open && setDialog(null)
+  const changeSearch = (value: string) => {
+    setSearch(value)
+    setPage(1)
   }
 
-  const handleEdit = (grade: GradeItem) => {
-    setActiveGrade(grade)
-    setDialogOpen(true)
-  }
-
-  const handleManageCategories = (grade: GradeItem) => {
-    setGradeForCategories(grade)
-    setCategoriesDialogOpen(true)
-  }
-
-  const handleDeleteTrigger = (grade: GradeItem) => {
-    setGradeToDelete(grade)
-    setDeleteAlertOpen(true)
-  }
-
-  const handleDeleteConfirm = () => {
-    if (gradeToDelete) {
-      deleteMutation.mutate(gradeToDelete.id, {
-        onSuccess: () => {
-          setDeleteAlertOpen(false)
-          setGradeToDelete(null)
-        },
-      })
-    }
-  }
+  const columns: DataTableColumn<GradeItem>[] = [
+    {
+      id: "grade",
+      header: "Grade",
+      cell: (g) => (
+        <>
+          <div className="font-medium">{g.name_en}</div>
+          <div className="text-xs font-normal text-muted-foreground">
+            {g.name_kh}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "number",
+      header: "Grade number",
+      align: "right",
+      cell: (g) => g.grade_number,
+    },
+    {
+      id: "order",
+      header: "Sort order",
+      align: "right",
+      cell: (g) => g.sort_order,
+    },
+    {
+      id: "status",
+      header: "Status",
+      cell: (g) => <ActiveBadge active={g.is_active} />,
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: (g) => (
+        <div className="flex justify-end gap-1">
+          <ActionButton
+            actionType="info"
+            icon={FolderTree}
+            tooltip="Choose categories"
+            onClick={() => openDialog("categories", g)}
+          />
+          <ActionButton
+            actionType="edit"
+            tooltip="Edit grade"
+            onClick={() => openDialog("edit", g)}
+          />
+          <ActionButton
+            actionType="delete"
+            tooltip="Delete grade"
+            onClick={() => setToDelete(g)}
+          />
+        </div>
+      ),
+    },
+  ]
 
   return (
-    <div className="animate-fade-in">
-      {/* Page Header */}
+    <>
       <PageHeader
         title="Grades"
-        description="Manage educational grade levels, category mappings, sort ordering, and access structures."
+        description="School grades, and the categories each one can use."
       >
-        <Button onClick={handleAdd}>
-          <Plus className="mr-1.5 size-4" /> Add Grade
+        <Button onClick={() => openDialog("edit", null)}>
+          <Plus /> Add grade
         </Button>
       </PageHeader>
 
-      {/* Main Content Card */}
-      <Card className="py-0">
-        {/* Toolbar */}
+      <Card>
         <TableToolbar
-          searchPlaceholder="Search grades by English or Khmer name..."
+          searchPlaceholder="Search grades"
           searchValue={search}
-          onSearchChange={(val) => {
-            setSearch(val)
-            setPage(1)
-          }}
-          onRefresh={() => {
-            refetch().then(() => {
-              toast.success("Grades list refreshed successfully")
-            })
-          }}
+          onSearchChange={changeSearch}
+          onRefresh={() =>
+            refetch().then(() => toast.success("Grades refreshed"))
+          }
           isRefreshing={isFetching}
         />
-
-        <CardContent className="p-0">
-          <div className="relative w-full overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[120px]">Grade Number</TableHead>
-                  <TableHead>English Label</TableHead>
-                  <TableHead>Khmer Label</TableHead>
-                  <TableHead>Sort Order</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="w-[140px] text-right">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {isLoading ? (
-                  // Loading Skeletons
-                  Array.from({ length: 5 }).map((_, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell className="pl-6">
-                        <Skeleton className="h-4 w-12" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-32" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-32" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-8" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-5 w-14 rounded-full" />
-                      </TableCell>
-                      <TableCell className="pr-6">
-                        <div className="flex justify-end gap-2">
-                          <Skeleton className="size-8 rounded-md" />
-                          <Skeleton className="size-8 rounded-md" />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : isError ? (
-                  <EmptyStateRow
-                    colSpan={6}
-                    variant="error"
-                    onAction={() => refetch()}
-                  />
-                ) : grades.length === 0 ? (
-                  debouncedSearch ? (
-                    <EmptyStateRow
-                      colSpan={6}
-                      variant="search"
-                      searchQuery={debouncedSearch}
-                      onClear={() => {
-                        setSearch("")
-                        setPage(1)
-                      }}
-                    />
-                  ) : (
-                    <EmptyStateRow
-                      colSpan={6}
-                      variant="empty"
-                      title="No grades configured yet"
-                      description="Create your first school grade to group categories and learning paths."
-                      actionLabel="Create Grade"
-                      actionIcon={Plus}
-                      onAction={() => {
-                        setActiveGrade(null)
-                        setDialogOpen(true)
-                      }}
-                    />
-                  )
-                ) : (
-                  // Data List
-                  grades.map((g) => (
-                    <TableRow key={g.id}>
-                      {/* Grade Number */}
-                      <TableCell className="font-bold">
-                        {g.grade_number}
-                      </TableCell>
-
-                      {/* English Label */}
-                      <TableCell className="text-xs font-semibold">
-                        {g.name_en}
-                      </TableCell>
-
-                      {/* Khmer Label */}
-                      <TableCell className="text-xs text-muted-foreground">
-                        {g.name_kh}
-                      </TableCell>
-
-                      {/* Sort Order */}
-                      <TableCell className="text-xs font-medium">
-                        {g.sort_order}
-                      </TableCell>
-
-                      {/* Status Column */}
-                      <TableCell>
-                        {g.is_active ? (
-                          <Badge variant="success">Active</Badge>
-                        ) : (
-                          <Badge variant="destructive">Inactive</Badge>
-                        )}
-                      </TableCell>
-
-                      {/* Actions Column */}
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <ActionButton
-                            actionType="info"
-                            tooltip="Manage Categories"
-                            onClick={() => handleManageCategories(g)}
-                          />
-                          <ActionButton
-                            actionType="edit"
-                            tooltip="Edit Grade"
-                            onClick={() => handleEdit(g)}
-                          />
-                          <ActionButton
-                            actionType="delete"
-                            tooltip="Delete Grade"
-                            onClick={() => handleDeleteTrigger(g)}
-                          />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Pagination Footer */}
-          {!isLoading && !isError && grades.length > 0 && (
-            <DataTablePagination
-              currentPage={page}
-              totalPages={totalPages}
-              totalElements={totalElements}
-              pageSize={limit}
-              onPageChange={setPage}
-              itemLabel="grades"
-            />
-          )}
-        </CardContent>
+        <DataTable
+          columns={columns}
+          rows={data?.data ?? []}
+          getRowId={(g) => g.id}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => refetch()}
+          searchQuery={debouncedSearch || undefined}
+          onClearSearch={() => changeSearch("")}
+          empty={{
+            title: "No grades yet",
+            description:
+              "Add a grade to give it categories and learning paths.",
+            actionLabel: "Add grade",
+            onAction: () => openDialog("edit", null),
+          }}
+          pagination={{
+            page,
+            totalPages: data?.total_pages ?? 1,
+            totalElements: data?.total_elements ?? 0,
+            pageSize: PAGE_SIZE,
+            onPageChange: setPage,
+            itemLabel: "grades",
+          }}
+        />
       </Card>
 
-      {/* Grade Create/Edit Dialog Form */}
       <GradeDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        grade={activeGrade}
+        open={dialog === "edit"}
+        onOpenChange={closeDialog}
+        grade={active}
       />
-
-      {/* Grade Category Mapping Dialog */}
       <GradeCategoriesDialog
-        open={categoriesDialogOpen}
-        onOpenChange={setCategoriesDialogOpen}
-        grade={gradeForCategories}
+        open={dialog === "categories"}
+        onOpenChange={closeDialog}
+        grade={active}
       />
 
-      {/* Grade Delete Confirmation Dialog */}
       <ConfirmationModal
         variant="destructive"
         title="Delete this grade?"
-        open={deleteAlertOpen}
-        onOpenChange={setDeleteAlertOpen}
+        open={!!toDelete}
+        onOpenChange={(open) => !open && setToDelete(null)}
         description={
           <>
-            This will permanently delete the grade level{" "}
-            <span className="font-semibold text-destructive">
-              "{gradeToDelete?.name_en}" ({gradeToDelete?.name_kh})
-            </span>
-            . This operation cannot be undone.
+            <span className="font-medium text-foreground">
+              {toDelete?.name_en}
+            </span>{" "}
+            will be deleted for good. Grades that still have learning paths
+            can't be deleted.
           </>
         }
-        onConfirm={handleDeleteConfirm}
+        onConfirm={() =>
+          toDelete &&
+          deleteMutation.mutate(toDelete.id, {
+            onSuccess: () => setToDelete(null),
+          })
+        }
         isPending={deleteMutation.isPending}
-        confirmText="Delete Grade"
+        confirmText="Delete grade"
       />
-    </div>
+    </>
   )
 }

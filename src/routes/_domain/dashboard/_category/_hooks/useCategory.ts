@@ -46,9 +46,6 @@ export function useCreateCategoryMutation() {
         queryClient.invalidateQueries({ queryKey: ["categories"] })
       }
     },
-    onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || "Failed to create category")
-    },
   })
 }
 
@@ -62,9 +59,6 @@ export function useUpdateCategoryMutation() {
         toast.success("Category updated successfully")
         queryClient.invalidateQueries({ queryKey: ["categories"] })
       }
-    },
-    onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || "Failed to update category")
     },
   })
 }

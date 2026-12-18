@@ -54,9 +54,6 @@ export function useCreateQuizPackageMutation() {
         queryClient.invalidateQueries({ queryKey: ["quiz-packages"] })
       }
     },
-    onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || "Failed to create quiz package")
-    },
   })
 }
 
@@ -70,9 +67,6 @@ export function useUpdateQuizPackageMutation() {
         toast.success("Quiz package updated successfully")
         queryClient.invalidateQueries({ queryKey: ["quiz-packages"] })
       }
-    },
-    onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || "Failed to update quiz package")
     },
   })
 }
@@ -110,9 +104,6 @@ export function useSyncQuizPackageQuestionsMutation() {
         queryClient.invalidateQueries({ queryKey: ["quiz-packages"] })
         queryClient.invalidateQueries({ queryKey: ["quiz-package"] })
       }
-    },
-    onError: (error: Error) => {
-      toast.error(error?.message || "Failed to update questions")
     },
   })
 }

@@ -1,26 +1,16 @@
-import { useState, useMemo } from "react"
-import { useResetOnOpen } from "@/hooks/use-on-change"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogDescription,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
+import { Field, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { SearchableSelect } from "@/components/ui/shared"
+import { FormDialog, SearchableSelect } from "@/components/ui/shared"
+import { useFormDraft } from "@/hooks/use-form-draft"
+import { numberError } from "@/lib/validation"
+import { useCategoriesQuery } from "../../_category/_hooks/useCategory"
+import { SchoolSelect } from "../../_school/_components/SchoolSelect"
 import {
   useCreateQuizPackageMutation,
   useUpdateQuizPackageMutation,
 } from "../_hooks/useQuizpack"
-import { useCategoriesQuery } from "../../_category/_hooks/useCategory"
 import type { QuizPackageItem } from "../_types/quizpack.types"
-import { SchoolSelect } from "../../_school/_components/SchoolSelect"
-import { Loader2, AlertTriangle } from "lucide-react"
 
 interface QuizpackDialogProps {
   open: boolean
@@ -28,323 +18,161 @@ interface QuizpackDialogProps {
   quizpack: QuizPackageItem | null
 }
 
+const toDraft = (p: QuizPackageItem | null) => ({
+  title: p?.title ?? "",
+  description: p?.description ?? "",
+  categoryId: p?.category_id ?? "",
+  schoolId: p?.school_id ?? "",
+  isFree: p?.is_free ?? true,
+  priceCoins: p && !p.is_free ? String(p.price_coins) : "",
+  questionsPerSession: String(p?.questions_per_session ?? ""),
+  isActive: p?.is_active ?? true,
+})
+
+const validate = (draft: ReturnType<typeof toDraft>) => ({
+  title: draft.title.trim() ? undefined : "Enter a title.",
+  priceCoins: draft.isFree ? undefined : numberError(draft.priceCoins, 1),
+  questionsPerSession: draft.questionsPerSession
+    ? numberError(draft.questionsPerSession, 1, 50)
+    : undefined,
+})
+
 export function QuizpackDialog({
   open,
   onOpenChange,
   quizpack,
 }: QuizpackDialogProps) {
-  const [title, setTitle] = useState("")
-  const [description, setDescription] = useState("")
-  const [categoryId, setCategoryId] = useState("")
-  const [schoolId, setSchoolId] = useState("")
-  const [isFree, setIsFree] = useState(true)
-  const [priceCoins, setPriceCoins] = useState<number | "">(0)
-  const [questionsPerSession, setQuestionsPerSession] = useState<number | "">(
-    ""
-  )
-  const [isActive, setIsActive] = useState(true)
+  const { draft, errors, serverError, isDirty, set, check, onError } =
+    useFormDraft(open, quizpack, toDraft(quizpack), validate)
+  const create = useCreateQuizPackageMutation()
+  const update = useUpdateQuizPackageMutation()
+  const categories = useCategoriesQuery(1, 100, "", true)
 
-  const [validationError, setValidationError] = useState("")
-
-  const createMutation = useCreateQuizPackageMutation()
-  const updateMutation = useUpdateQuizPackageMutation()
-
-  // Fetch categories for direct standalone assignment
-  const { data: categoriesResponse, isLoading: categoriesLoading } =
-    useCategoriesQuery(1, 100, "", true)
-  const categories = useMemo(
-    () => categoriesResponse?.data ?? [],
-    [categoriesResponse]
-  )
-
-  const categoryOptions = useMemo(() => {
-    const sorted = [...categories].sort((a, b) =>
-      (a.name_en || "").localeCompare(b.name_en || "")
-    )
-    return [
-      {
-        value: "none",
-        label: "None (General Package)",
-        description: "General / Unassigned",
-      },
-      ...sorted.map((c) => ({
-        value: c.id,
-        label: c.name_en,
-        description: c.name_kh || undefined,
-      })),
-    ]
-  }, [categories])
-
-  const isEditing = !!quizpack
-  const isLoading =
-    createMutation.isPending || updateMutation.isPending || categoriesLoading
-
-  useResetOnOpen(open, quizpack, () => {
-    if (quizpack) {
-      setTitle(quizpack.title)
-      setDescription(quizpack.description || "")
-      setCategoryId(quizpack.category_id || "none")
-      setSchoolId(quizpack.school_id || "")
-      setIsFree(quizpack.is_free)
-      setPriceCoins(quizpack.price_coins)
-      setQuestionsPerSession(quizpack.questions_per_session ?? "")
-      setIsActive(quizpack.is_active)
-    } else {
-      setTitle("")
-      setDescription("")
-      setCategoryId("none")
-      setSchoolId("")
-      setIsFree(true)
-      setPriceCoins(0)
-      setQuestionsPerSession("")
-      setIsActive(true)
+  const handleSubmit = () => {
+    if (!check()) return
+    const data = {
+      title: draft.title.trim(),
+      description: draft.description.trim() || null,
+      categoryId: draft.categoryId || null,
+      schoolId: draft.schoolId || null,
+      isFree: draft.isFree,
+      priceCoins: draft.isFree ? 0 : Number(draft.priceCoins),
+      questionsPerSession: draft.questionsPerSession
+        ? Number(draft.questionsPerSession)
+        : null,
+      isActive: draft.isActive,
     }
-    setValidationError("")
-  })
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setValidationError("")
-
-    if (!title.trim()) {
-      setValidationError("Quiz package title is required")
-      return
-    }
-
-    if (!isFree && (priceCoins === "" || Number(priceCoins) <= 0)) {
-      setValidationError("Paid packages require a valid coin price (> 0)")
-      return
-    }
-
-    const payload = {
-      title: title.trim(),
-      description: description.trim() || null,
-      categoryId: categoryId === "none" ? null : categoryId,
-      schoolId: schoolId || null,
-      isFree,
-      priceCoins: isFree ? 0 : Number(priceCoins),
-      questionsPerSession:
-        questionsPerSession === "" ? null : Number(questionsPerSession),
-      isActive,
-    }
-
-    if (isEditing && quizpack) {
-      updateMutation.mutate(
-        { id: quizpack.id, data: payload },
-        {
-          onSuccess: (res) => {
-            if (res.success) onOpenChange(false)
-          },
-          // ApiError.message carries the first field error from the API.
-          onError: (err) => setValidationError(err.message ?? "Request failed"),
-        }
-      )
-    } else {
-      createMutation.mutate(payload, {
-        onSuccess: (res) => {
-          if (res.success) onOpenChange(false)
-        },
-        // ApiError.message carries the first field error from the API.
-        onError: (err) => setValidationError(err.message ?? "Request failed"),
-      })
-    }
+    const options = { onSuccess: () => onOpenChange(false), onError }
+    if (quizpack) update.mutate({ id: quizpack.id, data }, options)
+    else create.mutate(data, options)
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden p-0 sm:max-w-[500px]">
-        <DialogHeader className="shrink-0 border-b p-6 pb-3.5">
-          <DialogTitle className="text-lg font-bold">
-            {isEditing
-              ? "Modify Quiz Package"
-              : "Create Standalone Quiz Package"}
-          </DialogTitle>
-          <DialogDescription className="text-xs">
-            {isEditing
-              ? "Update the standalone quiz package configuration, pricing, and category alignment."
-              : "Add a new standalone practice quiz package bundle."}
-          </DialogDescription>
-        </DialogHeader>
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={quizpack ? "Edit quiz package" : "Add quiz package"}
+      description="A set of practice questions that students open for free or with coins."
+      onSubmit={handleSubmit}
+      isDirty={isDirty}
+      isPending={create.isPending || update.isPending}
+      submitLabel={quizpack ? "Save changes" : "Add quiz package"}
+      error={serverError}
+    >
+      <Field label="Title" required error={errors.title}>
+        <Input
+          placeholder="Grade 7 maths practice 1"
+          value={draft.title}
+          onChange={(e) => set({ title: e.target.value })}
+        />
+      </Field>
+      <Field label="Description" error={errors.description}>
+        <Input
+          value={draft.description}
+          onChange={(e) => set({ description: e.target.value })}
+        />
+      </Field>
 
-        <form
-          id="quizpack-form"
-          onSubmit={handleSubmit}
-          className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6"
+      <FieldGroup>
+        <Field label="Category" error={errors.categoryId}>
+          <SearchableSelect
+            options={(categories.data?.data ?? []).map((c) => ({
+              value: c.id,
+              label: c.name_en,
+              description: c.name_kh || undefined,
+            }))}
+            value={draft.categoryId}
+            onChange={(categoryId) => set({ categoryId })}
+            sortable="asc"
+            selectedLabel={quizpack?.category?.name_en}
+            placeholder="None (general)"
+            searchPlaceholder="Search categories"
+            isLoading={categories.isLoading}
+          />
+        </Field>
+        <Field
+          label="School"
+          hint="Leave empty to offer it to every student."
+          error={errors.schoolId}
         >
-          {/* Title */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="quizpack-title" className="text-xs">
-              Package Title <span className="text-destructive">*</span>
-            </Label>
+          <SchoolSelect
+            value={draft.schoolId}
+            onChange={(schoolId) => set({ schoolId })}
+            selectedLabel={quizpack?.school?.name_en}
+            placeholder="All schools"
+          />
+        </Field>
+      </FieldGroup>
+
+      <Field
+        label="Free"
+        hint="Turn off to charge coins."
+        orientation="horizontal"
+      >
+        <Switch
+          checked={draft.isFree}
+          onCheckedChange={(isFree) => set({ isFree, priceCoins: "" })}
+        />
+      </Field>
+
+      <FieldGroup>
+        {!draft.isFree && (
+          <Field label="Price in coins" required error={errors.priceCoins}>
             <Input
-              id="quizpack-title"
-              placeholder="e.g. Grade 7 Math Practice Pack #1"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              disabled={isLoading}
+              type="number"
+              min={1}
+              placeholder="50"
+              value={draft.priceCoins}
+              onChange={(e) => set({ priceCoins: e.target.value })}
             />
-          </div>
+          </Field>
+        )}
+        <Field
+          label="Questions per session"
+          hint="Up to 50. Leave empty for 10."
+          error={errors.questionsPerSession}
+        >
+          <Input
+            type="number"
+            min={1}
+            max={50}
+            placeholder="10"
+            value={draft.questionsPerSession}
+            onChange={(e) => set({ questionsPerSession: e.target.value })}
+          />
+        </Field>
+      </FieldGroup>
 
-          {/* Description */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="quizpack-desc" className="text-xs">
-              Description
-            </Label>
-            <Input
-              id="quizpack-desc"
-              placeholder="Package details and summary..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              disabled={isLoading}
-            />
-          </div>
-
-          {/* Category selection */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="quizpack-category" className="text-xs">
-              Category Alignment (Optional)
-            </Label>
-            <SearchableSelect
-              id="quizpack-category"
-              options={categoryOptions}
-              value={categoryId}
-              onChange={(val) => setCategoryId(val || "none")}
-              placeholder="Select Category..."
-              searchPlaceholder="Search category..."
-              emptyMessage={
-                categoriesLoading
-                  ? "Loading categories..."
-                  : "No categories found."
-              }
-              disabled={isLoading}
-              clearable={true}
-              triggerClassName="w-full"
-              contentClassName="w-[var(--radix-popover-trigger-width)] min-w-[280px]"
-            />
-          </div>
-
-          {/* School restriction */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="quizpack-school" className="text-xs">
-              School (Optional)
-            </Label>
-            <SchoolSelect
-              id="quizpack-school"
-              value={schoolId}
-              onChange={(id) => setSchoolId(id)}
-              selectedLabel={quizpack?.school?.name_en}
-              placeholder="All schools (public package)"
-              disabled={isLoading}
-            />
-            <p className="text-[10px] text-muted-foreground">
-              Leave empty to make the package available to every student.
-            </p>
-          </div>
-
-          {/* Pricing & Session Size */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="quizpack-price" className="text-xs">
-                Coin Price{" "}
-                {!isFree && <span className="text-destructive">*</span>}
-              </Label>
-              <Input
-                id="quizpack-price"
-                type="number"
-                min={0}
-                placeholder={isFree ? "0 (Free)" : "e.g. 50"}
-                value={isFree ? 0 : priceCoins}
-                onChange={(e) =>
-                  setPriceCoins(e.target.value ? Number(e.target.value) : "")
-                }
-                disabled={isLoading || isFree}
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="quizpack-session" className="text-xs">
-                Questions / Session
-              </Label>
-              <Input
-                id="quizpack-session"
-                type="number"
-                min={1}
-                placeholder="System default (10)"
-                value={questionsPerSession}
-                onChange={(e) =>
-                  setQuestionsPerSession(
-                    e.target.value ? Number(e.target.value) : ""
-                  )
-                }
-                disabled={isLoading}
-              />
-            </div>
-          </div>
-
-          {/* Is Free Toggle */}
-          <div className="flex items-center justify-between rounded-lg border border-border bg-muted/40 p-3">
-            <div className="flex flex-col gap-0.5">
-              <Label htmlFor="quizpack-free" className="text-xs">
-                Free Package
-              </Label>
-              <p className="text-[11px] text-muted-foreground">
-                Free packages require 0 coin unlock payment from students.
-              </p>
-            </div>
-            <Switch
-              id="quizpack-free"
-              checked={isFree}
-              onCheckedChange={(val) => {
-                setIsFree(val)
-                if (val) setPriceCoins(0)
-              }}
-              disabled={isLoading}
-            />
-          </div>
-
-          {/* Active Status Toggle */}
-          <div className="flex items-center justify-between rounded-lg border border-border bg-muted/40 p-3">
-            <div className="flex flex-col gap-0.5">
-              <Label htmlFor="quizpack-status" className="text-xs">
-                Active Status
-              </Label>
-              <p className="text-[11px] text-muted-foreground">
-                Inactive quiz packages will be hidden from mobile package shop.
-              </p>
-            </div>
-            <Switch
-              id="quizpack-status"
-              checked={isActive}
-              onCheckedChange={setIsActive}
-              disabled={isLoading}
-            />
-          </div>
-
-          {validationError && (
-            <div className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-              <p className="text-xs leading-tight font-medium">
-                {validationError}
-              </p>
-            </div>
-          )}
-        </form>
-
-        <DialogFooter className="shrink-0 border-t border-border p-6 pt-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={isLoading}
-          >
-            Cancel
-          </Button>
-          <Button type="submit" form="quizpack-form" disabled={isLoading}>
-            {isLoading && <Loader2 className="mr-2 size-3.5 animate-spin" />}
-            {isEditing ? "Save Changes" : "Create Package"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      <Field
+        label="Active"
+        hint="Inactive packages are hidden from students."
+        orientation="horizontal"
+      >
+        <Switch
+          checked={draft.isActive}
+          onCheckedChange={(isActive) => set({ isActive })}
+        />
+      </Field>
+    </FormDialog>
   )
 }

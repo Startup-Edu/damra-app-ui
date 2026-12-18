@@ -151,6 +151,20 @@ describe("apiClient", () => {
     )
   })
 
+  it("leaves out a path that names no field", async () => {
+    mockFetch({
+      "/categories/1": [
+        {
+          status: 409,
+          body: { error: [{ path: "id", message: "Still has questions." }] },
+        },
+      ],
+    })
+    await expect(apiClient.delete("/categories/1")).rejects.toThrow(
+      /^Still has questions\.$/
+    )
+  })
+
   it("turns proxy HTML error pages into a readable message", async () => {
     mockFetch({
       "/api/things": [

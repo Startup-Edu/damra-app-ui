@@ -68,11 +68,16 @@ export function FormDialog({
 
   /** After React has painted the errors. */
   const focusFirstInvalid = () =>
-    requestAnimationFrame(() =>
-      formRef.current
-        ?.querySelector<HTMLElement>("[aria-invalid=true]")
-        ?.focus()
-    )
+    requestAnimationFrame(() => {
+      const control = formRef.current?.querySelector<HTMLElement>(
+        "[aria-invalid=true]"
+      )
+      control?.focus()
+      // The whole field, so its message isn't left behind the footer.
+      control
+        ?.closest("[data-slot=field]")
+        ?.scrollIntoView?.({ block: "nearest" })
+    })
 
   // Field errors from the server arrive when saving ends.
   const wasPending = React.useRef(false)

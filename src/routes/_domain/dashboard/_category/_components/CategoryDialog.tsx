@@ -1,26 +1,19 @@
-import { useState, useMemo } from "react"
-import { useResetOnOpen } from "@/hooks/use-on-change"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogDescription,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
+import { Field, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { SearchableSelect } from "@/components/ui/shared"
-import { ImageUpload } from "@/components/ui/image-upload"
+import {
+  FormDialog,
+  ImageUpload,
+  SearchableSelect,
+} from "@/components/ui/shared"
+import { useFormDraft } from "@/hooks/use-form-draft"
+import { numberError } from "@/lib/validation"
 import {
   useCreateCategoryMutation,
-  useUpdateCategoryMutation,
   useRootCategoriesQuery,
+  useUpdateCategoryMutation,
 } from "../_hooks/useCategory"
 import type { CategoryItem } from "../_types/category.types"
-import { Loader2, AlertTriangle } from "lucide-react"
 
 interface CategoryDialogProps {
   open: boolean
@@ -28,351 +21,168 @@ interface CategoryDialogProps {
   category: CategoryItem | null
 }
 
+const toDraft = (c: CategoryItem | null) => ({
+  nameEn: c?.name_en ?? "",
+  nameKh: c?.name_kh ?? "",
+  descriptionEn: c?.description_en ?? "",
+  descriptionKh: c?.description_kh ?? "",
+  slug: c?.slug ?? "",
+  iconUrl: c?.icon_url ?? "",
+  parentId: c?.parent_id ?? "",
+  sortOrder: String(c?.sort_order ?? 0),
+  isActive: c?.is_active ?? true,
+})
+
+const validate = (draft: ReturnType<typeof toDraft>) => ({
+  nameEn: draft.nameEn.trim() ? undefined : "Enter the English name.",
+  nameKh: draft.nameKh.trim() ? undefined : "Enter the Khmer name.",
+  sortOrder: numberError(draft.sortOrder, 0),
+})
+
 export function CategoryDialog({
   open,
   onOpenChange,
   category,
 }: CategoryDialogProps) {
-  const [nameEn, setNameEn] = useState("")
-  const [nameKh, setNameKh] = useState("")
-  const [descriptionEn, setDescriptionEn] = useState("")
-  const [descriptionKh, setDescriptionKh] = useState("")
-  const [slug, setSlug] = useState("")
-  const [iconUrl, setIconUrl] = useState("")
-  const [parentId, setParentId] = useState<string>("none")
-  const [isActive, setIsActive] = useState(true)
-  const [sortOrder, setSortOrder] = useState<number>(0)
+  const { draft, errors, serverError, isDirty, set, check, onError } =
+    useFormDraft(open, category, toDraft(category), validate)
+  const create = useCreateCategoryMutation()
+  const update = useUpdateCategoryMutation()
+  const isPending = create.isPending || update.isPending
 
-  const [validationError, setValidationError] = useState("")
+  const { data: roots, isLoading: rootsLoading } = useRootCategoriesQuery(open)
+  // A category can't be its own parent.
+  const parentOptions = (roots?.data ?? [])
+    .filter((c) => c.id !== category?.id)
+    .map((c) => ({
+      value: c.id,
+      label: c.name_en,
+      description: c.name_kh || undefined,
+    }))
 
-  const createMutation = useCreateCategoryMutation()
-  const updateMutation = useUpdateCategoryMutation()
-
-  // Fetch active root categories when dialog is open
-  const { data: rootCategoriesResponse, isLoading: rootsLoading } =
-    useRootCategoriesQuery(open)
-  const rootCategories = useMemo(
-    () => rootCategoriesResponse?.data ?? [],
-    [rootCategoriesResponse]
-  )
-
-  const isEditing = !!category
-  const isLoading =
-    createMutation.isPending || updateMutation.isPending || rootsLoading
-
-  useResetOnOpen(open, category, () => {
-    if (category) {
-      setNameEn(category.name_en)
-      setNameKh(category.name_kh)
-      setDescriptionEn(category.description_en || "")
-      setDescriptionKh(category.description_kh || "")
-      setSlug(category.slug)
-      setIconUrl(category.icon_url || "")
-      setParentId(category.parent_id || "none")
-      setIsActive(category.is_active)
-      setSortOrder(category.sort_order)
-    } else {
-      setNameEn("")
-      setNameKh("")
-      setDescriptionEn("")
-      setDescriptionKh("")
-      setSlug("")
-      setIconUrl("")
-      setParentId("none")
-      setIsActive(true)
-      setSortOrder(0)
+  const handleSubmit = () => {
+    if (!check()) return
+    const data = {
+      nameEn: draft.nameEn.trim(),
+      nameKh: draft.nameKh.trim(),
+      descriptionEn: draft.descriptionEn.trim() || null,
+      descriptionKh: draft.descriptionKh.trim() || null,
+      slug: draft.slug.trim() || undefined,
+      iconUrl: draft.iconUrl.trim() || null,
+      parentId: draft.parentId || null,
+      isActive: draft.isActive,
+      sortOrder: Number(draft.sortOrder),
     }
-    setValidationError("")
-  })
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setValidationError("")
-
-    if (!nameEn.trim() || !nameKh.trim()) {
-      setValidationError("Both English and Khmer names are required")
-      return
-    }
-
-    const payload = {
-      nameEn: nameEn.trim(),
-      nameKh: nameKh.trim(),
-      descriptionEn: descriptionEn.trim() || null,
-      descriptionKh: descriptionKh.trim() || null,
-      slug: slug.trim() || undefined,
-      iconUrl: iconUrl.trim() || null,
-      parentId: parentId === "none" ? null : parentId,
-      isActive,
-      sortOrder,
-    }
-
-    if (isEditing && category) {
-      updateMutation.mutate(
-        { id: category.id, data: payload },
-        {
-          onSuccess: (res) => {
-            if (res.success) onOpenChange(false)
-          },
-          // ApiError.message carries the first field error from the API.
-          onError: (err) => setValidationError(err.message ?? "Request failed"),
-        }
-      )
-    } else {
-      createMutation.mutate(payload, {
-        onSuccess: (res) => {
-          if (res.success) onOpenChange(false)
-        },
-        // ApiError.message carries the first field error from the API.
-        onError: (err) => setValidationError(err.message ?? "Request failed"),
-      })
-    }
+    const options = { onSuccess: () => onOpenChange(false), onError }
+    if (category) update.mutate({ id: category.id, data }, options)
+    else create.mutate(data, options)
   }
 
-  // Filter out the category itself when editing (a category cannot be its own parent)
-  const parentCandidates = useMemo(() => {
-    return isEditing && category
-      ? rootCategories.filter((c) => c.id !== category.id)
-      : rootCategories
-  }, [isEditing, category, rootCategories])
-
-  const parentOptions = useMemo(() => {
-    const sorted = [...parentCandidates].sort((a, b) =>
-      (a.name_en || "").localeCompare(b.name_en || "")
-    )
-    return [
-      {
-        value: "none",
-        label: "None (Root Category)",
-        description: "Top-level category",
-      },
-      ...sorted.map((c) => ({
-        value: c.id,
-        label: c.name_en,
-        description: c.name_kh || undefined,
-      })),
-    ]
-  }, [parentCandidates])
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[540px]">
-        {/* Fixed Header */}
-        <DialogHeader className="shrink-0 space-y-1 border-b border-border bg-background px-6 py-4">
-          <DialogTitle className="text-base font-bold">
-            {isEditing ? "Modify Category" : "Create New Category"}
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            {isEditing
-              ? "Update the category details, hierarchy associations, and status."
-              : "Add a new category to organize quizzes, levels, and content."}
-          </DialogDescription>
-        </DialogHeader>
-
-        <form
-          onSubmit={handleSubmit}
-          className="flex min-h-0 flex-1 flex-col overflow-hidden"
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={category ? "Edit category" : "Add category"}
+      description="Categories group questions, quiz packages and learning paths."
+      onSubmit={handleSubmit}
+      isDirty={isDirty}
+      isPending={isPending}
+      submitLabel={category ? "Save changes" : "Add category"}
+      error={serverError}
+    >
+      <FieldGroup>
+        <Field label="English name" required error={errors.nameEn}>
+          <Input
+            placeholder="Science"
+            value={draft.nameEn}
+            onChange={(e) => set({ nameEn: e.target.value })}
+          />
+        </Field>
+        <Field label="Khmer name" required error={errors.nameKh}>
+          <Input
+            placeholder="វិទ្យាសាស្ត្រ"
+            value={draft.nameKh}
+            onChange={(e) => set({ nameKh: e.target.value })}
+          />
+        </Field>
+        <Field label="English description" error={errors.descriptionEn}>
+          <Input
+            value={draft.descriptionEn}
+            onChange={(e) => set({ descriptionEn: e.target.value })}
+          />
+        </Field>
+        <Field label="Khmer description" error={errors.descriptionKh}>
+          <Input
+            value={draft.descriptionKh}
+            onChange={(e) => set({ descriptionKh: e.target.value })}
+          />
+        </Field>
+        <Field
+          label="Parent category"
+          hint="Leave empty for a top-level category. Two levels at most."
+          error={errors.parentId}
         >
-          {/* Scrollable Form Body */}
-          <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto px-6 py-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="category-name-en"
-                  className="text-[11px] font-semibold"
-                >
-                  English Name <span className="text-rose-500">*</span>
-                </Label>
-                <Input
-                  id="category-name-en"
-                  placeholder="e.g. Science"
-                  value={nameEn}
-                  onChange={(e) => setNameEn(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
+          <SearchableSelect
+            options={parentOptions}
+            value={draft.parentId}
+            onChange={(parentId) => set({ parentId })}
+            sortable="asc"
+            selectedLabel={category?.parent?.name_en}
+            placeholder="None (top level)"
+            searchPlaceholder="Search categories"
+            isLoading={rootsLoading}
+          />
+        </Field>
+        <Field
+          label="Sort order"
+          hint="Lower numbers come first."
+          error={errors.sortOrder}
+        >
+          <Input
+            type="number"
+            min={0}
+            value={draft.sortOrder}
+            onChange={(e) => set({ sortOrder: e.target.value })}
+          />
+        </Field>
+      </FieldGroup>
 
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="category-name-kh"
-                  className="text-[11px] font-semibold"
-                >
-                  Khmer Name <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  id="category-name-kh"
-                  placeholder="e.g. វិទ្យាសាស្ត្រ"
-                  value={nameKh}
-                  onChange={(e) => setNameKh(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
+      <Field
+        label="Slug"
+        hint="Used in links: lowercase and unique. Leave empty to make one from the English name."
+        error={errors.slug}
+      >
+        <Input
+          placeholder="science"
+          value={draft.slug}
+          onChange={(e) => set({ slug: e.target.value })}
+        />
+      </Field>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="category-desc-en"
-                  className="text-[11px] font-semibold"
-                >
-                  English Description
-                </Label>
-                <Input
-                  id="category-desc-en"
-                  placeholder="Science category description"
-                  value={descriptionEn}
-                  onChange={(e) => setDescriptionEn(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
+      <ImageUpload
+        label="Icon"
+        value={draft.iconUrl}
+        onChange={(url) => set({ iconUrl: url || "" })}
+        disabled={isPending}
+        maxSizeMB={5}
+        compression={{
+          maxWidth: 400,
+          maxHeight: 400,
+          quality: 0.85,
+          format: "image/webp",
+        }}
+      />
 
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="category-desc-kh"
-                  className="text-[11px] font-semibold"
-                >
-                  Khmer Description
-                </Label>
-                <Input
-                  id="category-desc-kh"
-                  placeholder="ការពិពណ៌នាអំពីវិទ្យាសាស្ត្រ"
-                  value={descriptionKh}
-                  onChange={(e) => setDescriptionKh(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="category-parent"
-                  className="text-[11px] font-semibold"
-                >
-                  Parent Category (Hierarchy)
-                </Label>
-                <SearchableSelect
-                  id="category-parent"
-                  options={parentOptions}
-                  value={parentId}
-                  onChange={(val) => setParentId(val || "none")}
-                  placeholder="Select a parent..."
-                  searchPlaceholder="Search parent category..."
-                  emptyMessage={
-                    rootsLoading
-                      ? "Loading root categories..."
-                      : "No parent categories found."
-                  }
-                  disabled={isLoading}
-                  clearable={true}
-                  triggerClassName="w-full"
-                  contentClassName="w-[var(--radix-popover-trigger-width)] min-w-[240px]"
-                />
-                <p className="text-[9px] text-muted-foreground">
-                  Maximum of 2 hierarchy levels allowed.
-                </p>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="category-sort"
-                  className="text-[11px] font-semibold"
-                >
-                  Sort Order
-                </Label>
-                <Input
-                  id="category-sort"
-                  type="number"
-                  min={0}
-                  placeholder="0"
-                  value={sortOrder}
-                  onChange={(e) => setSortOrder(Number(e.target.value))}
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="category-slug"
-                className="text-[11px] font-semibold"
-              >
-                Custom Slug
-              </Label>
-              <Input
-                id="category-slug"
-                placeholder="Auto-generated if empty (e.g. science-tech)"
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                disabled={isLoading}
-              />
-              <p className="text-[9px] text-muted-foreground">
-                Must be unique, lowercase, URL-friendly.
-              </p>
-            </div>
-
-            {/* Category Icon with Browser Compression */}
-            <ImageUpload
-              label="Category Icon"
-              description="Upload icon (PNG, JPG, WebP, SVG). Automatically compressed in browser before upload."
-              value={iconUrl}
-              onChange={(url) => setIconUrl(url || "")}
-              disabled={isLoading}
-              maxSizeMB={5}
-              compression={{
-                maxWidth: 400,
-                maxHeight: 400,
-                quality: 0.85,
-                format: "image/webp",
-              }}
-            />
-
-            <div className="mt-2 flex items-center justify-between rounded-lg border border-border bg-muted/40 p-3">
-              <div className="space-y-0.5">
-                <Label
-                  htmlFor="category-status"
-                  className="text-[11px] font-semibold"
-                >
-                  Active Status
-                </Label>
-                <p className="text-[10px] text-muted-foreground">
-                  Inactive categories will be hidden from mobile clients.
-                </p>
-              </div>
-              <Switch
-                id="category-status"
-                checked={isActive}
-                onCheckedChange={setIsActive}
-                disabled={isLoading}
-              />
-            </div>
-
-            {validationError && (
-              <div className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                <p className="text-xs leading-tight font-medium">
-                  {validationError}
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Fixed Footer */}
-          <DialogFooter className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-muted/20 px-6 py-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isLoading}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 size-3.5 animate-spin" />}
-              {isEditing ? "Save Changes" : "Create Category"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <Field
+        label="Active"
+        hint="Inactive categories are hidden from students."
+        orientation="horizontal"
+      >
+        <Switch
+          checked={draft.isActive}
+          onCheckedChange={(isActive) => set({ isActive })}
+        />
+      </Field>
+    </FormDialog>
   )
 }

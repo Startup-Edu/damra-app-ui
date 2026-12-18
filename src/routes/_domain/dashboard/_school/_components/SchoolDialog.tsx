@@ -1,5 +1,3 @@
-import { useState } from "react"
-import { fieldErrors } from "@/api/client"
 import { Field, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
@@ -9,7 +7,7 @@ import {
   ImageUpload,
   SearchableSelect,
 } from "@/components/ui/shared"
-import { useResetOnOpen } from "@/hooks/use-on-change"
+import { useFormDraft, type FormErrors } from "@/hooks/use-form-draft"
 import { CAMBODIA_PROVINCES } from "@/lib/provinces"
 import { isValid } from "@/lib/validation"
 import { useSaveSchoolMutation } from "../_hooks/useSchools"
@@ -24,7 +22,6 @@ interface SchoolDialogProps {
 type Draft = Record<Exclude<keyof SchoolPayload, "isActive">, string> & {
   isActive: boolean
 }
-type Errors = Partial<Record<keyof Draft, string>>
 
 const EMPTY: Draft = {
   nameEn: "",
@@ -50,8 +47,8 @@ const fromSchool = (s: SchoolItem): Draft => ({
   isActive: s.is_active,
 })
 
-const validate = (draft: Draft): Errors => {
-  const errors: Errors = {}
+const validate = (draft: Draft) => {
+  const errors: FormErrors<Draft> = {}
   if (!draft.nameEn.trim()) errors.nameEn = "Enter the English name."
   if (!draft.nameKh.trim()) errors.nameKh = "Enter the Khmer name."
   if (!isValid("email", draft.email))
@@ -68,30 +65,14 @@ export function SchoolDialog({
   onOpenChange,
   school,
 }: SchoolDialogProps) {
-  const initial = school ? fromSchool(school) : EMPTY
-  const [draft, setDraft] = useState<Draft>(EMPTY)
-  const [errors, setErrors] = useState<Errors>({})
-  const [serverError, setServerError] = useState("")
+  const { draft, errors, serverError, isDirty, set, check, onError } =
+    useFormDraft(open, school, school ? fromSchool(school) : EMPTY, validate)
   const save = useSaveSchoolMutation()
 
-  useResetOnOpen(open, school, () => {
-    setDraft(initial)
-    setErrors({})
-    setServerError("")
-  })
-
-  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
-    setDraft((d) => ({ ...d, [key]: value }))
-    setErrors((e) => ({ ...e, [key]: undefined }))
-  }
   const orNull = (v: string) => v.trim() || null
 
   const handleSubmit = () => {
-    setServerError("")
-    const found = validate(draft)
-    setErrors(found)
-    if (Object.keys(found).length > 0) return
-
+    if (!check()) return
     const payload: SchoolPayload = {
       nameEn: draft.nameEn.trim(),
       nameKh: draft.nameKh.trim(),
@@ -105,14 +86,7 @@ export function SchoolDialog({
     }
     save.mutate(
       { id: school?.id, data: payload },
-      {
-        onSuccess: () => onOpenChange(false),
-        onError: (err) => {
-          const fields = fieldErrors(err)
-          if (Object.keys(fields).some((key) => key in draft)) setErrors(fields)
-          else setServerError(err.message || "Failed to save school")
-        },
-      }
+      { onSuccess: () => onOpenChange(false), onError }
     )
   }
 
@@ -123,7 +97,7 @@ export function SchoolDialog({
       title={school ? "Edit school" : "Add school"}
       description="Teachers pick their school when they sign up. Exams, contests and quiz packages can be limited to one school."
       onSubmit={handleSubmit}
-      isDirty={JSON.stringify(draft) !== JSON.stringify(initial)}
+      isDirty={isDirty}
       isPending={save.isPending}
       submitLabel={school ? "Save changes" : "Add school"}
       error={serverError}
@@ -133,14 +107,14 @@ export function SchoolDialog({
           <Input
             placeholder="Sisowath High School"
             value={draft.nameEn}
-            onChange={(e) => set("nameEn", e.target.value)}
+            onChange={(e) => set({ nameEn: e.target.value })}
           />
         </Field>
         <Field label="Khmer name" required error={errors.nameKh}>
           <Input
             placeholder="វិទ្យាល័យស៊ីសុវត្ថិ"
             value={draft.nameKh}
-            onChange={(e) => set("nameKh", e.target.value)}
+            onChange={(e) => set({ nameKh: e.target.value })}
           />
         </Field>
         <Field
@@ -151,7 +125,7 @@ export function SchoolDialog({
           <SearchableSelect
             options={PROVINCE_OPTIONS}
             value={draft.province}
-            onChange={(v) => set("province", v)}
+            onChange={(v) => set({ province: v })}
             placeholder="Select a province"
             searchPlaceholder="Search provinces"
           />
@@ -161,7 +135,7 @@ export function SchoolDialog({
             type="tel"
             placeholder="023 123 456"
             value={draft.contactNumber}
-            onChange={(e) => set("contactNumber", e.target.value)}
+            onChange={(e) => set({ contactNumber: e.target.value })}
           />
         </Field>
         <Field label="Email" error={errors.email}>
@@ -169,7 +143,7 @@ export function SchoolDialog({
             type="email"
             placeholder="office@school.edu.kh"
             value={draft.email}
-            onChange={(e) => set("email", e.target.value)}
+            onChange={(e) => set({ email: e.target.value })}
           />
         </Field>
         <Field label="Website" error={errors.website}>
@@ -177,7 +151,7 @@ export function SchoolDialog({
             type="url"
             placeholder="https://"
             value={draft.website}
-            onChange={(e) => set("website", e.target.value)}
+            onChange={(e) => set({ website: e.target.value })}
           />
         </Field>
       </FieldGroup>
@@ -187,14 +161,14 @@ export function SchoolDialog({
           rows={2}
           placeholder="Street, commune, district"
           value={draft.address}
-          onChange={(e) => set("address", e.target.value)}
+          onChange={(e) => set({ address: e.target.value })}
         />
       </Field>
 
       <ImageUpload
         label="School logo"
         value={draft.logoUrl}
-        onChange={(url) => set("logoUrl", url || "")}
+        onChange={(url) => set({ logoUrl: url || "" })}
         disabled={save.isPending}
         maxSizeMB={5}
         compression={{
@@ -212,7 +186,7 @@ export function SchoolDialog({
       >
         <Switch
           checked={draft.isActive}
-          onCheckedChange={(v) => set("isActive", v)}
+          onCheckedChange={(v) => set({ isActive: v })}
         />
       </Field>
     </FormDialog>

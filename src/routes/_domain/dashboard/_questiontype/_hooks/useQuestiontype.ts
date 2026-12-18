@@ -35,9 +35,6 @@ export function useCreateQuestionTypeMutation() {
         queryClient.invalidateQueries({ queryKey: ["question-types"] })
       }
     },
-    onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || "Failed to create question type")
-    },
   })
 }
 
@@ -51,9 +48,6 @@ export function useUpdateQuestionTypeMutation() {
         toast.success("Question type updated successfully")
         queryClient.invalidateQueries({ queryKey: ["question-types"] })
       }
-    },
-    onError: (error: Error | { message?: string }) => {
-      toast.error(error?.message || "Failed to update question type")
     },
   })
 }

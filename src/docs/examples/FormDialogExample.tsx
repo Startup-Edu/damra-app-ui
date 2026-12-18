@@ -1,15 +1,16 @@
-import { useState } from "react"
-
 import { Field, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { FormDialog } from "@/components/ui/shared"
-import { useResetOnOpen } from "@/hooks/use-on-change"
+import { useFormDraft } from "@/hooks/use-form-draft"
 import type { Grade } from "./ListPage"
 
-type Errors = Partial<Record<"nameEn" | "nameKh", string>>
-
 const EMPTY = { nameEn: "", nameKh: "", active: true }
+
+const validate = (draft: typeof EMPTY) => ({
+  nameEn: draft.nameEn.trim() ? undefined : "Enter the English name.",
+  nameKh: draft.nameKh.trim() ? undefined : "Enter the Khmer name.",
+})
 
 export interface FormDialogExampleProps {
   open: boolean
@@ -28,30 +29,19 @@ export function FormDialogExample({
   const initial = grade
     ? { nameEn: grade.nameEn, nameKh: grade.nameKh, active: grade.active }
     : EMPTY
-  const [draft, setDraft] = useState(EMPTY)
-  const [errors, setErrors] = useState<Errors>({})
-
-  useResetOnOpen(open, grade, () => {
-    setDraft(initial)
-    setErrors({})
-  })
-
-  const set = (change: Partial<typeof draft>) => {
-    setDraft((d) => ({ ...d, ...change }))
-    setErrors({})
-  }
+  // Name the draft's keys like the API's, so its messages land under the field.
+  const { draft, errors, isDirty, set, check } = useFormDraft(
+    open,
+    grade,
+    initial,
+    validate
+  )
 
   const handleSubmit = () => {
-    const found: Errors = {}
-    if (!draft.nameEn.trim()) found.nameEn = "Enter the English name."
-    if (!draft.nameKh.trim()) found.nameKh = "Enter the Khmer name."
-    setErrors(found)
-    if (Object.keys(found).length > 0) return
-
-    // With an API: save.mutate(draft, {
-    //   onSuccess: () => onOpenChange(false),
-    //   onError: (error) => setErrors(fieldErrors(error)),
-    // }) and pass isPending={save.isPending}.
+    if (!check()) return
+    // With an API, take onError and serverError from the hook as well:
+    //   save.mutate(draft, { onSuccess: () => onOpenChange(false), onError })
+    // and pass isPending={save.isPending} and error={serverError}.
     onSave(draft)
     onOpenChange(false)
   }
@@ -63,7 +53,7 @@ export function FormDialogExample({
       title={grade ? "Edit grade" : "Add grade"}
       description="Questions and exams can be limited to one grade."
       onSubmit={handleSubmit}
-      isDirty={JSON.stringify(draft) !== JSON.stringify(initial)}
+      isDirty={isDirty}
       submitLabel={grade ? "Save changes" : "Add grade"}
     >
       <FieldGroup>
