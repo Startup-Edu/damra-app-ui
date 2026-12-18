@@ -36,6 +36,22 @@ export const TextInput: Story = {
       <Input aria-label="Disabled" disabled defaultValue="Read only" />
     </div>
   ),
+  play: async ({ canvas }) => {
+    const filled = canvas.getByRole("textbox", { name: "Filled" })
+    const invalid = canvas.getByRole("textbox", { name: "Invalid" })
+    const border = (el: Element) => getComputedStyle(el).borderColor
+    const atRest = border(filled)
+    const red = border(invalid)
+
+    filled.focus()
+    await waitFor(() => expect(border(filled)).not.toBe(atRest))
+
+    // Focus must never hide an error.
+    invalid.focus()
+    await waitFor(() => expect(border(filled)).toBe(atRest))
+    await expect(border(invalid)).toBe(red)
+    invalid.blur()
+  },
 }
 
 export const MultiLine: Story = {

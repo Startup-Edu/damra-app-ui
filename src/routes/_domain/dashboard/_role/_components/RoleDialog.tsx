@@ -104,7 +104,6 @@ export function RoleDialog({ open, onOpenChange, role }: RoleDialogProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               disabled={isLoading}
-              className="h-10 text-xs focus:ring-2 focus:ring-primary/20"
             />
             {validationError && (
               <p className="mt-1 text-xs font-medium text-destructive">

@@ -41,6 +41,10 @@ outline around it only adds lines to look past.
 | The upload area (dashed)                                     | Everyone knows it as a place to drop files |
 | The chosen one of several option cards                       | Shows the choice, together with a tick     |
 
+A focused field turns its own border orange and adds a soft glow. It never gets a
+second line, and a field with an error stays red. Buttons, links, checkboxes and
+switches get the solid 2px outline instead, for keyboard users only.
+
 The components draw all of these. In a screen's own code you should never need a
 `border` class.
 

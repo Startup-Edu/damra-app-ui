@@ -141,7 +141,6 @@ export function PermissionDialog({
                 value={resource}
                 onChange={(e) => setResource(e.target.value)}
                 disabled={isLoading}
-                className="h-10 text-xs focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
@@ -155,7 +154,6 @@ export function PermissionDialog({
                 value={action}
                 onChange={(e) => setAction(e.target.value)}
                 disabled={isLoading}
-                className="h-10 text-xs focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>

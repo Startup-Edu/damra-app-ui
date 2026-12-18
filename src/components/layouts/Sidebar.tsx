@@ -85,34 +85,21 @@ export function Sidebar() {
         onClick={closeDrawer}
         aria-label={rail ? item.name : undefined}
         className={cn(
-          "group flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium outline-none",
-          "transition-[transform,background-color,color,border-color,box-shadow] duration-160 ease-out active:scale-[0.98] motion-reduce:transition-none",
+          "flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium outline-none",
+          "transition-[transform,background-color,color,box-shadow] duration-160 ease-out active:scale-[0.98] motion-reduce:transition-none",
           "focus-visible:ring-2 focus-visible:ring-sidebar-ring",
           rail && "justify-center px-2"
         )}
         activeProps={{
-          className:
-            "bg-background text-foreground font-semibold border border-border/80 dark:bg-white/[0.08] dark:text-white dark:border-white/[0.08]",
+          className: "bg-sidebar-active text-primary-text font-semibold",
         }}
         inactiveProps={{
           className:
-            "text-muted-foreground hover:bg-neutral-500/10 hover:text-foreground border border-transparent",
+            "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
         }}
       >
-        {({ isActive }) => (
-          <>
-            <item.icon
-              aria-hidden
-              className={cn(
-                "size-5 shrink-0 transition-colors",
-                isActive
-                  ? "text-primary"
-                  : "text-muted-foreground group-hover:text-foreground"
-              )}
-            />
-            {!rail && <span className="truncate">{item.name}</span>}
-          </>
-        )}
+        <item.icon aria-hidden className="size-5 shrink-0" />
+        {!rail && <span className="truncate">{item.name}</span>}
       </Link>
     )
     if (!rail) return <div key={item.href}>{link}</div>

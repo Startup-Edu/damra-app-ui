@@ -227,7 +227,7 @@ export function SearchableSelect({
           }
           onKeyDown={handleKeyDown}
           containerClassName="mb-1"
-          className="border-transparent bg-muted hover:border-transparent focus-visible:outline-none"
+          className="border-transparent bg-muted hover:border-transparent focus-visible:border-transparent focus-visible:outline-none"
         />
         <div
           id={listId}
