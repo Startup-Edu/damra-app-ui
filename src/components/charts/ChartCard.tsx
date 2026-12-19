@@ -7,7 +7,9 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { ScrollBody } from "@/components/ui/scroll-body"
 import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
 import {
   TimeSeriesChart,
   type ChartRow,
@@ -62,48 +64,54 @@ export function ChartCard({
       <CardContent>
         {isLoading || !data ? (
           <Skeleton className="h-55" />
-        ) : table ? (
-          <div className="max-h-65 overflow-auto rounded-md border">
-            <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-card text-left text-muted-foreground shadow-[0_1px_0_var(--border)]">
-                <tr>
-                  <th className="px-2 py-1.5 font-medium">Day</th>
-                  {series.map((s) => (
-                    <th
-                      key={s.key}
-                      className="px-2 py-1.5 text-right font-medium"
-                    >
-                      {s.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {data.map((d) => (
-                  <tr key={d.day}>
-                    <td className="px-2 py-1">{formatDay(d.day, true)}</td>
-                    {series.map((s) => (
-                      <td
-                        key={s.key}
-                        className="px-2 py-1 text-right tabular-nums"
-                      >
-                        {formatValue(Number(d[s.key] ?? 0))}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         ) : (
-          <TimeSeriesChart
-            data={data}
-            series={series}
-            kind={kind}
-            area={area}
-            formatValue={formatValue}
-            label={`${title}${first && last ? `, ${formatDay(first)} to ${formatDay(last)}` : ""}`}
-          />
+          <div className="relative">
+            {/* Stays mounted under the table so the card keeps its height. */}
+            <div className={cn(table && "invisible")}>
+              <TimeSeriesChart
+                data={data}
+                series={series}
+                kind={kind}
+                area={area}
+                formatValue={formatValue}
+                label={`${title}${first && last ? `, ${formatDay(first)} to ${formatDay(last)}` : ""}`}
+              />
+            </div>
+            {table && (
+              <ScrollBody className="absolute inset-0 border-y-0">
+                <table className="w-full text-xs">
+                  <thead className="sticky top-0 bg-card text-left text-muted-foreground shadow-[0_1px_0_var(--border)]">
+                    <tr>
+                      <th className="py-1.5 pr-2 font-medium">Day</th>
+                      {series.map((s) => (
+                        <th
+                          key={s.key}
+                          className="px-2 py-1.5 text-right font-medium"
+                        >
+                          {s.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {data.map((d) => (
+                      <tr key={d.day}>
+                        <td className="py-1 pr-2">{formatDay(d.day, true)}</td>
+                        {series.map((s) => (
+                          <td
+                            key={s.key}
+                            className="px-2 py-1 text-right tabular-nums"
+                          >
+                            {formatValue(Number(d[s.key] ?? 0))}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ScrollBody>
+            )}
+          </div>
         )}
       </CardContent>
     </Card>
