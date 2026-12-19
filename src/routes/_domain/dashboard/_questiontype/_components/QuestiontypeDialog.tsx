@@ -1,23 +1,14 @@
-import { useState } from 'react'
-import { useResetOnOpen } from '@/hooks/use-on-change'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogDescription,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
+import { Field, FieldGroup } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
+import { FormDialog } from "@/components/ui/shared"
+import { useFormDraft } from "@/hooks/use-form-draft"
+import { numberError } from "@/lib/validation"
 import {
   useCreateQuestionTypeMutation,
   useUpdateQuestionTypeMutation,
-} from '../_hooks/useQuestiontype'
-import type { QuestionTypeConfigItem } from '../_types/questiontype.types'
-import { Loader2, AlertTriangle } from 'lucide-react'
+} from "../_hooks/useQuestiontype"
+import type { QuestionTypeConfigItem } from "../_types/questiontype.types"
 
 interface QuestiontypeDialogProps {
   open: boolean
@@ -25,245 +16,131 @@ interface QuestiontypeDialogProps {
   questiontype: QuestionTypeConfigItem | null
 }
 
-export function QuestiontypeDialog({ open, onOpenChange, questiontype }: QuestiontypeDialogProps) {
-  const [code, setCode] = useState('')
-  const [nameEn, setNameEn] = useState('')
-  const [nameKh, setNameKh] = useState('')
-  const [descriptionEn, setDescriptionEn] = useState('')
-  const [descriptionKh, setDescriptionKh] = useState('')
-  const [iconUrl, setIconUrl] = useState('')
-  const [sortOrder, setSortOrder] = useState<number>(0)
-  const [isActive, setIsActive] = useState(true)
+const toDraft = (q: QuestionTypeConfigItem | null) => ({
+  code: q?.code ?? "",
+  nameEn: q?.name_en ?? "",
+  nameKh: q?.name_kh ?? "",
+  descriptionEn: q?.description_en ?? "",
+  descriptionKh: q?.description_kh ?? "",
+  sortOrder: String(q?.sort_order ?? 0),
+  isActive: q?.is_active ?? true,
+})
 
-  const [validationError, setValidationError] = useState('')
+const validate = (draft: ReturnType<typeof toDraft>) => ({
+  code: draft.code.trim() ? undefined : "Enter a code, like MCQ.",
+  nameEn: draft.nameEn.trim() ? undefined : "Enter the English name.",
+  nameKh: draft.nameKh.trim() ? undefined : "Enter the Khmer name.",
+  sortOrder: numberError(draft.sortOrder, 0),
+})
 
-  const createMutation = useCreateQuestionTypeMutation()
-  const updateMutation = useUpdateQuestionTypeMutation()
+export function QuestiontypeDialog({
+  open,
+  onOpenChange,
+  questiontype,
+}: QuestiontypeDialogProps) {
+  const { draft, errors, serverError, isDirty, set, check, onError } =
+    useFormDraft(open, questiontype, toDraft(questiontype), validate)
+  const create = useCreateQuestionTypeMutation()
+  const update = useUpdateQuestionTypeMutation()
 
-  const isEditing = !!questiontype
-  const isLoading = createMutation.isPending || updateMutation.isPending
-
-  useResetOnOpen(open, questiontype, () => {
-      if (questiontype) {
-        setCode(questiontype.code)
-        setNameEn(questiontype.name_en)
-        setNameKh(questiontype.name_kh)
-        setDescriptionEn(questiontype.description_en || '')
-        setDescriptionKh(questiontype.description_kh || '')
-        setIconUrl(questiontype.icon_url || '')
-        setSortOrder(questiontype.sort_order)
-        setIsActive(questiontype.is_active)
-      } else {
-        setCode('')
-        setNameEn('')
-        setNameKh('')
-        setDescriptionEn('')
-        setDescriptionKh('')
-        setIconUrl('')
-        setSortOrder(0)
-        setIsActive(true)
-      }
-      setValidationError('')
-    })
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setValidationError('')
-
-    if (!code.trim() || !nameEn.trim() || !nameKh.trim()) {
-      setValidationError('Code, English name, and Khmer name are required fields')
-      return
+  const handleSubmit = () => {
+    if (!check()) return
+    const data = {
+      code: draft.code.trim().toUpperCase(),
+      nameEn: draft.nameEn.trim(),
+      nameKh: draft.nameKh.trim(),
+      descriptionEn: draft.descriptionEn.trim() || null,
+      descriptionKh: draft.descriptionKh.trim() || null,
+      sortOrder: Number(draft.sortOrder),
+      isActive: draft.isActive,
     }
-
-    const payload = {
-      code: code.trim().toUpperCase(),
-      nameEn: nameEn.trim(),
-      nameKh: nameKh.trim(),
-      descriptionEn: descriptionEn.trim() || null,
-      descriptionKh: descriptionKh.trim() || null,
-      iconUrl: iconUrl.trim() || null,
-      sortOrder,
-      isActive,
-    }
-
-    if (isEditing && questiontype) {
-      updateMutation.mutate(
-        { id: questiontype.id, data: payload },
-        {
-          onSuccess: (res) => {
-            if (res.success) onOpenChange(false)
-          },
-          // ApiError.message carries the first field error from the API.
-          onError: (err) => setValidationError(err.message ?? 'Request failed'),
-        }
-      )
-    } else {
-      createMutation.mutate(payload, {
-        onSuccess: (res) => {
-          if (res.success) onOpenChange(false)
-        },
-        // ApiError.message carries the first field error from the API.
-          onError: (err) => setValidationError(err.message ?? 'Request failed'),
-      })
-    }
+    const options = { onSuccess: () => onOpenChange(false), onError }
+    if (questiontype) update.mutate({ id: questiontype.id, data }, options)
+    else create.mutate(data, options)
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto custom-scrollbar">
-        <DialogHeader className="border-b pb-4">
-          <DialogTitle className="text-lg font-bold">
-            {isEditing ? 'Modify Question Type' : 'Create Question Type'}
-          </DialogTitle>
-          <DialogDescription className="text-xs">
-            {isEditing
-              ? 'Update the question type schema code, display names, and icon properties.'
-              : 'Add a new question type configuration for interactive quiz rendering.'}
-          </DialogDescription>
-        </DialogHeader>
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={questiontype ? "Edit question type" : "Add question type"}
+      description="A question type decides how a question looks and how it is marked."
+      onSubmit={handleSubmit}
+      isDirty={isDirty}
+      isPending={create.isPending || update.isPending}
+      submitLabel={questiontype ? "Save changes" : "Add question type"}
+      error={serverError}
+    >
+      <Field
+        label="Code"
+        required
+        hint={
+          questiontype
+            ? "The code can't change, because questions refer to it."
+            : "Short and unique. You can't change it later."
+        }
+        error={errors.code}
+      >
+        <Input
+          placeholder="MCQ"
+          value={draft.code}
+          onChange={(e) => set({ code: e.target.value })}
+          disabled={!!questiontype}
+          className="uppercase"
+        />
+      </Field>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="qtype-code" className="text-xs">
-              Type Code (Identifier) <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="qtype-code"
-              placeholder="e.g. MCQ, FILL_BLANK, MATCHING"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              disabled={isLoading || isEditing}
-              className="font-mono uppercase"
-            />
-            <p className="text-[11px] text-muted-foreground">Unique uppercase code key used in JSON schemas.</p>
-          </div>
+      <FieldGroup>
+        <Field label="English name" required error={errors.nameEn}>
+          <Input
+            placeholder="Multiple choice"
+            value={draft.nameEn}
+            onChange={(e) => set({ nameEn: e.target.value })}
+          />
+        </Field>
+        <Field label="Khmer name" required error={errors.nameKh}>
+          <Input
+            placeholder="ជ្រើសរើសចម្លើយត្រូវ"
+            value={draft.nameKh}
+            onChange={(e) => set({ nameKh: e.target.value })}
+          />
+        </Field>
+        <Field label="English description" error={errors.descriptionEn}>
+          <Input
+            value={draft.descriptionEn}
+            onChange={(e) => set({ descriptionEn: e.target.value })}
+          />
+        </Field>
+        <Field label="Khmer description" error={errors.descriptionKh}>
+          <Input
+            value={draft.descriptionKh}
+            onChange={(e) => set({ descriptionKh: e.target.value })}
+          />
+        </Field>
+        <Field
+          label="Sort order"
+          hint="Lower numbers come first."
+          error={errors.sortOrder}
+        >
+          <Input
+            type="number"
+            min={0}
+            value={draft.sortOrder}
+            onChange={(e) => set({ sortOrder: e.target.value })}
+          />
+        </Field>
+      </FieldGroup>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="qtype-name-en" className="text-xs">
-                English Name <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="qtype-name-en"
-                placeholder="e.g. Multiple Choice"
-                value={nameEn}
-                onChange={(e) => setNameEn(e.target.value)}
-                disabled={isLoading}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="qtype-name-kh" className="text-xs">
-                Khmer Name <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="qtype-name-kh"
-                placeholder="e.g. ជ្រើសរើសចម្លើយត្រូវ"
-                value={nameKh}
-                onChange={(e) => setNameKh(e.target.value)}
-                disabled={isLoading}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="qtype-desc-en" className="text-xs">
-                English Description
-              </Label>
-              <Input
-                id="qtype-desc-en"
-                placeholder="Description of question format"
-                value={descriptionEn}
-                onChange={(e) => setDescriptionEn(e.target.value)}
-                disabled={isLoading}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="qtype-desc-kh" className="text-xs">
-                Khmer Description
-              </Label>
-              <Input
-                id="qtype-desc-kh"
-                placeholder="ការពិពណ៌នាអំពីទម្រង់សំណួរ"
-                value={descriptionKh}
-                onChange={(e) => setDescriptionKh(e.target.value)}
-                disabled={isLoading}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="qtype-icon" className="text-xs">
-                Icon URL
-              </Label>
-              <Input
-                id="qtype-icon"
-                placeholder="https://example.com/mcq-icon.svg"
-                value={iconUrl}
-                onChange={(e) => setIconUrl(e.target.value)}
-                disabled={isLoading}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="qtype-sort" className="text-xs">
-                Sort Order
-              </Label>
-              <Input
-                id="qtype-sort"
-                type="number"
-                min={0}
-                placeholder="0"
-                value={sortOrder}
-                onChange={(e) => setSortOrder(Number(e.target.value))}
-                disabled={isLoading}
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/40 mt-2">
-            <div className="space-y-0.5">
-              <Label htmlFor="qtype-status" className="text-xs">
-                Active Status
-              </Label>
-              <p className="text-[11px] text-muted-foreground">
-                Inactive question types cannot be chosen when authoring new questions.
-              </p>
-            </div>
-            <Switch
-              id="qtype-status"
-              checked={isActive}
-              onCheckedChange={setIsActive}
-              disabled={isLoading}
-            />
-          </div>
-
-          {validationError && (
-            <div className="flex items-start gap-2 p-3 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive">
-              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
-              <p className="text-xs font-medium leading-tight">{validationError}</p>
-            </div>
-          )}
-
-          <DialogFooter className="pt-3 border-t border-border">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isLoading}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 size-3.5 animate-spin" />}
-              {isEditing ? 'Save Changes' : 'Create Type'}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <Field
+        label="Active"
+        hint="New questions can't use an inactive type."
+        orientation="horizontal"
+      >
+        <Switch
+          checked={draft.isActive}
+          onCheckedChange={(isActive) => set({ isActive })}
+        />
+      </Field>
+    </FormDialog>
   )
 }

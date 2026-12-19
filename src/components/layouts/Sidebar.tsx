@@ -1,16 +1,21 @@
-import { useEffect, useRef } from 'react'
-import { Link } from '@tanstack/react-router'
-import { X, PanelsTopLeft } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { useLayoutStore } from '@/store/useLayoutStore'
-import { useAuthStore } from '@/store/useAuthStore'
-import { useIsDesktop } from '@/hooks/use-mobile'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { SIDEBAR_ID, visibleNavigation, type NavItem } from './navigation'
+import { useEffect, useRef } from "react"
+import { Link } from "@tanstack/react-router"
+import { X, PanelsTopLeft } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { useLayoutStore } from "@/store/useLayoutStore"
+import { useAuthStore } from "@/store/useAuthStore"
+import { useIsDesktop } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { SIDEBAR_ID, visibleNavigation, type NavItem } from "./navigation"
 
-
-const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const FOCUSABLE =
+  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /**
  * App sidebar.
@@ -40,15 +45,15 @@ export function Sidebar() {
     const aside = asideRef.current
     const opener = document.activeElement as HTMLElement | null
     const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    document.body.style.overflow = "hidden"
     aside?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         setMobileOpen(false)
         return
       }
-      if (e.key !== 'Tab' || !aside) return
+      if (e.key !== "Tab" || !aside) return
       const items = Array.from(aside.querySelectorAll<HTMLElement>(FOCUSABLE))
       if (!items.length) return
       const first = items[0]
@@ -61,9 +66,9 @@ export function Sidebar() {
         first.focus()
       }
     }
-    document.addEventListener('keydown', onKey)
+    document.addEventListener("keydown", onKey)
     return () => {
-      document.removeEventListener('keydown', onKey)
+      document.removeEventListener("keydown", onKey)
       document.body.style.overflow = prevOverflow
       opener?.focus?.()
     }
@@ -77,35 +82,23 @@ export function Sidebar() {
     const link = (
       <Link
         to={item.href}
-        activeOptions={{ exact: item.href === '/dashboard' }}
+        activeOptions={{ exact: item.href === "/dashboard" }}
         onClick={closeDrawer}
         aria-label={rail ? item.name : undefined}
         className={cn(
-          'group flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium outline-none',
-          'transition-[transform,background-color,color,border-color,box-shadow] duration-160 ease-out active:scale-[0.98] motion-reduce:transition-none',
-          'focus-visible:ring-2 focus-visible:ring-sidebar-ring',
-          rail && 'justify-center px-2',
+          "flex min-h-9 items-center gap-x-3 rounded-md px-3 text-sm font-medium transition-colors duration-120 pointer-coarse:min-h-11",
+          rail && "justify-center px-0"
         )}
         activeProps={{
-          className:
-            'bg-background text-foreground font-semibold border border-border/80 dark:bg-white/[0.08] dark:text-white dark:border-white/[0.08]',
+          className: "bg-sidebar-active text-primary-text",
         }}
         inactiveProps={{
-          className: 'text-muted-foreground hover:bg-neutral-500/10 hover:text-foreground border border-transparent',
+          className:
+            "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
         }}
       >
-        {({ isActive }) => (
-          <>
-            <item.icon
-              aria-hidden
-              className={cn(
-                'size-5 shrink-0 transition-colors',
-                isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground',
-              )}
-            />
-            {!rail && <span className="truncate">{item.name}</span>}
-          </>
-        )}
+        <item.icon aria-hidden className="size-5 shrink-0" />
+        {!rail && <span className="truncate">{item.name}</span>}
       </Link>
     )
     if (!rail) return <div key={item.href}>{link}</div>
@@ -125,7 +118,7 @@ export function Sidebar() {
       {drawerOpen && (
         <div
           aria-hidden
-          className="fixed inset-0 z-40 bg-neutral-900/50 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-scrim lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -137,43 +130,54 @@ export function Sidebar() {
         // Off-screen drawer must not be reachable with Tab or a screen reader.
         inert={!isDesktop && !mobileOpen}
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col',
-          'border-r border-sidebar-border bg-sidebar text-sidebar-foreground',
-          'transition-[width,transform] duration-200 ease-out motion-reduce:transition-none',
-          drawerOpen ? 'translate-x-0' : '-translate-x-full',
-          'lg:translate-x-0',
-          rail && 'lg:w-20',
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col",
+          "bg-sidebar border-r text-sidebar-foreground",
+          "transition-[width,transform] duration-200 ease-out motion-reduce:transition-none",
+          drawerOpen ? "translate-x-0 shadow-lg" : "-translate-x-full",
+          "lg:translate-x-0",
+          rail && "lg:w-20"
         )}
       >
         <div
           className={cn(
-            'flex h-16 shrink-0 items-center border-b border-sidebar-border',
-            rail ? 'justify-center px-0' : 'justify-between px-6',
+            "flex h-16 shrink-0 items-center",
+            rail ? "justify-center px-0" : "justify-between pr-3 pl-6"
           )}
         >
-          <Link to="/" onClick={closeDrawer} aria-label={rail ? 'Damra App home' : undefined} className="flex items-center gap-2.5 text-sidebar-foreground">
+          <Link
+            to="/"
+            onClick={closeDrawer}
+            aria-label={rail ? "Damra App home" : undefined}
+            className="flex items-center gap-2.5 rounded-md pointer-coarse:min-h-11"
+          >
             <PanelsTopLeft className="size-6 text-primary" aria-hidden />
-            {!rail && <span className="text-lg font-semibold tracking-tight">Damra App</span>}
+            {!rail && <span className="text-lg font-semibold">Damra App</span>}
           </Link>
 
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             aria-label="Close menu"
             onClick={() => setMobileOpen(false)}
-            className="rounded-md p-1.5 text-sidebar-foreground/70 transition-[transform,colors] duration-160 ease-out hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:scale-[0.95] lg:hidden"
+            className="text-muted-foreground lg:hidden"
           >
-            <X className="size-5" />
-          </button>
+            <X aria-hidden className="size-5" />
+          </Button>
         </div>
 
         {/* min-h-0 lets the flex child shrink below its content, so the list scrolls instead of being clipped. */}
         <ScrollArea className="min-h-0 flex-1">
-          <nav aria-label="Main" className="flex flex-col gap-y-3 px-3 py-4">
+          <nav
+            aria-label="Main"
+            className="flex flex-col gap-y-5 px-3 pt-1 pb-6"
+          >
             {navigationGroups.map((group, groupIdx) => (
-              <div key={group.groupName || groupIdx} className="flex flex-col gap-y-1">
-                {groupIdx > 0 && <div aria-hidden className="my-1 border-t border-sidebar-border/60" />}
+              <div
+                key={group.groupName || groupIdx}
+                className="flex flex-col gap-y-0.5"
+              >
                 {group.groupName && !rail && (
-                  <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wider text-sidebar-foreground/50 uppercase">
+                  <div className="px-3 pb-1 text-xs font-medium text-muted-foreground">
                     {group.groupName}
                   </div>
                 )}

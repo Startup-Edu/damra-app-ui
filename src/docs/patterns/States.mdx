@@ -1,0 +1,60 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+import * as Table from "../../components/ui/shared/DataTable.stories"
+import * as Display from "../../components/ui/display.stories"
+import * as AlertStories from "../../components/ui/alert.stories"
+
+<Meta title="Patterns/Loading, empty and error" />
+
+# Loading, empty and error
+
+Every screen has these states. `DataTable` handles all of them for lists.
+
+## Loading
+
+Show a skeleton in the shape of what is coming. Use a spinner only inside a button
+that is working. Keep showing old data while new data loads in the background.
+
+<Canvas of={Table.Loading} sourceState="none" />
+
+## Nothing here yet
+
+Say what will appear and how to add the first one.
+
+<Canvas of={Table.Empty} sourceState="none" />
+
+## No results
+
+The data exists, but the search or filters hide it. Always offer the way back.
+
+<Canvas of={Table.NoSearchResults} sourceState="none" />
+<Canvas of={Table.NoFilterMatches} sourceState="none" />
+
+## It failed
+
+Say so where the content would be, with a way to try again.
+
+<Canvas of={Table.LoadError} sourceState="none" />
+
+## Outside a table
+
+`EmptyState` works in any card or panel.
+
+<Canvas of={Display.EmptyStates} sourceState="none" />
+
+## Which one to use for a message
+
+| What happened                                       | Use                                    |
+| --------------------------------------------------- | -------------------------------------- |
+| People did something and it worked                  | Toast                                  |
+| A field is wrong                                    | The field's `error`                    |
+| Saving failed                                       | The dialog's `error`, above the fields |
+| A quick action failed                               | Error toast                            |
+| Something about this page matters until it's solved | `Alert`                                |
+| People must decide before going on                  | `ConfirmationModal`                    |
+
+<Canvas of={AlertStories.WithAction} sourceState="none" />
+
+## No permission
+
+Hide an action that people can't use. A page they can't open shows the "no access"
+screen through `requirePermission()` in the route.

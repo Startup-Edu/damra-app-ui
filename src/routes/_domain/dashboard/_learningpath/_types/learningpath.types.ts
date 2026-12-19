@@ -1,6 +1,6 @@
-import type { CategoryItem } from '../../_category/_types/category.types'
-import type { GradeItem } from '../../_grade/_types/grade.types'
-import type { QuizPackageItem } from '../../_quizpack/_types/quizpack.types'
+import type { CategoryItem } from "../../_category/_types/category.types"
+import type { GradeItem } from "../../_grade/_types/grade.types"
+import type { QuizPackageItem } from "../../_quizpack/_types/quizpack.types"
 
 export interface LearningPathNodeQuestionItem {
   id: string
@@ -15,7 +15,7 @@ export interface LearningPathNodeItem {
   title_en: string
   title_kh: string
   sequence_order: number
-  node_type: 'LESSON' | 'CHECKPOINT' | 'CHALLENGE'
+  node_type: "LESSON" | "CHECKPOINT" | "CHALLENGE"
   pass_score_percentage: number
   allow_skip: boolean
   xp_reward: number

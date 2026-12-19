@@ -1,4 +1,4 @@
-import type { CreateUserDTO, UpdateUserDTO } from '../_types/users.types'
+import type { CreateUserDTO, UpdateUserDTO } from "../_types/users.types"
 
 export interface UserFormValues {
   email: string
@@ -13,7 +13,7 @@ export interface UserFormValues {
  * the request with "Invalid input: expected string, received undefined".
  */
 export function buildCreateUserPayload(
-  values: UserFormValues & { password: string },
+  values: UserFormValues & { password: string }
 ): CreateUserDTO {
   return {
     email: values.email.trim(),

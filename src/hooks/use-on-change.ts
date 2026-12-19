@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from "react"
 
 /**
  * Runs `fn` during render whenever any value in `deps` changes (Object.is),
@@ -18,7 +18,9 @@ import { useState } from 'react'
 export function useOnChange(deps: readonly unknown[], fn: () => void): void {
   const [prev, setPrev] = useState<readonly unknown[] | null>(null)
   const changed =
-    prev === null || prev.length !== deps.length || deps.some((d, i) => !Object.is(d, prev[i]))
+    prev === null ||
+    prev.length !== deps.length ||
+    deps.some((d, i) => !Object.is(d, prev[i]))
   if (changed) {
     setPrev(deps)
     fn()
@@ -33,8 +35,24 @@ export function useOnChange(deps: readonly unknown[], fn: () => void): void {
  *     setName(category?.name ?? '')
  *   })
  */
-export function useResetOnOpen(open: boolean, source: unknown, reset: () => void): void {
+export function useResetOnOpen(
+  open: boolean,
+  source: unknown,
+  reset: () => void
+): void {
   useOnChange([open, open ? source : null], () => {
     if (open) reset()
   })
+}
+
+/**
+ * The value, or the last one it had while it is null. For a sheet or dialog that
+ * is open while it has a record: its content stays until it has slid away.
+ */
+export function useLastValue<T>(value: T | null): T | null {
+  const [last, setLast] = useState(value)
+  useOnChange([value], () => {
+    if (value !== null) setLast(value)
+  })
+  return value ?? last
 }

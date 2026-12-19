@@ -1,0 +1,88 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+import { Input } from "@/components/ui/input"
+import { DoDont } from "../blocks"
+
+<Meta title="Foundations/Surfaces and borders" />
+
+# Surfaces and borders
+
+Borderless by default. A white card on the grey page is already a shape, and an
+outline around it only adds lines to look past.
+
+<DoDont
+  good={
+    <div className="rounded-lg bg-card p-4">
+      <p className="text-base font-semibold">Contest rewards</p>
+      <p className="mt-3 text-muted-foreground">Winner</p>
+      <p>100 coins</p>
+    </div>
+  }
+  goodNote="Tone and spacing separate things."
+  bad={
+    <div className="rounded-lg border bg-card p-4 shadow-sm">
+      <p className="text-base font-semibold">Contest rewards</p>
+      <div className="mt-3 rounded-md border p-3">
+        <p className="text-muted-foreground">Winner</p>
+        <p>100 coins</p>
+      </div>
+    </div>
+  }
+  badNote="A box in a box, plus a shadow on something that doesn't float."
+/>
+
+## Where a border is right
+
+| Keeps a border or line                                       | Why                                        |
+| ------------------------------------------------------------ | ------------------------------------------ |
+| Inputs, selects, text areas, checkboxes                      | People must see where to type or click     |
+| Keyboard focus, and a field with an error                    | Accessibility                              |
+| A faint line under table headings, rows and the last row     | Helps the eye follow a wide row            |
+| Dialog header and footer, only while the content is scrolled | Shows there is more                        |
+| The upload area (dashed)                                     | Everyone knows it as a place to drop files |
+| The chosen one of several option cards                       | Shows the choice, together with a tick     |
+
+A focused field turns its own border orange and adds a soft glow. It never gets a
+second line, and a field with an error stays red. Buttons, links, checkboxes and
+switches get the solid 2px outline instead, for keyboard users only.
+
+The components draw all of these. In a screen's own code you should never need a
+`border` class.
+
+## Instead of a border
+
+| You want to…                    | Use                                           |
+| ------------------------------- | --------------------------------------------- |
+| Separate two sections           | Two cards, or more space                      |
+| Group things inside a card      | A heading and spacing, or one `bg-muted` fill |
+| Make a button quieter           | `variant="secondary"` or `"ghost"`            |
+| Make a label stand out          | `Badge`                                       |
+| Show that something is selected | `bg-primary-soft`, or the tab line            |
+
+<DoDont
+  good={
+    <div className="rounded-lg bg-card p-4">
+      <label className="block space-y-1.5">
+        <span className="font-medium">School name</span>
+        <Input placeholder="Sisowath High School" />
+      </label>
+    </div>
+  }
+  goodNote="The one outline on the card is the place to type."
+  bad={
+    <div className="rounded-lg bg-card p-4">
+      <p className="font-medium">School name</p>
+      <div className="mt-1.5 h-9 rounded-md bg-muted px-3 py-2 text-muted-foreground">
+        Sisowath High School
+      </div>
+    </div>
+  }
+  badNote="Without its border, an input looks like text you can't change."
+/>
+
+## Windows high contrast
+
+That mode removes background colours, so shapes made of tone alone would vanish.
+The global styles outline cards, badges, alerts, buttons, and everything whose
+`data-slot` ends in `-content` (menus, dialogs, sheets). Give a new floating
+component such a `data-slot`, and check it with "forced colours" turned on in the
+browser's developer tools.

@@ -30,3 +30,6 @@ dist-ssr
 
 # TanStack Router generator scratch files
 .tanstack/
+
+# Storybook build
+storybook-static

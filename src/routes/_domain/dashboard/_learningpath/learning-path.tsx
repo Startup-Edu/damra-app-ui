@@ -1,440 +1,291 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { requirePermission } from '@/lib/route-guards'
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { PageHeader } from '@/components/ui/page-header'
-import { Skeleton } from '@/components/ui/skeleton'
+import { createFileRoute } from "@tanstack/react-router"
+import { useState } from "react"
+import { toast } from "sonner"
+import { ListOrdered, Plus } from "lucide-react"
+import { requirePermission } from "@/lib/route-guards"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { PageHeader } from "@/components/ui/page-header"
+import { ActionButton } from "@/components/ui/action-button"
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from '@/components/ui/table'
-import { Plus } from 'lucide-react'
-import { DeleteModal } from '@/components/ui/delete-modal'
-import { SearchableSelect, TableEmptyStateRow, TableToolbar, DataTablePagination } from '@/components/ui/shared'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { useLearningPathsQuery, useDeleteLearningPathMutation } from './_hooks/useLearningPath'
-import { useCategoriesQuery } from '../_category/_hooks/useCategory'
-import { useGradesQuery } from '../_grade/_hooks/useGrade'
-import type { LearningPathItem } from './_types/learningpath.types'
-import { LearningPathDialog } from './_components/LearningPathDialog'
-import { PathBuilderDialog } from './_components/PathBuilderDialog'
-import { toast } from 'sonner'
-import { ActionButton } from '@/components/ui/action-button'
+  ActiveBadge,
+  ConfirmationModal,
+  DataTable,
+  SearchableSelect,
+  TableToolbar,
+  type DataTableColumn,
+} from "@/components/ui/shared"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { useCategoriesQuery } from "../_category/_hooks/useCategory"
+import { useGradesQuery } from "../_grade/_hooks/useGrade"
+import {
+  useDeleteLearningPathMutation,
+  useLearningPathsQuery,
+} from "./_hooks/useLearningPath"
+import { LearningPathDialog } from "./_components/LearningPathDialog"
+import { PathBuilderDialog } from "./_components/PathBuilderDialog"
+import type { LearningPathItem } from "./_types/learningpath.types"
 
-export const Route = createFileRoute('/_domain/dashboard/_learningpath/learning-path')({
-  beforeLoad: requirePermission('read:learning_paths'),
+export const Route = createFileRoute(
+  "/_domain/dashboard/_learningpath/learning-path"
+)({
+  beforeLoad: requirePermission("read:learning_paths"),
   component: LearningPathPage,
+})
+
+const PAGE_SIZE = 10
+
+const toOption = (item: { id: string; name_en: string; name_kh: string }) => ({
+  value: item.id,
+  label: item.name_en,
+  description: item.name_kh || undefined,
 })
 
 function LearningPathPage() {
   const [page, setPage] = useState(1)
-  const [limit] = useState(10)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState("")
+  const [categoryId, setCategoryId] = useState("")
+  const [gradeId, setGradeId] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
+  const [dialog, setDialog] = useState<"edit" | "packages" | null>(null)
+  const [active, setActive] = useState<LearningPathItem | null>(null)
+  const [toDelete, setToDelete] = useState<LearningPathItem | null>(null)
 
-  // Filter States
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all')
-  const [selectedGradeId, setSelectedGradeId] = useState<string>('all')
-
-  // Dialog triggers
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [activeLearningPath, setActiveLearningPath] = useState<LearningPathItem | null>(null)
-
-  const [builderDialogOpen, setBuilderDialogOpen] = useState(false)
-  const [pathForBuilder, setPathForBuilder] = useState<LearningPathItem | null>(null)
-
-  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
-  const [learningPathToDelete, setLearningPathToDelete] = useState<LearningPathItem | null>(null)
-
-  // Filters mapping
-  const filterCategory = selectedCategoryId === 'all' ? undefined : selectedCategoryId
-  const filterGrade = selectedGradeId === 'all' ? undefined : selectedGradeId
-
-  // Fetch learning paths using React Query
-  const { data, isLoading, isFetching, isError, refetch } = useLearningPathsQuery(
-    page,
-    limit,
-    debouncedSearch,
-    filterCategory,
-    filterGrade
-  )
-
-  // Fetch categories and grades for toolbar filters
-  const { data: categoriesResponse } = useCategoriesQuery(1, 100, '', true)
-  const { data: gradesResponse } = useGradesQuery(1, 100, '')
-
-  const categories = categoriesResponse?.data || []
-  const grades = gradesResponse?.data || []
-
-  const categoryFilterOptions = [
-    { value: 'all', label: 'All Categories' },
-    ...categories.map((c) => ({
-      value: c.id,
-      label: c.name_en,
-      description: c.name_kh,
-    })),
-  ]
-
-  const gradeFilterOptions = [
-    { value: 'all', label: 'All Grades' },
-    ...grades.map((g) => ({
-      value: g.id,
-      label: g.name_en,
-      description: g.name_kh,
-    })),
-  ]
-
+  const { data, isLoading, isFetching, isError, refetch } =
+    useLearningPathsQuery(
+      page,
+      PAGE_SIZE,
+      debouncedSearch,
+      categoryId || undefined,
+      gradeId || undefined
+    )
+  const { data: categories } = useCategoriesQuery(1, 100, "", true)
+  const { data: grades } = useGradesQuery(1, 100, "")
   const deleteMutation = useDeleteLearningPathMutation()
 
-  const learningPaths = data?.data || []
-  const totalElements = data?.total_elements || 0
-  const totalPages = data?.total_pages || 1
-
-  const handleAdd = () => {
-    setActiveLearningPath(null)
-    setDialogOpen(true)
+  const activeFilterCount = [categoryId, gradeId].filter(Boolean).length
+  const resetFilters = () => {
+    setCategoryId("")
+    setGradeId("")
+    setPage(1)
   }
-
-  const handleEdit = (item: LearningPathItem) => {
-    setActiveLearningPath(item)
-    setDialogOpen(true)
+  const changeSearch = (value: string) => {
+    setSearch(value)
+    setPage(1)
   }
-
-  const handleBuildPath = (item: LearningPathItem) => {
-    setPathForBuilder(item)
-    setBuilderDialogOpen(true)
+  const openDialog = (
+    next: "edit" | "packages",
+    path: LearningPathItem | null
+  ) => {
+    setActive(path)
+    setDialog(next)
   }
+  const closeDialog = (open: boolean) => !open && setDialog(null)
 
-  const handleDeleteTrigger = (item: LearningPathItem) => {
-    setLearningPathToDelete(item)
-    setDeleteAlertOpen(true)
-  }
-
-  const handleDeleteConfirm = () => {
-    if (learningPathToDelete) {
-      deleteMutation.mutate(learningPathToDelete.id, {
-        onSuccess: () => {
-          setDeleteAlertOpen(false)
-          setLearningPathToDelete(null)
-        },
-      })
-    }
-  }
+  const columns: DataTableColumn<LearningPathItem>[] = [
+    {
+      id: "title",
+      header: "Title",
+      cellClassName: "max-w-80",
+      cell: (p) => (
+        <>
+          <div className="font-medium">{p.title_en}</div>
+          <div className="text-xs font-normal text-muted-foreground">
+            {p.title_kh}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "grade",
+      header: "Grade",
+      cell: (p) => p.grade?.name_en ?? "—",
+    },
+    {
+      id: "category",
+      header: "Category",
+      cell: (p) => p.category?.name_en ?? "—",
+    },
+    {
+      id: "position",
+      header: "Position",
+      align: "right",
+      cell: (p) => p.sequence_order ?? p.sequenceOrder ?? p.sequence ?? 1,
+    },
+    {
+      id: "packages",
+      header: "Packages",
+      align: "right",
+      cell: (p) => (p.quiz_packages || p.quizPackages || []).length,
+    },
+    {
+      id: "rules",
+      header: "Rules",
+      cell: (p) => (
+        <>
+          <div>
+            Pass at {p.pass_score_percentage ?? p.passScorePercentage ?? 70}%
+          </div>
+          <div className="text-xs text-muted-foreground">
+            {p.xp_reward ?? p.xpReward ?? 100} XP
+            {(p.allow_skip ?? p.allowSkip) && " · can be skipped"}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "status",
+      header: "Status",
+      cell: (p) => (
+        <div className="inline-flex flex-wrap gap-1">
+          {(p.is_published ?? p.isPublished) ? (
+            <Badge variant="info">Published</Badge>
+          ) : (
+            <Badge>Draft</Badge>
+          )}
+          <ActiveBadge active={p.is_active} />
+        </div>
+      ),
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: (p) => (
+        <div className="flex justify-end gap-1">
+          <ActionButton
+            actionType="info"
+            icon={ListOrdered}
+            tooltip="Arrange quiz packages"
+            onClick={() => openDialog("packages", p)}
+          />
+          <ActionButton
+            actionType="edit"
+            tooltip="Edit learning path"
+            onClick={() => openDialog("edit", p)}
+          />
+          <ActionButton
+            actionType="delete"
+            tooltip="Delete learning path"
+            onClick={() => setToDelete(p)}
+          />
+        </div>
+      ),
+    },
+  ]
 
   return (
-    <div className="animate-fade-in">
-      {/* Page Header */}
+    <>
       <PageHeader
-        title="Learning Path"
-        description="Manage user-journey roadmaps, path nodes, and category/grade alignments."
+        title="Learning paths"
+        description="Step-by-step routes through quiz packages, one set for each grade and category."
       >
-        <Button onClick={handleAdd} size="sm">
-          <Plus className="mr-1.5 h-3.5 w-3.5" /> Add Learning Path
+        <Button onClick={() => openDialog("edit", null)}>
+          <Plus /> Add learning path
         </Button>
       </PageHeader>
 
-      {/* Main Content Card */}
-      <Card className="py-0 gap-0">
-        {/* Toolbar */}
+      <Card>
         <TableToolbar
-          searchPlaceholder="Search learning paths by English or Khmer title..."
+          searchPlaceholder="Search titles"
           searchValue={search}
-          onSearchChange={(val) => {
-            setSearch(val)
-            setPage(1)
-          }}
+          onSearchChange={changeSearch}
           filters={
             <>
               <SearchableSelect
-                options={categoryFilterOptions}
-                value={selectedCategoryId}
-                onChange={(val) => {
-                  setSelectedCategoryId(val || 'all')
+                options={(categories?.data ?? []).map(toOption)}
+                value={categoryId}
+                onChange={(id) => {
+                  setCategoryId(id)
                   setPage(1)
                 }}
                 sortable="asc"
-                placeholder="All Categories"
-                searchPlaceholder="Search category..."
-                triggerClassName="w-[180px]"
+                placeholder="All categories"
+                searchPlaceholder="Search categories"
+                triggerClassName="w-48"
               />
               <SearchableSelect
-                options={gradeFilterOptions}
-                value={selectedGradeId}
-                onChange={(val) => {
-                  setSelectedGradeId(val || 'all')
+                options={(grades?.data ?? []).map(toOption)}
+                value={gradeId}
+                onChange={(id) => {
+                  setGradeId(id)
                   setPage(1)
                 }}
-                sortable="asc"
-                placeholder="All Grades"
-                searchPlaceholder="Search grade..."
-                triggerClassName="w-[150px]"
+                placeholder="All grades"
+                searchPlaceholder="Search grades"
+                triggerClassName="w-40"
               />
             </>
           }
-          onRefresh={() => {
-            refetch().then(() => {
-              toast.success('Learning paths list refreshed successfully')
-            })
-          }}
+          activeFilterCount={activeFilterCount}
+          onResetFilters={resetFilters}
+          onRefresh={() =>
+            refetch().then(() => toast.success("Learning paths refreshed"))
+          }
           isRefreshing={isFetching}
         />
-
-        <CardContent className="p-0">
-          <div className="relative w-full overflow-x-auto">
-            <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="w-[90px]">Sequence</TableHead>
-                <TableHead>Learning Path Title</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Grade</TableHead>
-                <TableHead>XP & Pass Rules</TableHead>
-                <TableHead>Quiz Packages</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right w-[140px]">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-
-            <TableBody>
-              {isLoading ? (
-                // Loading Skeletons
-                Array.from({ length: 5 }).map((_, idx) => (
-                  <TableRow key={idx}>
-                    <TableCell className="pl-6">
-                      <Skeleton className="h-4 w-12" />
-                    </TableCell>
-                    <TableCell>
-                      <div className="space-y-1.5">
-                        <Skeleton className="h-4 w-32" />
-                        <Skeleton className="h-3.5 w-24" />
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-4 w-24" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-4 w-20" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-4 w-24" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-4 w-20" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-5 w-14 rounded-full" />
-                    </TableCell>
-                    <TableCell className="pr-6">
-                      <div className="flex justify-end gap-2">
-                        <Skeleton className="h-8 w-8 rounded-md" />
-                        <Skeleton className="h-8 w-8 rounded-md" />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : isError ? (
-                <TableEmptyStateRow
-                  colSpan={8}
-                  variant="error"
-                  onAction={() => refetch()}
-                />
-              ) : learningPaths.length === 0 ? (
-                debouncedSearch ? (
-                  <TableEmptyStateRow
-                    colSpan={8}
-                    variant="search"
-                    searchQuery={debouncedSearch}
-                    onClear={() => {
-                      setSearch('')
-                      setPage(1)
-                    }}
-                  />
-                ) : (selectedCategoryId !== 'all' || selectedGradeId !== 'all') ? (
-                  <TableEmptyStateRow
-                    colSpan={8}
-                    variant="filter"
-                    title="No learning paths match active filters"
-                    description="No learning paths were found with the selected category or grade. Try adjusting or resetting your filters."
-                    onClear={() => {
-                      setSelectedCategoryId('all')
-                      setSelectedGradeId('all')
-                      setPage(1)
-                    }}
-                  />
-                ) : (
-                  <TableEmptyStateRow
-                    colSpan={8}
-                    variant="empty"
-                    title="No learning paths created yet"
-                    description="Create your first structured learning path with quiz packages."
-                    actionLabel="Create Learning Path"
-                    actionIcon={Plus}
-                    onAction={() => {
-                      setActiveLearningPath(null)
-                      setDialogOpen(true)
-                    }}
-                  />
-                )
-              ) : (
-                // Data List
-                learningPaths.map((l) => {
-                  const pkgs = l.quiz_packages || l.quizPackages || []
-                  const xp = l.xp_reward ?? l.xpReward ?? 100
-                  const pass = l.pass_score_percentage ?? l.passScorePercentage ?? 70
-                  const skip = l.allow_skip ?? l.allowSkip ?? false
-
-                  return (
-                    <TableRow key={l.id}>
-                      {/* Sequence */}
-                      <TableCell className="font-bold">
-                        #{l.sequence_order ?? l.sequenceOrder ?? l.sequence ?? 1}
-                      </TableCell>
-
-                      {/* Learning Path Title */}
-                      <TableCell className="space-y-1" >
-                        <div className="font-semibold text-xs">
-                          {l.title_en}
-                        </div>
-                        <div className="text-xs font-medium text-muted-foreground">
-                          {l.title_kh}
-                        </div>
-                      </TableCell>
-
-                      {/* Category Column */}
-                      <TableCell className="text-xs font-medium">
-                        {l.category ? (
-                          <span>{l.category.name_en}</span>
-                        ) : (
-                          <span>-</span>
-                        )}
-                      </TableCell>
-
-                      {/* Grade Column */}
-                      <TableCell className="text-xs font-medium">
-                        {l.grade ? (
-                          <Badge variant="outline">
-                            {l.grade.name_en}
-                          </Badge>
-                        ) : (
-                          <span>-</span>
-                        )}
-                      </TableCell>
-
-                      {/* XP & Pass Rules Column */}
-                      <TableCell>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <Badge variant="secondary" className="text-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20">
-                            {xp} XP
-                          </Badge>
-                          <Badge variant="secondary" className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
-                            {pass}% Pass
-                          </Badge>
-                          {skip && (
-                            <Badge variant="outline" className="text-[9px] text-blue-600 border-blue-500/30">
-                              Skip Allowed
-                            </Badge>
-                          )}
-                        </div>
-                      </TableCell>
-
-                      {/* Quiz Packages Column */}
-                      <TableCell>
-                        <Badge variant={pkgs.length > 0 ? "secondary" : "outline"} className="text-[10px]">
-                          {pkgs.length} Package{pkgs.length === 1 ? '' : 's'}
-                        </Badge>
-                      </TableCell>
-
-                      {/* Status Column */}
-                      <TableCell>
-                        <div className="flex flex-col gap-1 items-start">
-                          {l.is_active ? (
-                            <Badge variant="success" className="text-[10px]">
-                              Active
-                            </Badge>
-                          ) : (
-                            <Badge variant="destructive" className="text-[10px]">
-                              Inactive
-                            </Badge>
-                          )}
-                          {(l.is_published ?? l.isPublished) ? (
-                            <Badge variant="secondary" className="text-[9px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
-                              Published
-                            </Badge>
-                          ) : (
-                            <Badge variant="outline" className="text-[9px] text-neutral-400">
-                              Draft
-                            </Badge>
-                          )}
-                        </div>
-                      </TableCell>
-
-                      {/* Actions Column */}
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <ActionButton
-                            actionType="info"
-                            tooltip="Path Builder & Quiz Packages"
-                            onClick={() => handleBuildPath(l)}
-                          />
-                          <ActionButton
-                            actionType="edit"
-                            tooltip="Edit Learning Path"
-                            onClick={() => handleEdit(l)}
-                          />
-                          <ActionButton
-                            actionType="delete"
-                            tooltip="Delete Learning Path"
-                            onClick={() => handleDeleteTrigger(l)}
-                          />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })
-              )}
-            </TableBody>
-          </Table>
-        </div>
-
-        {/* Pagination Footer */}
-        {!isLoading && !isError && learningPaths.length > 0 && (
-          <DataTablePagination
-            currentPage={page}
-            totalPages={totalPages}
-            totalItems={totalElements}
-            pageSize={limit}
-            itemName="learning paths"
-            onPageChange={setPage}
-          />
-        )}
-      </CardContent>
+        <DataTable
+          columns={columns}
+          rows={data?.data ?? []}
+          getRowId={(p) => p.id}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => refetch()}
+          searchQuery={debouncedSearch || undefined}
+          onClearSearch={() => changeSearch("")}
+          isFiltered={activeFilterCount > 0}
+          onResetFilters={resetFilters}
+          empty={{
+            title: "No learning paths yet",
+            description: "Add one, then attach its quiz packages.",
+            actionLabel: "Add learning path",
+            onAction: () => openDialog("edit", null),
+          }}
+          pagination={{
+            page,
+            totalPages: data?.total_pages ?? 1,
+            totalElements: data?.total_elements ?? 0,
+            pageSize: PAGE_SIZE,
+            onPageChange: setPage,
+            itemLabel: "learning paths",
+          }}
+        />
       </Card>
 
-      {/* Learning Path Create/Edit Dialog Form */}
-      <LearningPathDialog open={dialogOpen} onOpenChange={setDialogOpen} learningPath={activeLearningPath} />
+      <LearningPathDialog
+        open={dialog === "edit"}
+        onOpenChange={closeDialog}
+        learningPath={active}
+      />
+      <PathBuilderDialog
+        open={dialog === "packages"}
+        onOpenChange={closeDialog}
+        learningPath={active}
+      />
 
-      <PathBuilderDialog open={builderDialogOpen} onOpenChange={setBuilderDialogOpen} learningPath={pathForBuilder} />
-
-      {/* Learning Path Delete Confirmation Dialog */}
-      <DeleteModal
-        open={deleteAlertOpen}
-        onOpenChange={setDeleteAlertOpen}
+      <ConfirmationModal
+        variant="destructive"
+        title="Delete this learning path?"
+        open={!!toDelete}
+        onOpenChange={(open) => !open && setToDelete(null)}
         description={
           <>
-            This will permanently delete the learning path <span className="font-semibold text-destructive">"{learningPathToDelete?.title_en}"</span> ({learningPathToDelete?.title_kh}).
-            This learning path must not contain any quiz packages or questions. This operation cannot be undone.
+            <span className="font-medium text-foreground">
+              {toDelete?.title_en}
+            </span>{" "}
+            will be deleted for good. Detach its quiz packages first, or it
+            can't be deleted.
           </>
         }
-        onConfirm={handleDeleteConfirm}
+        onConfirm={() =>
+          toDelete &&
+          deleteMutation.mutate(toDelete.id, {
+            onSuccess: () => setToDelete(null),
+          })
+        }
         isPending={deleteMutation.isPending}
-        confirmText="Delete Learning Path"
+        confirmText="Delete learning path"
       />
-    </div>
+    </>
   )
 }

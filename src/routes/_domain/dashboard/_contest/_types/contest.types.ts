@@ -1,14 +1,27 @@
-export type ContestStatus = 'DRAFT' | 'SCHEDULED' | 'LIVE' | 'ENDED' | 'SETTLED' | 'CANCELLED'
+export type ContestStatus =
+  | "DRAFT"
+  | "SCHEDULED"
+  | "LIVE"
+  | "ENDED"
+  | "SETTLED"
+  | "CANCELLED"
 
-export const CONTEST_STATUSES: ContestStatus[] = ['DRAFT', 'SCHEDULED', 'LIVE', 'ENDED', 'SETTLED', 'CANCELLED']
+export const CONTEST_STATUSES: ContestStatus[] = [
+  "DRAFT",
+  "SCHEDULED",
+  "LIVE",
+  "ENDED",
+  "SETTLED",
+  "CANCELLED",
+]
 
 export const CONTEST_STATUS_LABEL: Record<ContestStatus, string> = {
-  DRAFT: 'Draft',
-  SCHEDULED: 'Scheduled',
-  LIVE: 'Live',
-  ENDED: 'Ended — awaiting settlement',
-  SETTLED: 'Settled',
-  CANCELLED: 'Cancelled',
+  DRAFT: "Draft",
+  SCHEDULED: "Scheduled",
+  LIVE: "Live",
+  ENDED: "Ended — awaiting settlement",
+  SETTLED: "Settled",
+  CANCELLED: "Cancelled",
 }
 
 export interface PrizeTier {
@@ -67,7 +80,7 @@ export interface ContestPlayer {
   user_id: string
   name: string | null
   email: string | null
-  status: 'JOINED' | 'IN_PROGRESS' | 'COMPLETED'
+  status: "JOINED" | "IN_PROGRESS" | "COMPLETED"
   entry_fee_paid: number
   score: number
   answered: number

@@ -1,0 +1,36 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+import { Starter } from "../blocks"
+import * as Examples from "../patterns.stories"
+import code from "../examples/DetailPage.tsx?raw"
+
+<Meta title="Patterns/Detail page" />
+
+# Detail page
+
+For one record that has more to show than fits in a dialog.
+
+<Canvas of={Examples.Detail} sourceState="none" />
+
+## Rules
+
+- `back` names the list it came from.
+- `meta` holds the status badge first, then the few facts people check most.
+- One primary button. If there are more than three actions, put the rest in a menu.
+- Use **tabs** when the parts answer different questions. Keep the open tab in the URL.
+- Key numbers go in a `StatGrid`, five at most.
+- `DescriptionList` shows the remaining facts, with a dash for what isn't set.
+- If the record doesn't exist, show an `Alert` with a link back to the list.
+
+## Page, sheet or dialog?
+
+| Use    | When                                                     |
+| ------ | -------------------------------------------------------- |
+| Page   | It has its own actions or tabs, or people share the link |
+| Sheet  | A quick look at one row while keeping the list in view   |
+| Dialog | One task with a clear end                                |
+
+On phones a sheet and a dialog look the same: both come from the bottom.
+
+## Starter
+
+<Starter code={code} />

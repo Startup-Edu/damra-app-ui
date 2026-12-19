@@ -1,6 +1,6 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { DESKTOP_QUERY } from '@/hooks/use-mobile'
+import { create } from "zustand"
+import { persist } from "zustand/middleware"
+import { DESKTOP_QUERY } from "@/hooks/use-mobile"
 
 interface LayoutState {
   /** Desktop (≥ lg): sidebar shrunk to the icon rail. Remembered across reloads. */
@@ -13,7 +13,8 @@ interface LayoutState {
   toggleSidebar: () => void
 }
 
-const isDesktop = () => typeof window !== 'undefined' && window.matchMedia(DESKTOP_QUERY).matches
+const isDesktop = () =>
+  typeof window !== "undefined" && window.matchMedia(DESKTOP_QUERY).matches
 
 export const useLayoutStore = create<LayoutState>()(
   persist(
@@ -23,11 +24,15 @@ export const useLayoutStore = create<LayoutState>()(
       toggleCollapsed: () => set((s) => ({ collapsed: !s.collapsed })),
       setMobileOpen: (open) => set({ mobileOpen: open }),
       toggleSidebar: () =>
-        set((s) => (isDesktop() ? { collapsed: !s.collapsed } : { mobileOpen: !s.mobileOpen })),
+        set((s) =>
+          isDesktop()
+            ? { collapsed: !s.collapsed }
+            : { mobileOpen: !s.mobileOpen }
+        ),
     }),
     {
-      name: 'damra-layout',
+      name: "damra-layout",
       partialize: (s) => ({ collapsed: s.collapsed }),
-    },
-  ),
+    }
+  )
 )

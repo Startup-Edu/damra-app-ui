@@ -1,6 +1,6 @@
-import { apiClient } from './client'
+import { apiClient } from "./client"
 
-export type FileVisibility = 'private' | 'public'
+export type FileVisibility = "private" | "public"
 
 export interface UploadedFileData {
   file_id: string
@@ -29,16 +29,16 @@ export interface UploadFileResponse {
 export async function uploadFileApi(
   file: File | Blob,
   fileName?: string,
-  visibility: FileVisibility = 'private',
+  visibility: FileVisibility = "private"
 ): Promise<UploadFileResponse> {
   const formData = new FormData()
   // Fields before the file so multer has them when it reaches the file part.
-  formData.append('visibility', visibility)
+  formData.append("visibility", visibility)
   if (file instanceof File) {
-    formData.append('file', file)
+    formData.append("file", file)
   } else {
-    formData.append('file', file, fileName || 'upload.webp')
+    formData.append("file", file, fileName || "upload.webp")
   }
 
-  return apiClient.upload<UploadFileResponse>('/files/upload', formData)
+  return apiClient.upload<UploadFileResponse>("/files/upload", formData)
 }

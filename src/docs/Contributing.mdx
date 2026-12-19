@@ -1,0 +1,58 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Contributing" />
+
+# Contributing
+
+A component, its story and its test change together, in one pull request.
+
+## Do we need a new component?
+
+Work down the list and stop at the first yes.
+
+1. Does a **pattern** already cover it?
+2. Does a component do it with the props it has?
+3. Is it used **once**? Then write it next to the screen, in `_components`.
+4. Is it the same job with a different look? Add a **variant**, if two screens need it.
+5. Do two or more screens need it? Then it's a new component.
+
+## Adding one
+
+1. Put it in `src/components/ui`, or in `ui/shared` when it's made of other components.
+2. Build it from the named colours and sizes. If one is missing, raise that first.
+3. Start the component's comment with **when to use it**. Comment props whose name isn't enough.
+4. Write `Name.stories.tsx` beside it: every variant and state, and one story with Khmer text.
+5. If it reacts to people, add a `play` function that uses it by keyboard.
+6. Run `npm run test:stories`.
+
+```tsx
+/** Only for a status. For a count, use the tab's `count`. */
+export const Default: Story = { args: { children: "Active" } }
+```
+
+## Review checklist
+
+- [ ] Works at 375px, and by touch
+- [ ] Light and dark
+- [ ] Keyboard only, with visible focus
+- [ ] Loading, empty, no results, error and no permission
+- [ ] Long names and Khmer text wrap instead of overflowing
+- [ ] At most one primary button per view
+- [ ] No palette colours (`amber-500`), pixel text sizes (`text-[11px]`) or new borders
+- [ ] Wording follows **Foundations / Writing**
+
+## Changing colours and sizes
+
+| File                       | What it is                                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/styles/tokens.css`    | A copy of the Damra Design System, shared with the player app. **Never edit it.** Change the design system, then copy the file again |
+| `src/styles/overrides.css` | The few places where the dashboard differs, each with its reason                                                                     |
+| `src/index.css`            | Gives tokens the names that components use (`bg-card`, `text-muted-foreground`)                                                      |
+
+After a change, read the contrast table on **Foundations / Colour** in both themes,
+then run the story tests in both:
+
+```bash
+npm run test:stories
+STORYBOOK_THEME=dark npm run test:stories
+```

@@ -9,4 +9,5 @@ export function passwordChecks(password: string) {
   }
 }
 
-export const isStrongPassword = (password: string) => Object.values(passwordChecks(password)).every(Boolean)
+export const isStrongPassword = (password: string) =>
+  Object.values(passwordChecks(password)).every(Boolean)

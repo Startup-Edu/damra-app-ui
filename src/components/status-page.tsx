@@ -1,7 +1,13 @@
-import { Link } from '@tanstack/react-router'
-import type { ErrorComponentProps } from '@tanstack/react-router'
-import { Loader2, SearchX, ShieldX, TriangleAlert, type LucideIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Link } from "@tanstack/react-router"
+import type { ErrorComponentProps } from "@tanstack/react-router"
+import {
+  Loader2,
+  SearchX,
+  ShieldX,
+  TriangleAlert,
+  type LucideIcon,
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 interface StatusPageProps {
   icon: LucideIcon
@@ -12,23 +18,32 @@ interface StatusPageProps {
   fullScreen?: boolean
 }
 
-function StatusPage({ icon: Icon, code, title, description, children, fullScreen }: StatusPageProps) {
+function StatusPage({
+  icon: Icon,
+  code,
+  title,
+  description,
+  children,
+  fullScreen,
+}: StatusPageProps) {
   return (
     <div
       className={
         fullScreen
-          ? 'flex min-h-screen w-full items-center justify-center bg-background p-6 text-foreground'
-          : 'flex min-h-[60vh] w-full items-center justify-center p-6'
+          ? "flex min-h-dvh w-full items-center justify-center p-6"
+          : "flex min-h-[60vh] w-full items-center justify-center p-6"
       }
     >
       <div className="flex max-w-md flex-col items-center gap-3 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-muted">
-          <Icon className="size-6 text-muted-foreground" />
-        </div>
-        {code && <p className="text-sm font-semibold text-muted-foreground">{code}</p>}
-        <h1 className="text-xl font-bold tracking-tight">{title}</h1>
+        <Icon aria-hidden className="size-8 text-muted-foreground" />
+        {code && <p className="text-sm text-muted-foreground">{code}</p>}
+        <h1 className="text-xl font-semibold text-balance">{title}</h1>
         <p className="text-sm text-muted-foreground">{description}</p>
-        {children && <div className="mt-2 flex gap-2">{children}</div>}
+        {children && (
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
+            {children}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -58,7 +73,7 @@ export function ForbiddenPage() {
       title="You don't have access to this page"
       description="Your role doesn't include the permission this page needs. Ask an administrator if you think this is a mistake."
     >
-      <Button asChild variant="outline">
+      <Button asChild variant="secondary">
         <Link to="/dashboard">Back to dashboard</Link>
       </Button>
     </StatusPage>
@@ -71,10 +86,14 @@ export function RouteErrorPage({ error, reset }: ErrorComponentProps) {
       fullScreen
       icon={TriangleAlert}
       title="Something went wrong"
-      description={error instanceof Error && error.message ? error.message : 'An unexpected error occurred.'}
+      description={
+        error instanceof Error && error.message
+          ? error.message
+          : "An unexpected error occurred."
+      }
     >
       <Button onClick={reset}>Try again</Button>
-      <Button asChild variant="outline">
+      <Button asChild variant="secondary">
         <Link to="/dashboard">Go to dashboard</Link>
       </Button>
     </StatusPage>
@@ -83,10 +102,13 @@ export function RouteErrorPage({ error, reset }: ErrorComponentProps) {
 
 export function PendingPage() {
   return (
-    <div className="flex h-screen w-full items-center justify-center bg-background text-foreground">
+    <div className="flex h-dvh w-full items-center justify-center">
       <div className="flex flex-col items-center gap-3">
-        <Loader2 className="size-8 animate-spin text-primary" />
-        <p className="text-sm font-semibold text-muted-foreground">Loading…</p>
+        <Loader2
+          aria-hidden
+          className="size-6 animate-spin text-muted-foreground"
+        />
+        <p className="text-sm text-muted-foreground">Loading…</p>
       </div>
     </div>
   )

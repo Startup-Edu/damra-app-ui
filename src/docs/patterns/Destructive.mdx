@@ -1,0 +1,43 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+import * as Overlays from "../../components/ui/overlays.stories"
+
+<Meta title="Patterns/Destructive actions" />
+
+# Destructive actions
+
+Deleting, rejecting, cancelling: anything that can't be undone, or that other
+people will notice.
+
+<Canvas of={Overlays.Confirmation} sourceState="none" />
+
+## How careful to be
+
+| The action                        | Do this                                          |
+| --------------------------------- | ------------------------------------------------ |
+| Easy to undo: hide, mark as read  | Just do it                                       |
+| Can't be undone: delete a school  | `ConfirmationModal` with `variant="destructive"` |
+| Needs a reason: reject an ID card | `FormDialog` with `submitVariant="destructive"`  |
+
+## Rules
+
+- The title asks the question and the text names the record: "**Net Yang High School** will be removed."
+- Say what else goes with it, and offer the safer way if there is one: "Make it inactive instead."
+- The red button repeats the verb: "Delete school". Never "OK" or "Yes".
+- The dialog stays open until the server confirms. If it fails, people see why and can try again.
+- On the page itself, a delete action isn't red. Red is for the moment of decision.
+
+```tsx
+<ConfirmationModal
+  open={!!toDelete}
+  onOpenChange={(open) => !open && setToDelete(null)}
+  variant="destructive"
+  title="Delete this school?"
+  description={`${toDelete?.name_en} will be removed. This can't be undone.`}
+  confirmText="Delete school"
+  isPending={remove.isPending}
+  onConfirm={() =>
+    toDelete &&
+    remove.mutate(toDelete.id, { onSuccess: () => setToDelete(null) })
+  }
+/>
+```

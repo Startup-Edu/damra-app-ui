@@ -2,23 +2,21 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * White surface on the grey page: no border, no shadow. Never put a card in a
+ * card; group with spacing instead. A card holding a table drops its padding.
+ */
 function Card({
   className,
   size = "default",
-  variant = "default",
   ...props
-}: React.ComponentProps<"div"> & { 
-  size?: "default" | "sm"
-  variant?: "default" | "glass"
-}) {
+}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
   return (
     <div
       data-slot="card"
       data-size={size}
-      data-variant={variant}
       className={cn(
-        "group/card flex flex-col gap-4 overflow-hidden rounded-xl border border-border bg-card py-5 text-xs/relaxed text-card-foreground shadow-xs has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 has-[[data-slot=table-toolbar]]:gap-0 has-[[data-slot=table-toolbar]]:py-0 has-[table]:gap-0 has-[table]:py-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
-        variant === "glass" && "border-border/50 bg-card/70 backdrop-blur-2xl shadow-[0_8px_40px_rgb(0,0,0,0.08)] dark:shadow-[0_8px_40px_rgb(0,0,0,0.2)] rounded-2xl border",
+        "group/card flex flex-col gap-4 overflow-hidden rounded-lg bg-card py-5 text-sm text-card-foreground has-[[data-slot=data-table]]:gap-0 has-[[data-slot=data-table]]:py-0 has-[[data-slot=table-toolbar]]:gap-0 has-[[data-slot=table-toolbar]]:py-0 has-[[data-slot=table]]:gap-0 has-[[data-slot=table]]:py-0 data-[size=sm]:gap-3 data-[size=sm]:py-4",
         className
       )}
       {...props}
@@ -31,7 +29,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-lg px-6 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3",
+        "grid auto-rows-min items-start gap-0.5 px-5 group-has-[[data-slot=data-table]]/card:py-4 group-data-[size=sm]/card:px-4 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
         className
       )}
       {...props}
@@ -39,11 +37,11 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
+function CardTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
-    <div
+    <h2
       data-slot="card-title"
-      className={cn("font-heading text-sm font-medium", className)}
+      className={cn("text-base font-semibold", className)}
       {...props}
     />
   )
@@ -53,7 +51,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-xs/relaxed text-muted-foreground", className)}
+      className={cn("text-sm text-muted-foreground", className)}
       {...props}
     />
   )
@@ -76,7 +74,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={cn("px-6 group-data-[size=sm]/card:px-3", className)}
+      className={cn("px-5 group-data-[size=sm]/card:px-4", className)}
       {...props}
     />
   )
@@ -87,7 +85,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center rounded-b-lg px-6 group-data-[size=sm]/card:px-3 [.border-t]:pt-4 group-data-[size=sm]/card:[.border-t]:pt-3",
+        "flex items-center gap-2 px-5 group-data-[size=sm]/card:px-4",
         className
       )}
       {...props}

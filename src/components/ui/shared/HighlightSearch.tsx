@@ -1,43 +1,39 @@
-import * as React from 'react'
-import { cn } from '@/lib/utils'
+import * as React from "react"
 
 export interface HighlightSearchProps {
   text: string
   query: string
-  highlightClassName?: string
   className?: string
 }
 
-/**
- * Renders text with matching search query segments highlighted.
- */
+/** Text with the parts that match the search marked. */
 export function HighlightSearch({
   text,
   query,
-  highlightClassName = 'bg-amber-200/80 dark:bg-amber-500/30 text-amber-900 dark:text-amber-200 font-semibold rounded-[2px] px-0.5',
   className,
 }: HighlightSearchProps) {
   if (!text) return null
 
-  const trimmedQuery = query.trim()
-  if (!trimmedQuery) return <span className={className}>{text}</span>
+  const trimmed = query.trim()
+  if (!trimmed) return <span className={className}>{text}</span>
 
-  // Escape special regex characters to avoid invalid regex patterns
-  const escapedQuery = trimmedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const parts = text.split(new RegExp(`(${escapedQuery})`, 'gi'))
+  const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const parts = text.split(new RegExp(`(${escaped})`, "gi"))
 
   return (
     <span className={className}>
-      {parts.map((part, index) => {
-        const isMatch = part.toLowerCase() === trimmedQuery.toLowerCase()
-        return isMatch ? (
-          <mark key={index} className={cn('bg-transparent', highlightClassName)}>
+      {parts.map((part, index) =>
+        part.toLowerCase() === trimmed.toLowerCase() ? (
+          <mark
+            key={index}
+            className="rounded-[2px] bg-warning-soft font-semibold text-inherit"
+          >
             {part}
           </mark>
         ) : (
           <React.Fragment key={index}>{part}</React.Fragment>
         )
-      })}
+      )}
     </span>
   )
 }

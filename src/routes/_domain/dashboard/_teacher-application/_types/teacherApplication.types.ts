@@ -1,4 +1,4 @@
-export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+export type ApprovalStatus = "PENDING" | "APPROVED" | "REJECTED"
 
 export interface TeacherApplication {
   id: string
@@ -10,7 +10,12 @@ export interface TeacherApplication {
   approved_by: string | null
   rejection_reason: string | null
   is_active: boolean
-  school: { id: string; name_en: string; name_kh: string; province: string | null } | null
+  school: {
+    id: string
+    name_en: string
+    name_kh: string
+    province: string | null
+  } | null
   created_at: string
 }
 

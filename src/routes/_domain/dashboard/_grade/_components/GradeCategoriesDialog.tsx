@@ -1,20 +1,13 @@
-import { useState } from 'react'
-import { useOnChange } from '@/hooks/use-on-change'
+import { useState } from "react"
+import { Skeleton } from "@/components/ui/skeleton"
+import { CheckRow, EmptyState, FormDialog } from "@/components/ui/shared"
+import { useOnChange } from "@/hooks/use-on-change"
+import { useCategoriesQuery } from "../../_category/_hooks/useCategory"
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Badge } from '@/components/ui/badge'
-import { useCategoriesQuery } from '../../_category/_hooks/useCategory'
-import { useGradeCategoriesQuery, useSyncGradeCategoriesMutation } from '../_hooks/useGradeCategory'
-import type { GradeItem } from '../_types/grade.types'
-import { Loader2, Layers, CheckCircle2 } from 'lucide-react'
+  useGradeCategoriesQuery,
+  useSyncGradeCategoriesMutation,
+} from "../_hooks/useGradeCategory"
+import type { GradeItem } from "../_types/grade.types"
 
 interface GradeCategoriesDialogProps {
   open: boolean
@@ -22,127 +15,97 @@ interface GradeCategoriesDialogProps {
   grade: GradeItem | null
 }
 
-export function GradeCategoriesDialog({ open, onOpenChange, grade }: GradeCategoriesDialogProps) {
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([])
+export function GradeCategoriesDialog({
+  open,
+  onOpenChange,
+  grade,
+}: GradeCategoriesDialogProps) {
+  const [selected, setSelected] = useState<string[]>([])
+  const [serverError, setServerError] = useState("")
+  const categoriesQuery = useCategoriesQuery(1, 100, "", true)
+  const assignedQuery = useGradeCategoriesQuery(grade?.id || "", open)
+  const sync = useSyncGradeCategoriesMutation()
 
-  const { data: categoriesResponse, isLoading: categoriesLoading } = useCategoriesQuery(1, 100, '', true)
-  const { data: currentAssignedResponse, isLoading: assignedLoading } = useGradeCategoriesQuery(grade?.id || '', open && !!grade)
+  const categories = categoriesQuery.data?.data ?? []
+  const assigned = assignedQuery.data?.data
 
-  const syncMutation = useSyncGradeCategoriesMutation()
-
-  const categories = categoriesResponse?.data || []
-
-  useOnChange([open, currentAssignedResponse], () => {
-    if (open && currentAssignedResponse?.data) {
-      setSelectedCategoryIds(currentAssignedResponse.data.map((c) => c.id))
-    }
+  useOnChange([open, assigned], () => {
+    setSelected(assigned?.map((c) => c.id) ?? [])
+    setServerError("")
   })
 
-  const toggleCategory = (catId: string) => {
-    if (selectedCategoryIds.includes(catId)) {
-      setSelectedCategoryIds(selectedCategoryIds.filter((id) => id !== catId))
-    } else {
-      setSelectedCategoryIds([...selectedCategoryIds, catId])
-    }
-  }
+  // Saving replaces the whole list, so never save before it has loaded.
+  const ready = !!assigned && !!categoriesQuery.data
+  const failed = !ready && (categoriesQuery.isError || assignedQuery.isError)
 
-  const handleSave = () => {
+  const handleSubmit = () => {
     if (!grade) return
-    syncMutation.mutate(
-      { gradeId: grade.id, categoryIds: selectedCategoryIds },
+    setServerError("")
+    sync.mutate(
+      { gradeId: grade.id, categoryIds: selected },
       {
-        onSuccess: (res) => {
-          if (res.success) onOpenChange(false)
-        },
+        onSuccess: () => onOpenChange(false),
+        onError: (error) => setServerError(error.message),
       }
     )
   }
 
-  const isLoading = categoriesLoading || assignedLoading || syncMutation.isPending
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[540px] w-[95vw] max-h-[85vh] flex flex-col p-0 overflow-hidden">
-        <DialogHeader className="p-4 pb-4 border-b">
-          <div className="flex items-center gap-2">
-            <Layers className="h-5 w-5 text-primary" />
-            <DialogTitle className="text-base font-bold">
-              Category Mapping for {grade?.name_en}
-            </DialogTitle>
-          </div>
-          <DialogDescription className="text-xs">
-            Select categories allowed for this grade level. When creating questions under {grade?.name_en}, only assigned categories will be selectable.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="flex-1 min-h-0 w-full p-4 overflow-y-auto custom-scrollbar">
-          {isLoading ? (
-            <div className="flex items-center justify-center py-12 text-xs">
-              <Loader2 className="h-5 w-5 animate-spin mr-2" /> Loading assigned categories...
-            </div>
-          ) : categories.length === 0 ? (
-            <div className="text-center py-12 text-xs">
-              No categories found in system.
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {categories.map((cat) => {
-                const isChecked = selectedCategoryIds.includes(cat.id)
-                return (
-                  <div
-                    key={cat.id}
-                    onClick={() => toggleCategory(cat.id)}
-                    className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all ${
-                      isChecked
-                        ? 'bg-primary/5 border-primary/30'
-                        : 'bg-muted border'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Checkbox
-                        checked={isChecked}
-                        onCheckedChange={() => toggleCategory(cat.id)}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                      <div>
-                        <span className="text-xs font-semibold block">{cat.name_en}</span>
-                        <span className="text-[10px] block">{cat.name_kh}</span>
-                      </div>
-                    </div>
-
-                    {isChecked && (
-                      <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] gap-1">
-                        <CheckCircle2 className="h-3 w-3" /> Assigned
-                      </Badge>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          )}
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Categories for ${grade?.name_en ?? "this grade"}`}
+      description="New questions and learning paths for this grade can only use these categories."
+      onSubmit={handleSubmit}
+      isDirty={
+        ready &&
+        (selected.length !== assigned.length ||
+          assigned.some((c) => !selected.includes(c.id)))
+      }
+      isPending={sync.isPending}
+      submitLabel="Save categories"
+      submitDisabled={!ready}
+      error={serverError}
+    >
+      {failed ? (
+        <EmptyState
+          variant="error"
+          onAction={() => {
+            categoriesQuery.refetch()
+            assignedQuery.refetch()
+          }}
+        />
+      ) : !ready ? (
+        <div className="space-y-2">
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} className="h-12" />
+          ))}
         </div>
-
-        <DialogFooter className="p-4 border-t shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={syncMutation.isPending}
-            className="!h-9 text-xs"
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            onClick={handleSave}
-            disabled={syncMutation.isPending}
-            className="!h-9 text-xs"
-          >
-            {syncMutation.isPending && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
-            Save Assignments ({selectedCategoryIds.length})
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      ) : categories.length === 0 ? (
+        <EmptyState
+          title="No categories yet"
+          description="Add categories first, then choose them here."
+        />
+      ) : (
+        <div className="space-y-1">
+          {categories.map(({ id, name_en, name_kh }) => (
+            <CheckRow
+              key={id}
+              checked={selected.includes(id)}
+              onCheckedChange={(checked) =>
+                setSelected((ids) =>
+                  checked ? [...ids, id] : ids.filter((other) => other !== id)
+                )
+              }
+            >
+              <span className="block font-medium">{name_en}</span>
+              <span className="block text-xs text-muted-foreground">
+                {name_kh}
+              </span>
+            </CheckRow>
+          ))}
+        </div>
+      )}
+    </FormDialog>
   )
 }

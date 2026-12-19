@@ -1,0 +1,41 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+import { Download, Plus, Trash2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { DoDont } from "../blocks"
+
+<Meta title="Foundations/Icons" />
+
+# Icons
+
+From [Lucide](https://lucide.dev/icons), and only from there. They are 16px, take
+the colour of the text beside them, and components size them for you.
+
+<DoDont
+  good={
+    <div className="flex gap-2">
+      <Button>
+        <Plus /> Add school
+      </Button>
+      <Button variant="secondary">
+        <Download /> Export
+      </Button>
+    </div>
+  }
+  goodNote="No size or margin classes: the button handles both."
+  bad={
+    <div className="flex gap-2">
+      <Button size="icon" aria-label="Add">
+        <Plus />
+      </Button>
+      <Button size="icon" variant="secondary" aria-label="Export">
+        <Download />
+      </Button>
+    </div>
+  }
+  badNote="Main actions need words. People shouldn't have to guess."
+/>
+
+- **Icon-only buttons** are for repeated row actions and familiar signs (close, refresh). In tables use `ActionButton`, which adds the tooltip and the name screen readers say. Elsewhere, set `aria-label`.
+- **One icon, one meaning.** Bin: delete. Pencil: edit. Eye: view. Plus: add.
+- **Neutral by default.** Only deleting turns red, and only on hover.
+- **Beside text, an icon is decoration.** Add `aria-hidden` when you place one yourself.

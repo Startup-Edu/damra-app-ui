@@ -1,5 +1,11 @@
-import { Link, type LinkProps } from '@tanstack/react-router'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
+import { Link, type LinkProps } from "@tanstack/react-router"
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card"
 import {
   FolderTree,
   BookOpen,
@@ -7,95 +13,97 @@ import {
   Users,
   ShieldCheck,
   Activity,
-  ArrowRight,
   UserCheck,
   type LucideIcon,
-} from 'lucide-react'
+} from "lucide-react"
 
-const actions: { title: string; description: string; href: LinkProps['to']; icon: LucideIcon }[] = [
+interface Shortcut {
+  title: string
+  description?: string
+  href: LinkProps["to"]
+  icon: LucideIcon
+}
+
+const ACTIONS: Shortcut[] = [
   {
-    title: 'Student Verifications',
-    description: 'Review student ID submissions & grade approvals',
-    href: '/dashboard/student-verification',
+    title: "Student verifications",
+    description: "Review student ID submissions & grade approvals",
+    href: "/dashboard/student-verification",
     icon: UserCheck,
   },
   {
-    title: 'Category Setup',
-    description: 'Organize subjects, levels & taxonomies',
-    href: '/dashboard/category',
+    title: "Category setup",
+    description: "Organize subjects, levels & taxonomies",
+    href: "/dashboard/category",
     icon: FolderTree,
   },
   {
-    title: 'Quiz Packages',
-    description: 'Configure package bundles & economy',
-    href: '/dashboard/quiz-packages',
+    title: "Quiz packages",
+    description: "Configure package bundles & economy",
+    href: "/dashboard/quiz-packages",
     icon: BookOpen,
   },
   {
-    title: 'Learning Paths',
-    description: 'Curate learning nodes & sequence stages',
-    href: '/dashboard/learning-path',
+    title: "Learning paths",
+    description: "Curate learning nodes & sequence stages",
+    href: "/dashboard/learning-path",
     icon: Layers,
   },
   {
-    title: 'Users Management',
-    description: 'Manage admin accounts & mobile players',
-    href: '/dashboard/users-management',
+    title: "Users management",
+    description: "Manage admin accounts & mobile players",
+    href: "/dashboard/users-management",
     icon: Users,
   },
   {
-    title: 'Roles & Permissions',
-    description: 'Fine-tune RBAC authorization policies',
-    href: '/dashboard/roles-permissions',
+    title: "Roles & permissions",
+    description: "Fine-tune RBAC authorization policies",
+    href: "/dashboard/roles-permissions",
     icon: ShieldCheck,
   },
   {
-    title: 'System Health',
-    description: 'Verify API endpoints & server status',
-    href: '/dashboard/check-health',
+    title: "System health",
+    description: "Verify API endpoints & server status",
+    href: "/dashboard/check-health",
     icon: Activity,
   },
 ]
 
+/** Links to the pages people open most, inside a card. */
+export function Shortcuts({ items }: { items: Shortcut[] }) {
+  return (
+    <CardContent className="grid gap-1 px-2 sm:grid-cols-2 2xl:grid-cols-3">
+      {items.map(({ title, description, href, icon: Icon }) => (
+        <Link
+          key={href}
+          to={href}
+          className="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 transition-colors duration-120 hover:bg-accent"
+        >
+          <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+          <span className="min-w-0">
+            <span className="block font-medium">{title}</span>
+            {description && (
+              <span className="block text-xs text-muted-foreground">
+                {description}
+              </span>
+            )}
+          </span>
+        </Link>
+      ))}
+    </CardContent>
+  )
+}
+
 export function QuickActionsCard() {
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base font-semibold">Management Launchpad</CardTitle>
-        <CardDescription className="text-xs">
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle>Management launchpad</CardTitle>
+        <CardDescription>
           Direct navigation to core platform services and configurations
         </CardDescription>
       </CardHeader>
-
-      <CardContent>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {actions.map((action) => {
-            const Icon = action.icon
-            return (
-              <Link
-                key={action.title}
-                to={action.href}
-                className="group p-3 rounded-xl border border-border bg-card hover:bg-accent/50 hover:text-accent-foreground transition-all duration-200 flex items-start gap-3 hover:-translate-y-0.5"
-              >
-                <div className="size-9 rounded-lg bg-muted text-muted-foreground flex items-center justify-center shrink-0 transition-colors group-hover:bg-primary/10 group-hover:text-primary">
-                  <Icon className="size-4.5" />
-                </div>
-                <div className="flex flex-col flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                      {action.title}
-                    </span>
-                    <ArrowRight className="size-3 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-                  </div>
-                  <span className="text-[11px] text-muted-foreground truncate mt-0.5">
-                    {action.description}
-                  </span>
-                </div>
-              </Link>
-            )
-          })}
-        </div>
-      </CardContent>
+      <Shortcuts items={ACTIONS} />
     </Card>
   )
 }

@@ -19,10 +19,12 @@ export interface Paginated<T> extends ApiEnvelope<T[]> {
 }
 
 /** Query-string params for apiClient (`undefined`/empty values are dropped). */
-export function toParams(input: Record<string, string | number | boolean | null | undefined>): Record<string, string> {
+export function toParams(
+  input: Record<string, string | number | boolean | null | undefined>
+): Record<string, string> {
   const out: Record<string, string> = {}
   for (const [k, v] of Object.entries(input)) {
-    if (v === undefined || v === null || v === '') continue
+    if (v === undefined || v === null || v === "") continue
     out[k] = String(v)
   }
   return out

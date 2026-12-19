@@ -1,0 +1,26 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+import { Starter } from "../blocks"
+import * as Examples from "../patterns.stories"
+import code from "../examples/DashboardPage.tsx?raw"
+
+<Meta title="Patterns/Dashboard" />
+
+# Dashboard
+
+For seeing at a glance whether things are fine, and what needs someone.
+
+<Canvas of={Examples.Dashboard} sourceState="none" />
+
+## Rules
+
+- **What needs someone comes first**, with a button that goes there. If nothing does, show nothing.
+- Four or five numbers, each with its period or a comparison. A number alone says little.
+- Colour a number only when it is bad, and say why in the hint.
+- A chart answers one question, and its title names what is measured.
+- While loading, the tiles keep their size, so the page doesn't jump.
+
+<Canvas of={Examples.DashboardLoading} sourceState="none" />
+
+## Starter
+
+<Starter code={code} />

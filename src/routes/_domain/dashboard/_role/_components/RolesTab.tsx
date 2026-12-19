@@ -1,8 +1,8 @@
-import { useState } from 'react'
-import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Skeleton } from '@/components/ui/skeleton'
+import { useState } from "react"
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
   TableHeader,
@@ -10,33 +10,48 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '@/components/ui/table'
-import { Plus } from 'lucide-react'
-import { ActionButton } from '@/components/ui/action-button'
-import { TableEmptyStateRow, TableToolbar, DataTablePagination, ConfirmationModal } from '@/components/ui/shared'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { useRolesQuery, useDeleteRoleMutation } from '../_hooks/useRolesPermissions'
-import type { RoleItem } from '../_types/rolesPermissions.types'
-import { RoleDialog } from './RoleDialog'
-import { ManagePermissionsDialog } from './ManagePermissionsDialog'
-import { formatDateTime } from '@/lib/datetime'
+} from "@/components/ui/table"
+import { Plus } from "lucide-react"
+import { ActionButton } from "@/components/ui/action-button"
+import {
+  EmptyStateRow,
+  TableToolbar,
+  DataTablePagination,
+  ConfirmationModal,
+} from "@/components/ui/shared"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import {
+  useRolesQuery,
+  useDeleteRoleMutation,
+} from "../_hooks/useRolesPermissions"
+import type { RoleItem } from "../_types/rolesPermissions.types"
+import { RoleDialog } from "./RoleDialog"
+import { ManagePermissionsDialog } from "./ManagePermissionsDialog"
+import { formatDateTime } from "@/lib/datetime"
 
 export function RolesTab() {
   const [page, setPage] = useState(1)
   const [limit] = useState(10)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [activeRole, setActiveRole] = useState<RoleItem | null>(null)
-  
+
   const [permissionsDialogOpen, setPermissionsDialogOpen] = useState(false)
-  const [permissionsRole, setPermissionsRole] = useState<{ id: string; name: string } | null>(null)
+  const [permissionsRole, setPermissionsRole] = useState<{
+    id: string
+    name: string
+  } | null>(null)
 
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
   const [roleToDelete, setRoleToDelete] = useState<RoleItem | null>(null)
 
-  const { data, isLoading, isError, refetch } = useRolesQuery(page, limit, debouncedSearch)
+  const { data, isLoading, isError, refetch } = useRolesQuery(
+    page,
+    limit,
+    debouncedSearch
+  )
   const deleteMutation = useDeleteRoleMutation()
 
   const response = data
@@ -129,24 +144,24 @@ export function RolesTab() {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={4}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : roles.length === 0 ? (
                   debouncedSearch ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={4}
                       variant="search"
                       searchQuery={debouncedSearch}
                       onClear={() => {
-                        setSearch('')
+                        setSearch("")
                         setPage(1)
                       }}
                     />
                   ) : (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={4}
                       variant="empty"
                       title="No roles created yet"
@@ -163,20 +178,26 @@ export function RolesTab() {
                   roles.map((role) => (
                     <TableRow key={role.id}>
                       <TableCell>
-                        <span className="font-bold text-foreground tracking-wide text-xs">
+                        <span className="text-xs font-bold tracking-wide text-foreground">
                           {role.name}
                         </span>
                       </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
+                      <TableCell className="text-xs text-muted-foreground">
                         {formatDateTime(role.created_at)}
                       </TableCell>
                       <TableCell>
                         {role.is_active ? (
-                          <Badge variant="success" className="font-semibold text-[9px]">
+                          <Badge
+                            variant="success"
+                            className="text-[9px] font-semibold"
+                          >
                             Active
                           </Badge>
                         ) : (
-                          <Badge variant="destructive" className="font-semibold text-[9px]">
+                          <Badge
+                            variant="destructive"
+                            className="text-[9px] font-semibold"
+                          >
                             Inactive
                           </Badge>
                         )}
@@ -220,7 +241,11 @@ export function RolesTab() {
         </CardContent>
       </Card>
 
-      <RoleDialog open={dialogOpen} onOpenChange={setDialogOpen} role={activeRole} />
+      <RoleDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        role={activeRole}
+      />
 
       {permissionsRole && (
         <ManagePermissionsDialog
@@ -237,8 +262,12 @@ export function RolesTab() {
         title="Delete Role"
         description={
           <>
-            This will soft-delete the role <span className="font-semibold text-foreground">"{roleToDelete?.name}"</span>. 
-            Users currently assigned to this role might experience authentication issues.
+            This will soft-delete the role{" "}
+            <span className="font-semibold text-foreground">
+              "{roleToDelete?.name}"
+            </span>
+            . Users currently assigned to this role might experience
+            authentication issues.
           </>
         }
         confirmText="Delete Role"

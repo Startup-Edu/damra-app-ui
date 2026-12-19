@@ -1,0 +1,39 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+import { OnPage } from "../blocks"
+
+<Meta title="Foundations/Elevation" />
+
+# Elevation
+
+A shadow means "this is on top, and you can dismiss it". If it doesn't float, it
+has no shadow.
+
+<OnPage>
+  <div className="grid gap-5 sm:grid-cols-4">
+    <div className="rounded-lg bg-card p-4">
+      <p className="font-medium">None</p>
+      <p className="text-muted-foreground">Cards, buttons, inputs, tables</p>
+    </div>
+    <div className="rounded-lg bg-popover p-4 shadow-md">
+      <p className="font-medium">shadow-md</p>
+      <p className="text-muted-foreground">Menus and popovers</p>
+    </div>
+    <div className="rounded-xl bg-popover p-4 shadow-lg">
+      <p className="font-medium">shadow-lg</p>
+      <p className="text-muted-foreground">Dialogs, sheets, toasts</p>
+    </div>
+    <div className="rounded-lg bg-inverse p-4 text-inverse-foreground">
+      <p className="font-medium">bg-inverse</p>
+      <p className="opacity-80">Tooltips</p>
+    </div>
+  </div>
+</OnPage>
+
+Shadows hardly show on a dark background, so there `bg-popover` is also a step
+lighter than a card.
+
+A dialog or sheet dims what is behind it with `bg-scrim`. A menu doesn't: the page
+is still usable.
+
+**One dialog at a time.** The only dialog that may open over another is a
+confirmation, such as "Discard changes?".

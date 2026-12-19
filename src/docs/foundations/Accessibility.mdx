@@ -1,0 +1,39 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Foundations/Accessibility" />
+
+# Accessibility
+
+The target is **WCAG 2.2 AA**. Every story is checked in a real browser by
+`npm run test:stories`, and a violation fails the test.
+
+Automatic checks can't judge everything. Go through the rest by hand.
+
+## Before you finish a screen
+
+1. **Unplug the mouse.** Reach and use everything with Tab, Enter, Space, the arrow keys and Escape. You always see where you are.
+2. **Open and close a dialog.** Focus moves into it, stays in it, and returns to the button that opened it.
+3. **Submit a form with mistakes.** Focus goes to the first one, and the message sits under its field.
+4. **Zoom to 200%**, and view it at 375px wide. Nothing is cut off, and the page doesn't scroll sideways.
+5. **Switch to dark.**
+6. **Look at it in greyscale.** Every status still makes sense.
+
+## What you get from the components
+
+| Component             | Does for you                                             |
+| --------------------- | -------------------------------------------------------- |
+| `Field`               | Connects the label, hint and error to the control        |
+| `FormDialog`          | Moves focus to the first error, protects unsaved changes |
+| `Dialog`, `Sheet`     | Keeps focus inside and gives it back after closing       |
+| `SearchableSelect`    | Arrow keys, Home, End, Enter, Escape                     |
+| `DataTable`           | Makes clickable rows reachable by keyboard               |
+| `ActionButton`        | Gives an icon a name and a tooltip                       |
+| `Alert`, `EmptyState` | Announces errors when they appear                        |
+
+## What stays your job
+
+- One `h1` per page (`PageHeader` has it), and headings in order below it.
+- Nothing that only works by dragging: a sheet also has an X, a sortable list also has up and down buttons.
+- A name for every control outside a `Field`: use `aria-label`.
+- Buttons do something, links go somewhere. Never put `onClick` on a `div`.
+- Alternative text for pictures that say something, and `alt=""` for those that don't.

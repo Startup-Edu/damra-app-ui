@@ -1,8 +1,8 @@
-import { useState } from 'react'
-import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Skeleton } from '@/components/ui/skeleton'
+import { useState } from "react"
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
   TableHeader,
@@ -10,14 +10,22 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '@/components/ui/table'
-import { Plus } from 'lucide-react'
-import { ActionButton } from '@/components/ui/action-button'
-import { TableEmptyStateRow, TableToolbar, DataTablePagination, ConfirmationModal } from '@/components/ui/shared'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { usePermissionsQuery, useDeletePermissionMutation } from '../_hooks/useRolesPermissions'
-import type { PermissionItem } from '../_types/rolesPermissions.types'
-import { PermissionDialog } from './PermissionDialog'
+} from "@/components/ui/table"
+import { Plus } from "lucide-react"
+import { ActionButton } from "@/components/ui/action-button"
+import {
+  EmptyStateRow,
+  TableToolbar,
+  DataTablePagination,
+  ConfirmationModal,
+} from "@/components/ui/shared"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import {
+  usePermissionsQuery,
+  useDeletePermissionMutation,
+} from "../_hooks/useRolesPermissions"
+import type { PermissionItem } from "../_types/rolesPermissions.types"
+import { PermissionDialog } from "./PermissionDialog"
 
 interface PermissionsTabProps {
   active?: boolean
@@ -26,16 +34,23 @@ interface PermissionsTabProps {
 export function PermissionsTab({ active = true }: PermissionsTabProps) {
   const [page, setPage] = useState(1)
   const [limit] = useState(20)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
 
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [activePermission, setActivePermission] = useState<PermissionItem | null>(null)
+  const [activePermission, setActivePermission] =
+    useState<PermissionItem | null>(null)
 
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
-  const [permissionToDelete, setPermissionToDelete] = useState<PermissionItem | null>(null)
+  const [permissionToDelete, setPermissionToDelete] =
+    useState<PermissionItem | null>(null)
 
-  const { data, isLoading, isError, refetch } = usePermissionsQuery(page, limit, debouncedSearch, active)
+  const { data, isLoading, isError, refetch } = usePermissionsQuery(
+    page,
+    limit,
+    debouncedSearch,
+    active
+  )
   const deleteMutation = useDeletePermissionMutation()
 
   const response = data
@@ -126,24 +141,24 @@ export function PermissionsTab({ active = true }: PermissionsTabProps) {
                     </TableRow>
                   ))
                 ) : isError ? (
-                  <TableEmptyStateRow
+                  <EmptyStateRow
                     colSpan={5}
                     variant="error"
                     onAction={() => refetch()}
                   />
                 ) : permissions.length === 0 ? (
                   debouncedSearch ? (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={5}
                       variant="search"
                       searchQuery={debouncedSearch}
                       onClear={() => {
-                        setSearch('')
+                        setSearch("")
                         setPage(1)
                       }}
                     />
                   ) : (
-                    <TableEmptyStateRow
+                    <EmptyStateRow
                       colSpan={5}
                       variant="empty"
                       title="No permissions registered"
@@ -159,24 +174,40 @@ export function PermissionsTab({ active = true }: PermissionsTabProps) {
                 ) : (
                   permissions.map((permission) => (
                     <TableRow key={permission.id}>
-                      <TableCell className="text-foreground capitalize font-medium text-xs">
-                        {permission.module || permission.resource || (permission.name?.includes(':') ? permission.name.split(':')[1] : permission.name || '-')}
+                      <TableCell className="text-xs font-medium text-foreground capitalize">
+                        {permission.module ||
+                          permission.resource ||
+                          (permission.name?.includes(":")
+                            ? permission.name.split(":")[1]
+                            : permission.name || "-")}
                       </TableCell>
-                      <TableCell className="text-muted-foreground capitalize text-xs">
-                        {permission.action || (permission.name?.includes(':') ? permission.name.split(':')[0] : '-')}
+                      <TableCell className="text-xs text-muted-foreground capitalize">
+                        {permission.action ||
+                          (permission.name?.includes(":")
+                            ? permission.name.split(":")[0]
+                            : "-")}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="font-mono text-[9px] bg-muted/50 border-border">
+                        <Badge
+                          variant="outline"
+                          className="border-border bg-muted/50 font-mono text-[9px]"
+                        >
                           {permission.name}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         {permission.is_active ? (
-                          <Badge variant="success" className="font-semibold text-[9px]">
+                          <Badge
+                            variant="success"
+                            className="text-[9px] font-semibold"
+                          >
                             Active
                           </Badge>
                         ) : (
-                          <Badge variant="destructive" className="font-semibold text-[9px]">
+                          <Badge
+                            variant="destructive"
+                            className="text-[9px] font-semibold"
+                          >
                             Inactive
                           </Badge>
                         )}
@@ -215,7 +246,11 @@ export function PermissionsTab({ active = true }: PermissionsTabProps) {
         </CardContent>
       </Card>
 
-      <PermissionDialog open={dialogOpen} onOpenChange={setDialogOpen} permission={activePermission} />
+      <PermissionDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        permission={activePermission}
+      />
 
       <ConfirmationModal
         open={deleteAlertOpen}
@@ -223,8 +258,12 @@ export function PermissionsTab({ active = true }: PermissionsTabProps) {
         title="Delete Permission"
         description={
           <>
-            This will permanently delete the permission <span className="font-semibold text-foreground">"{permissionToDelete?.name}"</span>. 
-            This operation cannot be undone and roles using this permission will lose access.
+            This will permanently delete the permission{" "}
+            <span className="font-semibold text-foreground">
+              "{permissionToDelete?.name}"
+            </span>
+            . This operation cannot be undone and roles using this permission
+            will lose access.
           </>
         }
         confirmText="Delete Permission"

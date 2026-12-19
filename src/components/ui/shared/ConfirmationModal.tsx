@@ -1,113 +1,87 @@
-import * as React from 'react'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-} from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
-import { Loader2, AlertTriangle, Info, HelpCircle } from 'lucide-react'
+import * as React from "react"
 
-export type ConfirmationModalVariant = 'destructive' | 'warning' | 'info' | 'default'
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
 export interface ConfirmationModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  title?: string
+  /** Ask the question and name the thing: "Delete this school?" */
+  title: string
+  /** What happens next, and whether it can be undone. */
   description: React.ReactNode
-  variant?: ConfirmationModalVariant
-  icon?: React.ReactNode
+  /** `destructive` and `warning` use the red button; the others the orange one. */
+  variant?: "destructive" | "warning" | "info" | "default"
+  /** The verb, not "OK" or "Yes". */
   confirmText?: string
   cancelText?: string
   onConfirm: () => void
   isPending?: boolean
 }
 
+/** Asks before something that can't be undone or that other people will notice. */
 export function ConfirmationModal({
   open,
   onOpenChange,
-  title = 'Confirm Action',
+  title,
   description,
-  variant = 'warning',
-  icon,
-  confirmText,
-  cancelText = 'Cancel',
+  variant = "warning",
+  confirmText = variant === "destructive" ? "Delete" : "Confirm",
+  cancelText = "Cancel",
   onConfirm,
   isPending = false,
 }: ConfirmationModalProps) {
-  // Determine variant styling and default text/icons
-  const getVariantStyles = () => {
-    switch (variant) {
-      case 'destructive':
-        return {
-          icon: icon || <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400" />,
-          iconBg: 'bg-rose-500/10 border-rose-500/20',
-          buttonVariant: 'destructive' as const,
-          defaultConfirmText: 'Delete',
-        }
-      case 'warning':
-        return {
-          icon: icon || <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />,
-          iconBg: 'bg-amber-500/10 border-amber-500/20',
-          buttonVariant: 'destructive' as const,
-          defaultConfirmText: 'Confirm',
-        }
-      case 'info':
-        return {
-          icon: icon || <Info className="h-5 w-5 text-blue-600 dark:text-blue-400" />,
-          iconBg: 'bg-blue-500/10 border-blue-500/20',
-          buttonVariant: 'default' as const,
-          defaultConfirmText: 'Confirm',
-        }
-      default:
-        return {
-          icon: icon || <HelpCircle className="h-5 w-5 text-primary" />,
-          iconBg: 'bg-primary/10 border-primary/20',
-          buttonVariant: 'default' as const,
-          defaultConfirmText: 'Confirm',
-        }
-    }
-  }
-
-  const { icon: defaultIcon, iconBg, buttonVariant, defaultConfirmText } = getVariantStyles()
-  const finalConfirmText = confirmText || defaultConfirmText
+  const cancelRef = React.useRef<HTMLButtonElement>(null)
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="sm:max-w-[440px]">
-        <AlertDialogHeader className="space-y-3">
-          <div className="flex items-center gap-3">
-            <div className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 ${iconBg}`}>
-              {defaultIcon}
-            </div>
-            <AlertDialogTitle className="text-base font-bold">{title}</AlertDialogTitle>
-          </div>
-          <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed pt-1">
-            {description}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <AlertDialogFooter className="pt-3 border-t">
-          <AlertDialogCancel disabled={isPending} className="h-9 text-xs">
-            {cancelText}
-          </AlertDialogCancel>
-          <Button
-            variant={buttonVariant}
-            onClick={(e) => {
-              e.preventDefault()
-              onConfirm()
-            }}
+    <Dialog
+      open={open}
+      // A tap beside it must not count as an answer.
+      disablePointerDismissal
+      onOpenChange={(next, details) => {
+        if (isPending) details.cancel()
+        else onOpenChange(next)
+      }}
+    >
+      <DialogContent
+        size="sm"
+        role="alertdialog"
+        showCloseButton={false}
+        initialFocus={cancelRef}
+      >
+        <DialogHeader className="gap-2 group-data-size/dialog:pr-6">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose
+            ref={cancelRef}
             disabled={isPending}
-            className="h-9 text-xs"
+            render={<Button variant="secondary" />}
           >
-            {isPending && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
-            {finalConfirmText}
+            {cancelText}
+          </DialogClose>
+          <Button
+            variant={
+              variant === "destructive" || variant === "warning"
+                ? "destructive"
+                : "default"
+            }
+            loading={isPending}
+            onClick={onConfirm}
+          >
+            {confirmText}
           </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

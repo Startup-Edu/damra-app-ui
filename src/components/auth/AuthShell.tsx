@@ -1,78 +1,174 @@
-import { Link } from '@tanstack/react-router'
-import type { LucideIcon } from 'lucide-react'
-import { ArrowLeft } from 'lucide-react'
-import { Card } from '@/components/ui/card'
+import { Link } from "@tanstack/react-router"
+import type { LucideIcon } from "lucide-react"
+import {
+  ArrowLeft,
+  BarChart3,
+  PanelsTopLeft,
+  ShieldCheck,
+  Trophy,
+} from "lucide-react"
+import { ThemeToggle } from "@/components/theme-toggle"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+const VALUE_PROPS = [
+  {
+    icon: ShieldCheck,
+    title: "Role-based access",
+    body: "Every teacher sees only what their role allows.",
+  },
+  {
+    icon: BarChart3,
+    title: "Insight for teachers",
+    body: "Track mastery and spot gaps as they happen.",
+  },
+  {
+    icon: Trophy,
+    title: "Practice that motivates",
+    body: "Quizzes and contests keep students coming back.",
+  },
+]
 
 interface AuthShellProps {
-  icon: LucideIcon
+  /** Short line above the title, e.g. "Admin console". */
+  eyebrow?: string
   title: string
   description?: React.ReactNode
-  /** Back link to sign-in (default true). */
-  backToLogin?: boolean
+  /** Header link; defaults to sign-in. Pass `false` to hide it. */
+  back?: false | { to: "/" | "/auth/login"; label: string }
   children: React.ReactNode
-  width?: 'sm' | 'md'
 }
 
-/** Shared frame for the sign-up / password pages (grid background + card). */
-export function AuthShell({ icon: Icon, title, description, backToLogin = true, children, width = 'sm' }: AuthShellProps) {
+/**
+ * Frame shared by sign-in, sign-up and both password screens: the form sits in
+ * the left column, the product story beside it from lg up.
+ */
+export function AuthShell({
+  eyebrow,
+  title,
+  description,
+  back = { to: "/auth/login", label: "Back to sign in" },
+  children,
+}: AuthShellProps) {
+  const year = new Date().getFullYear()
+
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-background p-4 font-sans text-foreground transition-colors duration-300 sm:p-8">
-      <div className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[24px_24px] mask-[radial-gradient(ellipse_60%_60%_at_50%_50%,#000_30%,transparent_100%)]" />
-      <Card
-        className={`relative z-10 w-full overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500 ${
-          width === 'md' ? 'max-w-120' : 'max-w-110'
-        }`}
-      >
-        <div className="flex flex-col gap-6 p-6 sm:p-8">
-          {backToLogin && (
-            <div className="flex items-center">
-              <Link
-                to="/auth/login"
-                className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:scale-[0.97]"
+    <div className="grid min-h-dvh lg:grid-cols-2">
+      <div className="flex min-h-dvh flex-col bg-card">
+        <header className="flex h-16 items-center justify-between gap-2 px-4 sm:px-8">
+          <div className="flex min-w-0 items-center gap-2">
+            <Link
+              to="/"
+              className="flex items-center gap-2 rounded-md lg:hidden pointer-coarse:min-h-11"
+              aria-label="Damra App home"
+            >
+              <PanelsTopLeft className="size-5 text-primary" aria-hidden />
+              <span className="font-semibold">Damra App</span>
+            </Link>
+            {back && (
+              <Button
+                asChild
+                variant="ghost"
+                className="text-muted-foreground lg:-ml-3.5"
               >
-                <ArrowLeft className="size-4" /> Back to Sign In
-              </Link>
-            </div>
-          )}
-          <div className="flex flex-col items-center gap-3 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Icon className="size-6" />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-            {description && <p className="max-w-sm text-sm text-muted-foreground">{description}</p>}
+                <Link to={back.to}>
+                  <ArrowLeft aria-hidden />
+                  {back.label}
+                </Link>
+              </Button>
+            )}
           </div>
-          {children}
+          <ThemeToggle className="text-muted-foreground" />
+        </header>
+
+        <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
+          <div className="w-full max-w-[400px]">
+            {eyebrow && (
+              <p className="mb-1 text-sm font-medium text-primary-text">
+                {eyebrow}
+              </p>
+            )}
+            <h1 className="text-2xl font-semibold text-balance">{title}</h1>
+            {description && (
+              <p className="mt-2 text-sm text-muted-foreground">
+                {description}
+              </p>
+            )}
+            <div className="mt-8">{children}</div>
+          </div>
+        </main>
+
+        <footer className="px-4 pb-6 text-center text-xs text-muted-foreground sm:px-8">
+          © {year} Damra App · Need help? Contact your Damra administrator.
+        </footer>
+      </div>
+
+      <aside className="hidden flex-col justify-between gap-12 p-10 lg:flex xl:p-14">
+        <div className="flex items-center gap-3">
+          <PanelsTopLeft className="size-7 text-primary" aria-hidden />
+          <div>
+            <p className="font-semibold">Damra App</p>
+            <p className="text-xs text-muted-foreground">Admin console</p>
+          </div>
         </div>
-      </Card>
+
+        <div>
+          <p className="max-w-md text-3xl font-semibold text-balance">
+            Run your school's learning, all in one place.
+          </p>
+          <p className="mt-4 max-w-sm text-sm text-muted-foreground">
+            Manage courses, build quizzes and follow every student's progress
+            from a single dashboard.
+          </p>
+          <ul className="mt-8 space-y-5">
+            {VALUE_PROPS.map(({ icon: Icon, title, body }) => (
+              <li key={title} className="flex gap-3 text-sm">
+                <Icon
+                  className="mt-0.5 size-5 shrink-0 text-primary-text"
+                  aria-hidden
+                />
+                <div>
+                  <p className="font-medium">{title}</p>
+                  <p className="text-muted-foreground">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="text-xs text-muted-foreground">© {year} Damra App</p>
+      </aside>
     </div>
   )
 }
 
-/** Success / info panel used after submitting an auth form. */
-export function AuthNotice({
-  icon: Icon,
-  tone = 'success',
-  title,
-  children,
-}: {
+interface AuthNoticeProps {
   icon: LucideIcon
-  tone?: 'success' | 'warning' | 'danger'
+  tone?: "success" | "danger"
   title: string
   children?: React.ReactNode
-}) {
-  const color =
-    tone === 'success'
-      ? 'text-emerald-600 dark:text-emerald-400'
-      : tone === 'warning'
-        ? 'text-amber-600 dark:text-amber-400'
-        : 'text-destructive'
+}
+
+/** What happened after an auth form was sent, and what to do next. */
+export function AuthNotice({
+  icon: Icon,
+  tone = "success",
+  title,
+  children,
+}: AuthNoticeProps) {
   return (
-    <div role="status" className="space-y-3 rounded-xl border border-border bg-muted/40 p-5 text-center">
-      <div className={`flex justify-center ${color}`}>
-        <Icon className="size-8" />
-      </div>
-      <p className="text-sm font-semibold">{title}</p>
-      {children && <div className="space-y-3 text-xs text-muted-foreground">{children}</div>}
+    <div role="status" className="space-y-3 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2 font-medium text-foreground">
+        <Icon
+          className={cn(
+            "size-5 shrink-0",
+            tone === "success" ? "text-success" : "text-destructive"
+          )}
+          aria-hidden
+        />
+        {title}
+      </p>
+      {children}
     </div>
   )
 }

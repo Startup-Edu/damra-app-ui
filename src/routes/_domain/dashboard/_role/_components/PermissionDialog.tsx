@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useResetOnOpen } from '@/hooks/use-on-change'
+import { useState } from "react"
+import { useResetOnOpen } from "@/hooks/use-on-change"
 import {
   Dialog,
   DialogContent,
@@ -7,17 +7,17 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import {
   useCreatePermissionMutation,
   useUpdatePermissionMutation,
-} from '../_hooks/useRolesPermissions'
-import type { PermissionItem } from '../_types/rolesPermissions.types'
-import { Loader2 } from 'lucide-react'
+} from "../_hooks/useRolesPermissions"
+import type { PermissionItem } from "../_types/rolesPermissions.types"
+import { Loader2 } from "lucide-react"
 
 interface PermissionDialogProps {
   open: boolean
@@ -25,11 +25,15 @@ interface PermissionDialogProps {
   permission: PermissionItem | null
 }
 
-export function PermissionDialog({ open, onOpenChange, permission }: PermissionDialogProps) {
-  const [action, setAction] = useState('')
-  const [resource, setResource] = useState('')
+export function PermissionDialog({
+  open,
+  onOpenChange,
+  permission,
+}: PermissionDialogProps) {
+  const [action, setAction] = useState("")
+  const [resource, setResource] = useState("")
   const [isActive, setIsActive] = useState(true)
-  const [validationError, setValidationError] = useState('')
+  const [validationError, setValidationError] = useState("")
 
   const createMutation = useCreatePermissionMutation()
   const updateMutation = useUpdatePermissionMutation()
@@ -38,32 +42,35 @@ export function PermissionDialog({ open, onOpenChange, permission }: PermissionD
   const isLoading = createMutation.isPending || updateMutation.isPending
 
   useResetOnOpen(open, permission, () => {
-      if (permission) {
-        const permName = permission.name || ''
-        const parts = permName.includes(':') ? permName.split(':') : []
-        const actName = permission.action || (parts.length > 0 ? parts[0] : '')
-        const resName = permission.module || permission.resource || (parts.length > 1 ? parts[1] : permName)
+    if (permission) {
+      const permName = permission.name || ""
+      const parts = permName.includes(":") ? permName.split(":") : []
+      const actName = permission.action || (parts.length > 0 ? parts[0] : "")
+      const resName =
+        permission.module ||
+        permission.resource ||
+        (parts.length > 1 ? parts[1] : permName)
 
-        setAction(actName || '')
-        setResource(resName || '')
-        setIsActive(permission.is_active ?? true)
-      } else {
-        setAction('')
-        setResource('')
-        setIsActive(true)
-      }
-      setValidationError('')
-    })
+      setAction(actName || "")
+      setResource(resName || "")
+      setIsActive(permission.is_active ?? true)
+    } else {
+      setAction("")
+      setResource("")
+      setIsActive(true)
+    }
+    setValidationError("")
+  })
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setValidationError('')
+    setValidationError("")
 
-    const actStr = (action || '').trim()
-    const resStr = (resource || '').trim()
+    const actStr = (action || "").trim()
+    const resStr = (resource || "").trim()
 
     if (!actStr || !resStr) {
-      setValidationError('Both Action and Resource are required')
+      setValidationError("Both Action and Resource are required")
       return
     }
 
@@ -75,7 +82,13 @@ export function PermissionDialog({ open, onOpenChange, permission }: PermissionD
       updateMutation.mutate(
         {
           id: permission.id,
-          data: { name, action: cleanAction, module: cleanResource, resource: cleanResource, isActive },
+          data: {
+            name,
+            action: cleanAction,
+            module: cleanResource,
+            resource: cleanResource,
+            isActive,
+          },
         },
         {
           onSuccess: (res) => {
@@ -84,29 +97,43 @@ export function PermissionDialog({ open, onOpenChange, permission }: PermissionD
         }
       )
     } else {
-      createMutation.mutate([{ name, action: cleanAction, module: cleanResource, resource: cleanResource }], {
-        onSuccess: (res) => {
-          if (res.success) onOpenChange(false)
-        },
-      })
+      createMutation.mutate(
+        [
+          {
+            name,
+            action: cleanAction,
+            module: cleanResource,
+            resource: cleanResource,
+          },
+        ],
+        {
+          onSuccess: (res) => {
+            if (res.success) onOpenChange(false)
+          },
+        }
+      )
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px] shadow-lg">
+      <DialogContent className="shadow-lg sm:max-w-[425px]">
         <DialogHeader className="space-y-1.5">
           <DialogTitle className="text-lg font-bold">
-            {isEditing ? 'Edit System Permission' : 'Create New Permission'}
+            {isEditing ? "Edit System Permission" : "Create New Permission"}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             {isEditing
-              ? 'Modify the action and resource mapping for this system permission.'
-              : 'Add a new action-resource permission definition to the database.'}
+              ? "Modify the action and resource mapping for this system permission."
+              : "Add a new action-resource permission definition to the database."}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5 py-4">
+        <form
+          data-base-ui-swipe-ignore=""
+          onSubmit={handleSubmit}
+          className="space-y-5 py-4"
+        >
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="perm-resource" className="text-xs font-semibold">
@@ -118,7 +145,6 @@ export function PermissionDialog({ open, onOpenChange, permission }: PermissionD
                 value={resource}
                 onChange={(e) => setResource(e.target.value)}
                 disabled={isLoading}
-                className="h-10 text-xs focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
@@ -132,26 +158,27 @@ export function PermissionDialog({ open, onOpenChange, permission }: PermissionD
                 value={action}
                 onChange={(e) => setAction(e.target.value)}
                 disabled={isLoading}
-                className="h-10 text-xs focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>
 
-          <div className="text-[10px] text-muted-foreground font-mono">
-            Generated Permission Name:{' '}
+          <div className="font-mono text-[10px] text-muted-foreground">
+            Generated Permission Name:{" "}
             <span className="font-bold text-primary">
-              {(action || '').trim() && (resource || '').trim()
-                ? `${(resource || '').trim().toLowerCase()}:${(action || '').trim().toLowerCase()}`
-                : 'resource:action'}
+              {(action || "").trim() && (resource || "").trim()
+                ? `${(resource || "").trim().toLowerCase()}:${(action || "").trim().toLowerCase()}`
+                : "resource:action"}
             </span>
           </div>
 
           {validationError && (
-            <p className="text-xs text-destructive font-medium">{validationError}</p>
+            <p className="text-xs font-medium text-destructive">
+              {validationError}
+            </p>
           )}
 
           {isEditing && (
-            <div className="flex items-center justify-between p-3 rounded-lg bg-muted/40 border border-border">
+            <div className="flex items-center justify-between rounded-lg border border-border bg-muted/40 p-3">
               <div className="space-y-0.5">
                 <Label htmlFor="perm-status" className="text-xs font-semibold">
                   Active Status
@@ -181,7 +208,7 @@ export function PermissionDialog({ open, onOpenChange, permission }: PermissionD
             </Button>
             <Button type="submit" disabled={isLoading} className="h-9 text-xs">
               {isLoading && <Loader2 className="mr-2 size-3.5 animate-spin" />}
-              {isEditing ? 'Save Changes' : 'Create Permission'}
+              {isEditing ? "Save Changes" : "Create Permission"}
             </Button>
           </DialogFooter>
         </form>

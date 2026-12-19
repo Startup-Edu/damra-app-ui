@@ -1,85 +1,127 @@
-import * as React from 'react'
-import { Button } from '@/components/ui/button'
-import { SearchInput } from '@/components/ui/search-input'
-import { RefreshCw, Loader2 } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import * as React from "react"
+import { ListFilter, RefreshCw } from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { SearchInput } from "@/components/ui/search-input"
+import {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { cn } from "@/lib/utils"
 
 export interface TableToolbarProps {
   searchValue?: string
+  /** Leave out to hide the search box. */
   onSearchChange?: (value: string) => void
-  onSearchClear?: () => void
   searchPlaceholder?: string
-  searchClassName?: string
+  /** Filter controls. Inline from tablet up, in a sheet on phones. */
   filters?: React.ReactNode
+  /** How many filters are set: shows the count and the reset button. */
+  activeFilterCount?: number
+  onResetFilters?: () => void
+  /** Secondary actions for the whole list, such as export. */
   actions?: React.ReactNode
   onRefresh?: () => void
   isRefreshing?: boolean
   className?: string
-  children?: React.ReactNode
 }
 
+/** Search, filters and list actions. First child of the card that holds a table. */
 export function TableToolbar({
-  searchValue,
+  searchValue = "",
   onSearchChange,
-  onSearchClear,
-  searchPlaceholder = 'Search records...',
-  searchClassName = 'max-w-xs min-w-[200px] flex-1',
+  searchPlaceholder = "Search",
   filters,
+  activeFilterCount = 0,
+  onResetFilters,
   actions,
   onRefresh,
   isRefreshing = false,
   className,
-  children,
 }: TableToolbarProps) {
-  const showSearch = onSearchChange !== undefined
+  const isMobile = useIsMobile()
+  const [sheetOpen, setSheetOpen] = React.useState(false)
+
+  const reset = onResetFilters && activeFilterCount > 0 && (
+    <Button variant="ghost" onClick={onResetFilters}>
+      Reset
+    </Button>
+  )
 
   return (
     <div
       data-slot="table-toolbar"
       className={cn(
-        'flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 sm:px-5 border-b border-border',
+        "flex flex-wrap items-center gap-2 px-4 py-4 sm:px-5",
         className
       )}
     >
-      {/* Left side: Search input + custom filters */}
-      <div className="flex flex-1 flex-wrap items-center gap-2.5 min-w-0">
-        {showSearch && (
-          <SearchInput
-            placeholder={searchPlaceholder}
-            value={searchValue || ''}
-            onChange={(e) => onSearchChange(e.target.value)}
-            onClear={onSearchClear}
-            containerClassName={searchClassName}
-            sizeVariant="default"
-          />
-        )}
+      {onSearchChange && (
+        <SearchInput
+          placeholder={searchPlaceholder}
+          value={searchValue}
+          onValueChange={onSearchChange}
+          containerClassName="min-w-32 flex-1 md:max-w-xs"
+        />
+      )}
 
-        {filters}
-        {children}
-      </div>
-
-      {/* Right side: Refresh control + Primary Actions */}
-      <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-        {onRefresh && (
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={onRefresh}
-            disabled={isRefreshing}
-            aria-label="Refresh table data"
-            title="Refresh table data"
-            className="size-9 shrink-0 text-muted-foreground hover:text-foreground"
-          >
-            {isRefreshing ? (
-              <Loader2 className="size-4 animate-spin text-primary" />
-            ) : (
-              <RefreshCw className="size-4" />
+      {filters &&
+        (isMobile ? (
+          <Button variant="secondary" onClick={() => setSheetOpen(true)}>
+            <ListFilter />
+            Filters
+            {activeFilterCount > 0 && (
+              <Badge variant="brand">{activeFilterCount}</Badge>
             )}
           </Button>
-        )}
+        ) : (
+          <>
+            {filters}
+            {reset}
+          </>
+        ))}
 
-        {actions}
-      </div>
+      {(onRefresh || actions) && (
+        <div className="ml-auto flex items-center gap-2">
+          {onRefresh && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onRefresh}
+              loading={isRefreshing}
+              aria-label="Refresh"
+              className="text-muted-foreground"
+            >
+              <RefreshCw />
+            </Button>
+          )}
+          {actions}
+        </div>
+      )}
+
+      {filters && isMobile && (
+        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Filters</SheetTitle>
+            </SheetHeader>
+            <SheetBody>
+              <div className="flex flex-col gap-3 *:w-full!">{filters}</div>
+            </SheetBody>
+            <SheetFooter className="flex-row justify-end">
+              {reset}
+              <SheetClose render={<Button />}>Show results</SheetClose>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      )}
     </div>
   )
 }

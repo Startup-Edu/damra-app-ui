@@ -1,14 +1,25 @@
-export type ExamStatus = 'UPCOMING' | 'REGISTRATION_OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
-export type RegistrationStatus = 'REGISTERED' | 'IN_PROGRESS' | 'COMPLETED'
+export type ExamStatus =
+  | "UPCOMING"
+  | "REGISTRATION_OPEN"
+  | "IN_PROGRESS"
+  | "COMPLETED"
+  | "CANCELLED"
+export type RegistrationStatus = "REGISTERED" | "IN_PROGRESS" | "COMPLETED"
 
-export const EXAM_STATUSES: ExamStatus[] = ['UPCOMING', 'REGISTRATION_OPEN', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']
+export const EXAM_STATUSES: ExamStatus[] = [
+  "UPCOMING",
+  "REGISTRATION_OPEN",
+  "IN_PROGRESS",
+  "COMPLETED",
+  "CANCELLED",
+]
 
 export const EXAM_STATUS_LABEL: Record<ExamStatus, string> = {
-  UPCOMING: 'Upcoming',
-  REGISTRATION_OPEN: 'Registration open',
-  IN_PROGRESS: 'In progress',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
+  UPCOMING: "Upcoming",
+  REGISTRATION_OPEN: "Registration open",
+  IN_PROGRESS: "In progress",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
 }
 
 export interface ExamItem {

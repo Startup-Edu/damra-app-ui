@@ -1,0 +1,51 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+import { Button } from "@/components/ui/button"
+import { DoDont } from "../blocks"
+
+<Meta title="Foundations/Principles" />
+
+# Principles
+
+The dashboard is a tool for work. It should stay out of the way and make the next
+step obvious.
+
+## Calm
+
+The content is the loudest thing on the screen. Use neutral surfaces, and keep
+orange for the main action and the current selection.
+
+<DoDont
+  good={
+    <div className="flex gap-2">
+      <Button>Publish results</Button>
+      <Button variant="secondary">Export</Button>
+      <Button variant="ghost">Cancel</Button>
+    </div>
+  }
+  goodNote="One primary button. The rest step back."
+  bad={
+    <div className="flex gap-2">
+      <Button>Publish results</Button>
+      <Button>Export</Button>
+      <Button>Cancel</Button>
+    </div>
+  }
+  badNote="Three primary buttons make people read all of them."
+/>
+
+## Flat
+
+Depth means one thing: this floats above the page. Menus, dialogs and toasts have
+a shadow. Cards and buttons don't. No gradients, glass, hover lifts or pulsing
+dots.
+
+## Honest
+
+- Say what happened and what to do next, in plain words.
+- Never hide a failure. If a list couldn't load, say so and offer to try again.
+- Ask before something that can't be undone. Don't ask for anything else.
+
+## The same everywhere
+
+If two screens do the same job, they look the same. Reach for a pattern first,
+then a component, and write custom markup last.

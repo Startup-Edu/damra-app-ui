@@ -1,0 +1,41 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+import { Starter } from "../blocks"
+import * as Examples from "../patterns.stories"
+import code from "../examples/ListPage.tsx?raw"
+
+<Meta title="Patterns/List page" />
+
+# List page
+
+For finding, filtering and managing records: schools, users, exams. Most screens
+are one of these.
+
+<Canvas of={Examples.List} sourceState="none" />
+
+Try it: search for something that isn't there, set a filter, add a grade without a
+name. On a phone the rows become cards and the filters move into a sheet.
+
+## Parts
+
+1. `PageHeader`: the name, one line on what this is for, and the main action.
+2. `Card`, holding only the toolbar and the table.
+3. `TableToolbar`: search first, then filters, then refresh or export.
+4. `DataTable`, with pagination.
+5. `FormDialog` to add and edit, `ConfirmationModal` to delete.
+
+## Rules
+
+- The **first column** is what people call the record. Make it `font-medium` and put a second line under it instead of adding a column.
+- About **six columns** at most. Everything else belongs on the detail page.
+- **Numbers** get `align: "right"`.
+- The column with the id `actions` goes last. Show at most three actions per row.
+- On phones the first column heads the card. Choose another with `mobile: "title"`, and leave one out with `mobile: "hidden"`.
+- Any change to search or filters goes **back to page 1**.
+- Pass `isFiltered` and `onResetFilters`, so an empty result offers the way out.
+- Hide actions that people aren't allowed to use: `can(user, "create:schools")`.
+
+## Starter
+
+The form is on the **Form dialog** page.
+
+<Starter code={code} />

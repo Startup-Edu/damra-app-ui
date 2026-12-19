@@ -1,0 +1,62 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+import { Starter } from "../blocks"
+import * as Examples from "../patterns.stories"
+import * as FormDialogStories from "../../components/ui/shared/FormDialog.stories"
+import code from "../examples/FormDialogExample.tsx?raw"
+
+<Meta title="Patterns/Form dialog" />
+
+# Form dialog
+
+For adding or editing a record with up to about ten fields. Use a page when there
+are more, or when people need to look something up while they fill it in.
+
+Press "Add grade" to open it.
+
+<Canvas of={Examples.List} sourceState="none" />
+
+## Sizes
+
+| Size | Width | Use                                         |
+| ---- | ----- | ------------------------------------------- |
+| `sm` | 440px | One or two fields                           |
+| `md` | 560px | The default                                 |
+| `lg` | 720px | Two columns with long content, or a picture |
+| `xl` | 960px | Picking from a large list                   |
+
+On phones every size is the same sheet from the bottom: as tall as its content, up
+to about 92% of the screen, with the buttons always in view, also above the keyboard.
+
+## Fields
+
+- One `Field` per control. It connects the label, hint and error.
+- Mark fields that are **required**. If nearly all of them are, write "(optional)" on the others instead.
+- `FieldGroup` puts short, related fields side by side. Long ones take the full width.
+- A `Switch` takes effect as a setting, with `orientation="horizontal"`. A `Checkbox` agrees to something or picks several.
+- Up to seven choices: `Select`. More: `SearchableSelect`.
+
+## Errors
+
+- Check when the form is sent, not while people type. Clear a field's error when they change it.
+- `useFormDraft()` from `hooks/use-form-draft` keeps the values, the errors and whether anything changed. Its `onError` puts the API's messages under the right field, and the rest in `serverError`.
+- `FormDialog` turns off the browser's own checks, so check emails and links with `isValid()`, and numbers with `numberError()`, from `lib/validation`.
+
+<Canvas of={FormDialogStories.InvalidSubmit} sourceState="none" />
+
+## Closing
+
+Pass `isDirty`, and closing with unsaved changes asks first. Pass `isPending`, and
+everything locks while it saves.
+
+On a phone people can also drag the sheet down. With unsaved changes it springs back
+and asks, and while saving it stays where it is. Dragging is an extra: the X, Cancel
+and Escape always work.
+
+- Something inside that is itself dragged, such as a sort handle, needs `data-base-ui-swipe-ignore=""`. Lists that scroll don't.
+- A `Dialog` you build without `FormDialog` refuses a close with `details.cancel()` in `onOpenChange`.
+
+<Canvas of={FormDialogStories.PhoneDragWithChanges} sourceState="none" />
+
+## Starter
+
+<Starter code={code} />

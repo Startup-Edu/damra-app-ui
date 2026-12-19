@@ -1,0 +1,39 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Introduction" />
+
+# Damra Dashboard design system
+
+How the admin dashboard looks, behaves and reads. Use it to build a screen that
+fits in without designing it from scratch.
+
+## Find what you need
+
+| You want to…                              | Go to                                            |
+| ----------------------------------------- | ------------------------------------------------ |
+| Build a new screen                        | **Patterns**: copy the starter closest to yours  |
+| Pick or check a component                 | **Components**: every state, with when to use it |
+| Know which colour, size or spacing to use | **Foundations**                                  |
+| Add or change a component                 | **Contributing**                                 |
+
+## The rules in one minute
+
+1. **Calm.** Neutral surfaces. Orange marks the main action and the current selection, nothing else. One primary button per view.
+2. **Borderless.** White cards on a grey page. A border appears only where it does a job, like showing where to type.
+3. **Readable.** No text under 12px. Sentence case. Khmer and English both fit.
+4. **Never colour alone.** A status always has a word.
+5. **Every state.** Loading, empty, no results, error and no permission are part of the screen, not extras.
+6. **Any screen size.** It works on a 375px phone, with touch.
+
+## Using a component
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { DataTable, FormDialog } from "@/components/ui/shared"
+```
+
+`src/components/ui` holds the building blocks. `src/components/ui/shared` holds
+the larger pieces most screens are made of.
+
+Switch between light and dark, and phone, tablet and desktop, in the toolbar
+above.

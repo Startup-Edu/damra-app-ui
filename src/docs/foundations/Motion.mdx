@@ -1,0 +1,22 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Foundations/Motion" />
+
+# Motion
+
+Motion explains where something came from. It is never decoration, and nobody
+waits for it.
+
+| Duration | Class          | Use                                  |
+| -------- | -------------- | ------------------------------------ |
+| 120ms    | `duration-120` | Hover, pressed, and anything closing |
+| 200ms    | `duration-200` | Dialogs, menus and sheets opening    |
+| 300ms    | `duration-300` | The bottom sheet on phones           |
+
+- Entering uses `ease-out`: quick first, then settling.
+- Animate `opacity` and `transform`. Animating a size makes the page jump.
+- Colour changes use `transition-colors`.
+- Nothing loops, except a spinner and a skeleton while something loads.
+
+People who turned on "reduce motion" in their system get no movement. The global
+styles handle that, so don't work around them.

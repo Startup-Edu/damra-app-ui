@@ -13,12 +13,12 @@ export const SAMPLE_IMPORT_TEMPLATE = [
         { id: "opt-1", text_en: "Paris", text_kh: "ប៉ារីស" },
         { id: "opt-2", text_en: "London", text_kh: "ឡុងដ៍" },
         { id: "opt-3", text_en: "Berlin", text_kh: "ប៊ែរឡាំង" },
-        { id: "opt-4", text_en: "Madrid", text_kh: "ម៉ាឌ្រីដ" }
-      ]
+        { id: "opt-4", text_en: "Madrid", text_kh: "ម៉ាឌ្រីដ" },
+      ],
     },
     validation: {
-      correct_option_id: "opt-1"
-    }
+      correct_option_id: "opt-1",
+    },
   },
   {
     question_type: "MULTI_SELECT",
@@ -34,12 +34,12 @@ export const SAMPLE_IMPORT_TEMPLATE = [
         { id: "opt-1", text_en: "2", text_kh: "២" },
         { id: "opt-2", text_en: "3", text_kh: "៣" },
         { id: "opt-3", text_en: "4", text_kh: "៤" },
-        { id: "opt-4", text_en: "6", text_kh: "៦" }
-      ]
+        { id: "opt-4", text_en: "6", text_kh: "៦" },
+      ],
     },
     validation: {
-      correct_option_ids: ["opt-1", "opt-2"]
-    }
+      correct_option_ids: ["opt-1", "opt-2"],
+    },
   },
   {
     question_type: "TRUE_FALSE",
@@ -52,8 +52,8 @@ export const SAMPLE_IMPORT_TEMPLATE = [
     time_limit_seconds: 20,
     content: {},
     validation: {
-      correct_answer: true
-    }
+      correct_answer: true,
+    },
   },
   {
     question_type: "FILL_BLANK",
@@ -65,17 +65,17 @@ export const SAMPLE_IMPORT_TEMPLATE = [
     xp_value: 15,
     time_limit_seconds: 30,
     content: {
-      blanks_count: 1
+      blanks_count: 1,
     },
     validation: {
       correct_blanks: [
         {
           id: "blank-1",
           is_case_sensitive: false,
-          accepted_answers: ["oxygen", "Oxygen", "អុកស៊ីសែន"]
-        }
-      ]
-    }
+          accepted_answers: ["oxygen", "Oxygen", "អុកស៊ីសែន"],
+        },
+      ],
+    },
   },
   {
     question_type: "MATCHING",
@@ -89,25 +89,27 @@ export const SAMPLE_IMPORT_TEMPLATE = [
     content: {
       left_side: [
         { id: "left-1", text_en: "Cambodia", text_kh: "កម្ពុជា" },
-        { id: "left-2", text_en: "France", text_kh: "បារាំង" }
+        { id: "left-2", text_en: "France", text_kh: "បារាំង" },
       ],
       right_side: [
         { id: "right-1", text_en: "Phnom Penh", text_kh: "ភ្នំពេញ" },
-        { id: "right-2", text_en: "Paris", text_kh: "ប៉ារីស" }
-      ]
+        { id: "right-2", text_en: "Paris", text_kh: "ប៉ារីស" },
+      ],
     },
     validation: {
       correct_pairs: [
         { left_id: "left-1", right_id: "right-1" },
-        { left_id: "left-2", right_id: "right-2" }
-      ]
-    }
+        { left_id: "left-2", right_id: "right-2" },
+      ],
+    },
   },
   {
     question_type: "ORDER",
     difficulty_level: "MEDIUM",
-    question_text_en: "Arrange the lifecycle stages of a butterfly in correct sequence.",
-    question_text_kh: "រៀបចំដំណាក់កាលវដ្តជីវិតរបស់មេអំបៅតាមលំដាប់លំដោយត្រឹមត្រូវ។",
+    question_text_en:
+      "Arrange the lifecycle stages of a butterfly in correct sequence.",
+    question_text_kh:
+      "រៀបចំដំណាក់កាលវដ្តជីវិតរបស់មេអំបៅតាមលំដាប់លំដោយត្រឹមត្រូវ។",
     explanation_en: "Egg -> Caterpillar -> Chrysalis -> Butterfly.",
     explanation_kh: "ពង -> ដង្កូវ -> ដឹកឌឿ -> មេអំបៅ។",
     xp_value: 20,
@@ -117,11 +119,11 @@ export const SAMPLE_IMPORT_TEMPLATE = [
         { id: "item-1", text_en: "Egg", text_kh: "ពង" },
         { id: "item-2", text_en: "Caterpillar", text_kh: "ដង្កូវ" },
         { id: "item-3", text_en: "Chrysalis", text_kh: "ដឹកឌឿ" },
-        { id: "item-4", text_en: "Butterfly", text_kh: "មេអំបៅ" }
-      ]
+        { id: "item-4", text_en: "Butterfly", text_kh: "មេអំបៅ" },
+      ],
     },
     validation: {
-      correct_order: ["item-1", "item-2", "item-3", "item-4"]
-    }
-  }
+      correct_order: ["item-1", "item-2", "item-3", "item-4"],
+    },
+  },
 ]

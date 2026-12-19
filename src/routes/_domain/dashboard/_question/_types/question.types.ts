@@ -1,8 +1,14 @@
-import type { CategoryItem } from '../../_category/_types/category.types'
-import type { GradeItem } from '../../_grade/_types/grade.types'
+import type { CategoryItem } from "../../_category/_types/category.types"
+import type { GradeItem } from "../../_grade/_types/grade.types"
 
-export type QuestionTypeEnum = 'MCQ' | 'MULTI_SELECT' | 'MATCHING' | 'TRUE_FALSE' | 'FILL_BLANK' | 'ORDER'
-export type DifficultyEnum = 'EASY' | 'MEDIUM' | 'HARD'
+export type QuestionTypeEnum =
+  | "MCQ"
+  | "MULTI_SELECT"
+  | "MATCHING"
+  | "TRUE_FALSE"
+  | "FILL_BLANK"
+  | "ORDER"
+export type DifficultyEnum = "EASY" | "MEDIUM" | "HARD"
 
 /**
  * Per-type JSON shapes (mirror damra-app-api/src/modules/admin/questions/questions.schema.ts).
@@ -12,6 +18,8 @@ export interface QuestionTextItem {
   id: string
   text_en?: string
   text_kh?: string
+  /** Starter questions have one text for both languages. */
+  text?: string
 }
 
 export interface QuestionBlank {
@@ -30,6 +38,8 @@ export interface QuestionContent {
   blanks_count?: number // FILL_BLANK
   left_side?: QuestionTextItem[] // MATCHING
   right_side?: QuestionTextItem[] // MATCHING
+  left_items?: QuestionTextItem[] // MATCHING, starter questions
+  right_items?: QuestionTextItem[] // MATCHING, starter questions
   items?: QuestionTextItem[] // ORDER
 }
 

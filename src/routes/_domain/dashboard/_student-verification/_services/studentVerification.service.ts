@@ -1,10 +1,10 @@
-import { apiClient } from '@/api/client'
+import { apiClient } from "@/api/client"
 import type {
   ListVerificationsResponse,
   VerificationStatsResponse,
   StudentVerificationItem,
   RejectVerificationDTO,
-} from '../_types/studentVerification.types'
+} from "../_types/studentVerification.types"
 
 export interface ListVerificationsParams {
   page?: number
@@ -23,7 +23,7 @@ export const superAdminStudentVerificationService = {
       limit: String(params.limit ?? 10),
     }
 
-    if (params.status && params.status !== 'ALL') {
+    if (params.status && params.status !== "ALL") {
       queryParams.status = params.status
     }
 
@@ -31,7 +31,7 @@ export const superAdminStudentVerificationService = {
       queryParams.search = params.search.trim()
     }
 
-    if (params.gradeId && params.gradeId !== 'ALL') {
+    if (params.gradeId && params.gradeId !== "ALL") {
       queryParams.gradeId = params.gradeId
     }
 
@@ -43,13 +43,18 @@ export const superAdminStudentVerificationService = {
       queryParams.endDate = params.endDate
     }
 
-    return apiClient.get<ListVerificationsResponse>('/admin/student-verifications', {
-      params: queryParams,
-    })
+    return apiClient.get<ListVerificationsResponse>(
+      "/admin/student-verifications",
+      {
+        params: queryParams,
+      }
+    )
   },
 
   getStats: async () => {
-    return apiClient.get<VerificationStatsResponse>('/admin/student-verifications/stats')
+    return apiClient.get<VerificationStatsResponse>(
+      "/admin/student-verifications/stats"
+    )
   },
 
   getById: async (id: string) => {
@@ -61,7 +66,7 @@ export const superAdminStudentVerificationService = {
   approve: async (id: string, schoolId: string | null = null) => {
     return apiClient.post<{ success: boolean; message: string }>(
       `/admin/student-verifications/${id}/approve`,
-      { school_id: schoolId },
+      { school_id: schoolId }
     )
   },
 

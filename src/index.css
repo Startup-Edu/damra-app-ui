@@ -1,12 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/ibm-plex-sans";
+/* In the base layer, so the token file's global type classes lose to utilities. */
+@import "./styles/tokens.css" layer(base);
+@import "./styles/overrides.css";
+
+/* Stories and docs must not add classes to the production CSS. */
+@source not "./**/*.stories.tsx";
+@source not "./docs";
 
 @font-face {
-  font-family: 'Inter Khmer Looped';
-  src: url('./assets/fonts/InterKhmerLooped.woff2') format('woff2');
+  font-family: "Inter Khmer Looped";
+  src: url("./assets/fonts/InterKhmerLooped.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -14,139 +19,141 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * shadcn names, pointed at Damra tokens. Components use these names only.
+ * Both themes come from tokens.css (data-theme on <html>), so nothing here
+ * needs a dark copy except the popover, chart and scrollbar colours.
+ *
+ * The page is the sunken grey and cards are the raised white: that contrast is
+ * what lets cards go without borders. See Foundations / Surfaces and borders.
+ * Soft fills (muted, accent, secondary) are translucent ink, so they show on
+ * both the page and a card. For anything that scrolls under, use bg-card.
+ */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.76 0.179 67.5);
-    --primary-foreground: oklch(0.421 0.095 57.708);
-    --secondary: oklch(0.967 0.001 286.375);
-    --secondary-foreground: oklch(0.21 0.006 285.885);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.879 0.169 91.605);
-    --chart-2: oklch(0.769 0.188 70.08);
-    --chart-3: oklch(0.666 0.179 58.318);
-    --chart-4: oklch(0.555 0.163 48.998);
-    --chart-5: oklch(0.473 0.137 46.201);
-    /* Data-viz roles (dataviz reference palette); categorical slots in fixed order. */
-    --viz-1: #2a78d6;
-    --viz-2: #eb6834;
-    --viz-grid: #e1e0d9;
-    --viz-axis: #c3c2b7;
-    --viz-muted: #898781;
-    --radius: 0.625rem;
-    --sidebar: oklch(0.975 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.681 0.162 75.834);
-    --sidebar-primary-foreground: oklch(0.987 0.026 102.212);
-    --sidebar-accent: oklch(0.93 0 0);
-    --sidebar-accent-foreground: oklch(0.145 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-    /* Scrollbar thumb (native + Radix ScrollArea). */
-    --sb-thumb-color: oklch(0 0 0 / 0.18);
-    --sb-thumb-hover: oklch(0 0 0 / 0.32);
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --background: var(--surface-sunken);
+  --foreground: var(--ink);
+  --card: var(--surface-raised);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--ink);
+  --primary-foreground: var(--on-primary);
+  --secondary: color-mix(in srgb, var(--ink) 8%, transparent);
+  --secondary-foreground: var(--ink);
+  --muted: color-mix(in srgb, var(--ink) 4%, transparent);
+  --muted-foreground: var(--ink-muted);
+  --accent: color-mix(in srgb, var(--ink) 6%, transparent);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--on-danger);
+  --destructive-soft: var(--danger-soft);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--focus-ring);
+
+  --sidebar: var(--surface-sunken);
+  --sidebar-foreground: var(--ink);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--ink);
+  /* Not primary-soft: that is as light as the sidebar, so it wouldn't show. */
+  --sidebar-active: color-mix(in srgb, var(--primary) 12%, var(--sidebar));
+  --sidebar-ring: var(--focus-ring);
+
+  /* Data-viz roles (dataviz reference palette); categorical slots in fixed order. */
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
+  --viz-grid: var(--line);
+  --viz-axis: var(--neutral-300);
+  --viz-muted: var(--ink-subtle);
+
+  /* Scrollbar thumb (native + Radix ScrollArea). */
+  --sb-thumb-color: rgb(16 20 22 / 0.18);
+  --sb-thumb-hover: rgb(16 20 22 / 0.32);
 }
 
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.76 0.179 67.5);
-    --primary-foreground: oklch(0.421 0.095 57.708);
-    --secondary: oklch(0.274 0.006 286.033);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.879 0.169 91.605);
-    --chart-2: oklch(0.769 0.188 70.08);
-    --chart-3: oklch(0.666 0.179 58.318);
-    --chart-4: oklch(0.555 0.163 48.998);
-    --chart-5: oklch(0.473 0.137 46.201);
-    /* Data-viz roles (dataviz reference palette, stepped for the dark surface); categorical slots in fixed order. */
-    --viz-1: #3987e5;
-    --viz-2: #d95926;
-    --viz-grid: #2c2c2a;
-    --viz-axis: #383835;
-    --viz-muted: #898781;
-    --sidebar: oklch(0.18 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.795 0.184 86.047);
-    --sidebar-primary-foreground: oklch(0.987 0.026 102.212);
-    --sidebar-accent: oklch(0.24 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
-    --sb-thumb-color: oklch(1 0 0 / 0.16);
-    --sb-thumb-hover: oklch(1 0 0 / 0.3);
+[data-theme="dark"] {
+  /* Shadows barely show on dark, so floating surfaces are a step lighter. */
+  --popover: color-mix(in srgb, var(--ink) 6%, var(--surface-raised));
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
+  --viz-axis: var(--neutral-700);
+  --sb-thumb-color: rgb(255 255 255 / 0.16);
+  --sb-thumb-hover: rgb(255 255 255 / 0.3);
 }
 
 @theme inline {
-    --font-sans: 'Inter Khmer Looped', 'Inter Variable', sans-serif;
-    --font-heading: 'Inter Khmer Looped', 'IBM Plex Sans Variable', sans-serif;
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--ink-subtle);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-inverse: var(--surface-inverse);
+  --color-inverse-foreground: var(--ink-inverse);
+  --color-scrim: var(--scrim);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Tailwind's names, Damra's sizes. Line heights leave room for Khmer subscripts. */
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 18px;
+  --text-sm: 14px;
+  --text-sm--line-height: 22px;
+  --text-base: 16px;
+  --text-base--line-height: 26px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 22px;
+  --text-xl--line-height: 32px;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 40px;
 }
 
 @keyframes shimmer {
@@ -156,21 +163,51 @@
 }
 
 @layer base {
+  /* The browser's own parts: scrollbars, number arrows, date pickers. */
+  .dark {
+    color-scheme: dark;
+  }
   * {
-    @apply border-border outline-ring/50;
-    }
+    @apply border-border;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
   body {
     @apply bg-background text-foreground;
-    }
-  button:not(:disabled), [role="button"]:not(:disabled) {
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
     cursor: pointer;
-    }
+  }
   html {
     @apply font-sans;
-    }
+  }
 }
 
+/* High-contrast mode drops fills, so give borderless surfaces an edge there. */
+@media (forced-colors: active) {
+  [data-slot="card"],
+  [data-slot="badge"],
+  [data-slot="alert"],
+  [data-slot="button"],
+  [data-slot$="-content"] {
+    border: 1px solid CanvasText;
+  }
+}
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .animate-spin {
+    animation-duration: 2s !important;
+  }
+}
 
 /*
  * Thin scrollbars everywhere (page, dialogs, dropdowns), Vercel-style.
@@ -208,71 +245,77 @@
   }
 }
 
-
-
-
-
-/* Quill custom overrides */
-.quill-editor-wrapper {
-  display: flex;
-  flex-direction: column;
+/* Question text, both while writing it and when shown. */
+.rich-text {
+  & > :not(:last-child) {
+    margin-bottom: 0.5em;
+  }
+  & ol,
+  & ul {
+    padding-left: 1.5em;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & p.is-editor-empty:first-child::before {
+    float: left;
+    height: 0;
+    color: var(--color-subtle-foreground);
+    content: attr(data-placeholder);
+    pointer-events: none;
+  }
 }
 
-.quill-editor-wrapper .ql-toolbar {
-  border-top-left-radius: var(--radius-md);
-  border-top-right-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background-color: var(--card);
-}
+/* The formula keyboard in our colours. */
+.formula-field {
+  --keyboard-accent-color: var(--primary);
+  --keyboard-background: var(--muted);
+  --keyboard-toolbar-text: var(--muted-foreground);
+  --keyboard-toolbar-text-active: var(--color-primary-text);
+  --keyboard-toolbar-background-hover: var(--accent);
+  --keyboard-horizontal-rule: none;
+  --keycap-background: var(--card);
+  --keycap-background-hover: var(--card);
+  --keycap-border: transparent;
+  --keycap-border-bottom: transparent;
+  --keycap-text: var(--foreground);
+  --keycap-text-active: var(--primary-foreground);
+  --keycap-secondary-background: var(--secondary);
+  --keycap-secondary-background-hover: var(--accent);
+  --keycap-secondary-text: var(--foreground);
+  --keycap-secondary-border: transparent;
+  --keycap-secondary-border-bottom: transparent;
+  --keycap-primary-text: var(--primary-foreground);
+  --keycap-primary-background-hover: var(--primary);
+  --keycap-shift-text: var(--muted-foreground);
+  --keycap-height: 44px;
+  /* Its reported height leaves this out, which would cut off the last row. */
+  --keyboard-padding-top: 0px;
+  --variant-panel-background: var(--popover);
 
-.quill-editor-wrapper .ql-container {
-  border-bottom-left-radius: var(--radius-md);
-  border-bottom-right-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  border-top: none;
-  font-family: var(--font-sans);
-  font-size: 0.75rem; /* text-xs */
-  background-color: var(--background);
-}
+  & math-field {
+    display: block;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0.75rem;
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 1.5rem;
+    --caret-color: var(--primary);
+    --selection-background-color: var(--accent);
+    --selection-color: var(--foreground);
+    --placeholder-color: var(--muted-foreground);
 
-.text-editor-question .ql-container {
-  min-height: 100px;
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-.text-editor-explanation .ql-container {
-  min-height: 80px;
-  max-height: 150px;
-  overflow-y: auto;
-}
-
-/* Dark mode styling for Quill */
-.dark .quill-editor-wrapper .ql-toolbar {
-  background-color: var(--card);
-  border-color: var(--border);
-}
-
-.dark .quill-editor-wrapper .ql-container {
-  background-color: var(--background);
-  border-color: var(--border);
-  color: var(--foreground);
-}
-
-.dark .quill-editor-wrapper .ql-stroke {
-  stroke: var(--foreground);
-}
-
-.dark .quill-editor-wrapper .ql-fill {
-  fill: var(--foreground);
-}
-
-.dark .quill-editor-wrapper .ql-picker {
-  color: var(--foreground);
-}
-
-.dark .quill-editor-wrapper .ql-picker-options {
-  background-color: var(--card);
-  border-color: var(--border);
-  color: var(--foreground);
+    &:focus-within {
+      border-color: var(--ring);
+      outline: 3px solid color-mix(in srgb, var(--ring) 20%, transparent);
+    }
+    &::part(virtual-keyboard-toggle),
+    &::part(menu-toggle) {
+      display: none;
+    }
+  }
 }
