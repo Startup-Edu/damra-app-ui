@@ -23,10 +23,11 @@ export function useExamsQuery(params: ExamListParams) {
   })
 }
 
-export function useExamQuery(id: string) {
+export function useExamQuery(id: string, enabled = true) {
   return useQuery({
     queryKey: [...KEY, id],
     queryFn: () => examService.get(id),
+    enabled,
   })
 }
 

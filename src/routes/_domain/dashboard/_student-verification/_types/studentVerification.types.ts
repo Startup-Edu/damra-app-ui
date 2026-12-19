@@ -16,7 +16,8 @@ export interface StudentVerificationItem {
   id: string
   full_name: string
   status: StudentVerificationStatus
-  student_id_card_url: string
+  /** Fresh link, or null: the photo is deleted after the review. */
+  student_id_card_url: string | null
   reject_reason: string | null
   created_at: string
   updated_at?: string

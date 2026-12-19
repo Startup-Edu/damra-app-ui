@@ -1,6 +1,8 @@
 import { apiClient } from "@/api/client"
+import type { ApiEnvelope } from "@/api/types"
 import type {
   ListQuestionsResponse,
+  QuestionItem,
   CreateQuestionDTO,
   UpdateQuestionDTO,
   BulkImportQuestionsDTO,
@@ -30,6 +32,9 @@ export const superAdminQuestionService = {
 
     return apiClient.get<ListQuestionsResponse>("/admin/questions", { params })
   },
+
+  getQuestion: async (id: string) =>
+    apiClient.get<ApiEnvelope<QuestionItem>>(`/admin/questions/${id}`),
 
   createQuestion: async (data: CreateQuestionDTO) => {
     return apiClient.post<{ success: boolean; message: string }>(

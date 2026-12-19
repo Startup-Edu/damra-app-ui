@@ -46,6 +46,15 @@ export function useQuestionsQuery(
   })
 }
 
+/** One question with its answers; null = nothing to load. */
+export function useQuestionQuery(id: string | null) {
+  return useQuery({
+    queryKey: ["questions", "detail", id],
+    queryFn: () => superAdminQuestionService.getQuestion(id!),
+    enabled: !!id,
+  })
+}
+
 export function useCreateQuestionMutation() {
   const queryClient = useQueryClient()
   return useMutation({

@@ -1,6 +1,7 @@
 import { apiClient } from "@/api/client"
 import { toParams, type ApiEnvelope, type Paginated } from "@/api/types"
 import type {
+  ExamDetail,
   ExamItem,
   ExamListParams,
   ExamPayload,
@@ -28,7 +29,7 @@ export const examService = {
         sort_order: "DESC",
       }),
     }),
-  get: (id: string) => apiClient.get<ApiEnvelope<ExamItem>>(`${BASE}/${id}`),
+  get: (id: string) => apiClient.get<ApiEnvelope<ExamDetail>>(`${BASE}/${id}`),
   create: (data: ExamPayload) =>
     apiClient.post<ApiEnvelope<ExamItem>>(BASE, data),
   update: (id: string, data: Partial<ExamPayload>) =>

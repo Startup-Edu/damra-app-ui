@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useMemo, useState } from "react"
-import { Download, EyeOff, Megaphone, Pencil } from "lucide-react"
+import { Copy, Download, EyeOff, Megaphone, Pencil } from "lucide-react"
 import { requirePermission } from "@/lib/route-guards"
 import { can } from "@/lib/permissions"
+import { toast } from "sonner"
 import { formatDateTime, formatDuration } from "@/lib/datetime"
 import { useAuthStore } from "@/store/useAuthStore"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -140,7 +141,6 @@ function ExamDetailPage() {
             <span>{exam.time_limit_minutes} min</span>
             <span>{exam.questions_count} questions</span>
             <span>{exam.school ? exam.school.name_en : "All schools"}</span>
-            {exam.exam_code && <span>Code {exam.exam_code}</span>}
           </>
         }
       >
@@ -151,8 +151,7 @@ function ExamDetailPage() {
               value={exam.status}
               onChange={(v) => {
                 if (!v || v === exam.status) return
-                if (v === "COMPLETED" || v === "CANCELLED")
-                  setPendingStatus(v)
+                if (v === "COMPLETED" || v === "CANCELLED") setPendingStatus(v)
                 else setStatus.mutate({ id: exam.id, status: v as ExamStatus })
               }}
               clearable={false}
@@ -190,6 +189,10 @@ function ExamDetailPage() {
             </Button>
           ))}
       </PageHeader>
+
+      {exam.exam_code &&
+        exam.status !== "COMPLETED" &&
+        exam.status !== "CANCELLED" && <ExamCodeCard exam={exam} />}
 
       <Tabs
         value={tab}
@@ -252,7 +255,7 @@ function ExamDetailPage() {
         variant={pendingStatus === "COMPLETED" ? "info" : "destructive"}
         description={
           pendingStatus === "COMPLETED"
-            ? "Students won't be able to start or finish after this. You can publish the results next."
+            ? "This ends the exam for everyone now. Unfinished answers are scored as they are, and you can publish the results next."
             : "Students will see this exam as cancelled and won't be able to take it."
         }
         confirmText={
@@ -268,6 +271,39 @@ function ExamDetailPage() {
         }
       />
     </>
+  )
+}
+
+function ExamCodeCard({ exam }: { exam: ExamItem }) {
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(exam.exam_code!)
+      toast.success("Exam code copied")
+    } catch {
+      toast.error("Couldn't copy. Select the code and copy it yourself.")
+    }
+  }
+  return (
+    <Card className="mb-6">
+      <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div>
+          <p className="text-sm text-muted-foreground">Exam code</p>
+          <p className="font-mono text-2xl font-semibold tracking-widest select-all">
+            {exam.exam_code}
+          </p>
+        </div>
+        <p className="min-w-60 flex-1 text-sm text-muted-foreground">
+          Give this code to your students. They enter it under Compete in the
+          student app and type their name.{" "}
+          {exam.status === "IN_PROGRESS"
+            ? "The exam ends by itself when the time is up."
+            : "The exam starts and ends by itself, at the start time and after the time limit."}
+        </p>
+        <Button variant="secondary" onClick={copy}>
+          <Copy /> Copy code
+        </Button>
+      </CardContent>
+    </Card>
   )
 }
 
@@ -334,7 +370,7 @@ function OverviewTab({ examId }: { examId: string }) {
         <CardContent>
           {s.questions.length === 0 ? (
             <p className="text-muted-foreground">
-              Questions are drawn when the first player starts the exam.
+              Answers appear here once the exam has started.
             </p>
           ) : (
             <ol className="space-y-4">
@@ -503,7 +539,7 @@ function RegistrationsTab({ examId }: { examId: string }) {
         empty={{
           title: "No registrations yet",
           description:
-            "Students register from the exam page in the mobile app.",
+            "Students appear here when they join with the exam code.",
         }}
         pagination={{
           page,
@@ -587,7 +623,7 @@ function ResultsTab({ exam }: { exam: ExamItem }) {
           This ranking is live and players can't see it yet.{" "}
           {exam.status === "COMPLETED"
             ? "Publish the results to show it."
-            : "Set the exam to Completed, then publish the results."}{" "}
+            : "When the exam ends, you can publish the results."}{" "}
           Players with the same score and time share a rank.
         </Alert>
       )}
