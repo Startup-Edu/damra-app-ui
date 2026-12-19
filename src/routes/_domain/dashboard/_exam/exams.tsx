@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
-import { Eye, Plus, Users } from "lucide-react"
+import { Eye, Plus } from "lucide-react"
 import { requirePermission } from "@/lib/route-guards"
 import { can, isSuperRole } from "@/lib/permissions"
 import { formatDateTime } from "@/lib/datetime"
 import { useAuthStore } from "@/store/useAuthStore"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { PageHeader } from "@/components/ui/page-header"
 import { ActionButton } from "@/components/ui/action-button"
 import {
@@ -71,7 +71,20 @@ function ExamsPage() {
       : undefined,
   })
   const del = useDeleteExamMutation()
-  const filtered = !!(status || schoolId || range?.from)
+
+  const activeFilterCount = [status, schoolId, range?.from].filter(
+    Boolean
+  ).length
+  const resetFilters = () => {
+    setStatus("")
+    setSchoolId("")
+    setRange(undefined)
+    setPage(1)
+  }
+  const changeSearch = (value: string) => {
+    setSearch(value)
+    setPage(1)
+  }
 
   const columns = useMemo<DataTableColumn<ExamItem>[]>(
     () => [
@@ -83,11 +96,11 @@ function ExamsPage() {
             <Link
               to="/dashboard/exams/$examId"
               params={{ examId: e.id }}
-              className="block truncate text-xs font-semibold hover:underline"
+              className="block truncate font-medium hover:underline"
             >
               {e.title}
             </Link>
-            <div className="truncate text-[10px] text-muted-foreground">
+            <div className="truncate text-xs text-muted-foreground">
               {e.school ? e.school.name_en : "All schools"}
               {e.exam_code ? ` · Code ${e.exam_code}` : ""}
             </div>
@@ -98,17 +111,15 @@ function ExamsPage() {
         id: "start",
         header: "Starts",
         cell: (e) => (
-          <span className="text-xs tabular-nums">
-            {formatDateTime(e.start_time)}
-          </span>
+          <span className="tabular-nums">{formatDateTime(e.start_time)}</span>
         ),
       },
       {
         id: "players",
         header: "Players",
+        align: "right",
         cell: (e) => (
-          <span className="inline-flex items-center gap-1 text-xs tabular-nums">
-            <Users className="size-3 text-muted-foreground" aria-hidden />
+          <span className="tabular-nums">
             {e.completed_count}/{e.registration_count}
             {e.max_participants ? (
               <span className="text-muted-foreground">
@@ -126,7 +137,7 @@ function ExamsPage() {
           <div className="flex flex-col items-start gap-1">
             <ExamStatusBadge status={e.status} />
             {e.results_published && (
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 Results published
               </span>
             )}
@@ -135,24 +146,18 @@ function ExamsPage() {
       },
       {
         id: "actions",
-        header: <span className="sr-only">Actions</span>,
-        headClassName: "w-[130px] text-right",
-        cellClassName: "text-right",
+        header: "Actions",
         cell: (e) => (
           <div className="flex justify-end gap-1">
             <Button
               asChild
               variant="ghost"
-              size="icon"
-              className="size-8"
+              size="icon-sm"
+              aria-label={`Open ${e.title}`}
               title="Open exam"
             >
-              <Link
-                to="/dashboard/exams/$examId"
-                params={{ examId: e.id }}
-                aria-label={`Open ${e.title}`}
-              >
-                <Eye className="size-4" />
+              <Link to="/dashboard/exams/$examId" params={{ examId: e.id }}>
+                <Eye />
               </Link>
             </Button>
             {canUpdate && (
@@ -185,7 +190,7 @@ function ExamsPage() {
   }
 
   return (
-    <div className="animate-fade-in">
+    <>
       <PageHeader
         title="Exams"
         description={
@@ -196,19 +201,16 @@ function ExamsPage() {
       >
         {canCreate && (
           <Button onClick={openCreate}>
-            <Plus className="mr-1.5 size-4" /> New exam
+            <Plus /> New exam
           </Button>
         )}
       </PageHeader>
 
-      <Card className="py-0">
+      <Card>
         <TableToolbar
-          searchPlaceholder="Search title, description or exam code…"
+          searchPlaceholder="Search title, description or exam code"
           searchValue={search}
-          onSearchChange={(v) => {
-            setSearch(v)
-            setPage(1)
-          }}
+          onSearchChange={changeSearch}
           filters={
             <>
               <SearchableSelect
@@ -219,7 +221,7 @@ function ExamsPage() {
                   setPage(1)
                 }}
                 placeholder="Any status"
-                triggerClassName="w-[170px]"
+                triggerClassName="w-44"
               />
               <DateRangeFilter
                 value={range}
@@ -236,45 +238,44 @@ function ExamsPage() {
                     setPage(1)
                   }}
                   placeholder="All schools"
-                  triggerClassName="w-[200px]"
+                  triggerClassName="w-52"
                 />
               )}
             </>
           }
+          activeFilterCount={activeFilterCount}
+          onResetFilters={resetFilters}
           onRefresh={() =>
             refetch().then(() => toast.success("Exams refreshed"))
           }
           isRefreshing={isFetching}
         />
-        <CardContent className="p-0">
-          <DataTable
-            columns={columns}
-            rows={data?.data ?? []}
-            getRowId={(e) => e.id}
-            isLoading={isLoading}
-            isError={isError}
-            onRetry={() => refetch()}
-            searchQuery={debounced || undefined}
-            onClearSearch={() => setSearch("")}
-            empty={{
-              title: filtered ? "No exams match these filters" : "No exams yet",
-              description: filtered
-                ? "Try another status, date range or school."
-                : "Create an exam and open registration for students.",
-              actionLabel: canCreate && !filtered ? "New exam" : undefined,
-              actionIcon: Plus,
-              onAction: canCreate && !filtered ? openCreate : undefined,
-            }}
-            pagination={{
-              page,
-              totalPages: data?.total_pages ?? 1,
-              totalElements: data?.total_elements ?? 0,
-              pageSize: PAGE_SIZE,
-              onPageChange: setPage,
-              itemLabel: "exams",
-            }}
-          />
-        </CardContent>
+        <DataTable
+          columns={columns}
+          rows={data?.data ?? []}
+          getRowId={(e) => e.id}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => refetch()}
+          searchQuery={debounced || undefined}
+          onClearSearch={() => changeSearch("")}
+          isFiltered={activeFilterCount > 0}
+          onResetFilters={resetFilters}
+          empty={{
+            title: "No exams yet",
+            description: "Create an exam and open registration for students.",
+            actionLabel: canCreate ? "New exam" : undefined,
+            onAction: canCreate ? openCreate : undefined,
+          }}
+          pagination={{
+            page,
+            totalPages: data?.total_pages ?? 1,
+            totalElements: data?.total_elements ?? 0,
+            pageSize: PAGE_SIZE,
+            onPageChange: setPage,
+            itemLabel: "exams",
+          }}
+        />
       </Card>
 
       <ExamDialog
@@ -290,8 +291,11 @@ function ExamsPage() {
         onOpenChange={(o) => !o && setToDelete(null)}
         description={
           <>
-            Delete <span className="font-semibold">“{toDelete?.title}”</span>?
-            This is only possible while nobody has registered.
+            Delete{" "}
+            <span className="font-medium text-foreground">
+              {toDelete?.title}
+            </span>
+            ? This is only possible while nobody has registered.
           </>
         }
         onConfirm={() =>
@@ -301,6 +305,6 @@ function ExamsPage() {
         isPending={del.isPending}
         confirmText="Delete exam"
       />
-    </div>
+    </>
   )
 }

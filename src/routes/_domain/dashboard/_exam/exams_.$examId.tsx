@@ -96,6 +96,9 @@ function ExamDetailPage() {
   const [confirmPublish, setConfirmPublish] = useState<
     null | "publish" | "unpublish"
   >(null)
+  const [pendingStatus, setPendingStatus] = useState<
+    null | "COMPLETED" | "CANCELLED"
+  >(null)
   const publish = usePublishResultsMutation()
   const setStatus = useExamStatusMutation()
   const exportCsv = useExportResultsMutation()
@@ -146,11 +149,12 @@ function ExamDetailPage() {
             <SearchableSelect
               options={STATUS_OPTIONS}
               value={exam.status}
-              onChange={(v) =>
-                v &&
-                v !== exam.status &&
-                setStatus.mutate({ id: exam.id, status: v as ExamStatus })
-              }
+              onChange={(v) => {
+                if (!v || v === exam.status) return
+                if (v === "COMPLETED" || v === "CANCELLED")
+                  setPendingStatus(v)
+                else setStatus.mutate({ id: exam.id, status: v as ExamStatus })
+              }}
               clearable={false}
               disabled={setStatus.isPending}
               aria-label="Exam status"
@@ -233,6 +237,33 @@ function ExamDetailPage() {
           publish.mutate(
             { id: exam.id, publish: confirmPublish === "publish" },
             { onSuccess: () => setConfirmPublish(null) }
+          )
+        }
+      />
+
+      <ConfirmationModal
+        open={!!pendingStatus}
+        onOpenChange={(o) => !o && setPendingStatus(null)}
+        title={
+          pendingStatus === "COMPLETED"
+            ? "Mark exam as completed?"
+            : "Cancel this exam?"
+        }
+        variant={pendingStatus === "COMPLETED" ? "info" : "destructive"}
+        description={
+          pendingStatus === "COMPLETED"
+            ? "Students won't be able to start or finish after this. You can publish the results next."
+            : "Students will see this exam as cancelled and won't be able to take it."
+        }
+        confirmText={
+          pendingStatus === "COMPLETED" ? "Mark completed" : "Cancel exam"
+        }
+        isPending={setStatus.isPending}
+        onConfirm={() =>
+          pendingStatus &&
+          setStatus.mutate(
+            { id: exam.id, status: pendingStatus },
+            { onSuccess: () => setPendingStatus(null) }
           )
         }
       />
