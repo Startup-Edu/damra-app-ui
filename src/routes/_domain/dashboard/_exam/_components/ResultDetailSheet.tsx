@@ -8,6 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { RichText } from "@/components/ui/rich-text"
 import {
   DescriptionItem,
   DescriptionList,
@@ -107,11 +108,14 @@ export function ResultDetailSheet({ examId, registrationId, onClose }: Props) {
                         <div className="min-w-0">
                           <p className="font-medium">
                             {q.index}.{" "}
-                            {q.question_text_en ?? "Question removed"}
+                            <RichText
+                              inline
+                              text={q.question_text_en ?? "Question removed"}
+                            />
                           </p>
                           {q.question_text_kh && (
                             <p className="text-muted-foreground">
-                              {q.question_text_kh}
+                              <RichText inline text={q.question_text_kh} />
                             </p>
                           )}
                         </div>
@@ -127,24 +131,32 @@ export function ResultDetailSheet({ examId, registrationId, onClose }: Props) {
                       </div>
                       <DescriptionList className="gap-y-2">
                         <DescriptionItem label="Their answer">
-                          {q.answered
-                            ? q.answer
-                              ? describeAnswer(
+                          {q.answered ? (
+                            q.answer ? (
+                              <RichText
+                                inline
+                                text={describeAnswer(
                                   q.question_type,
                                   q.content,
                                   q.answer,
                                   "answer"
-                                )
-                              : "Not recorded"
-                            : null}
+                                )}
+                              />
+                            ) : (
+                              "Not recorded"
+                            )
+                          ) : null}
                         </DescriptionItem>
                         <DescriptionItem label="Correct answer">
-                          {describeAnswer(
-                            q.question_type,
-                            q.content,
-                            q.correct_answer,
-                            "correct"
-                          )}
+                          <RichText
+                            inline
+                            text={describeAnswer(
+                              q.question_type,
+                              q.content,
+                              q.correct_answer,
+                              "correct"
+                            )}
+                          />
                         </DescriptionItem>
                       </DescriptionList>
                     </li>

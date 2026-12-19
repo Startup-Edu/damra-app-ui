@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { RichText } from "@/components/ui/rich-text"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -13,9 +14,10 @@ import {
 } from "@/components/ui/shared"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useOnChange } from "@/hooks/use-on-change"
-import { cleanText } from "@/lib/utils"
+import { plainText } from "@/lib/rich-text"
 import { useCategoriesQuery } from "../../_category/_hooks/useCategory"
 import { useQuestionsQuery } from "../../_question/_hooks/useQuestion"
+import { DIFFICULTIES, QUESTION_TYPES } from "../../_question/_lib/labels"
 import type { QuestionItem } from "../../_question/_types/question.types"
 import {
   useQuizPackageQuery,
@@ -29,21 +31,18 @@ interface QuizPackageQuestionsDialogProps {
   quizpack: QuizPackageItem
 }
 
-const DIFFICULTY = { EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" }
-
-const labelOf = (q: QuestionItem) =>
-  cleanText(q.question_text_en) || cleanText(q.question_text_kh)
+const textOf = (q: QuestionItem) => q.question_text_en || q.question_text_kh
 
 function QuestionSummary({ question }: { question: QuestionItem }) {
   return (
     <>
       <span className="line-clamp-2 font-medium wrap-break-word">
-        {labelOf(question)}
+        <RichText inline text={textOf(question)} />
       </span>
       <span className="block text-xs text-muted-foreground">
         {[
-          DIFFICULTY[question.difficulty_level] ?? DIFFICULTY.EASY,
-          question.question_type,
+          DIFFICULTIES[question.difficulty_level],
+          QUESTION_TYPES[question.question_type],
           question.category?.name_en,
         ]
           .filter(Boolean)
@@ -227,7 +226,7 @@ export function QuizPackageQuestionsDialog({
                       variant="ghost"
                       size="icon-sm"
                       className="text-muted-foreground"
-                      aria-label={`Remove ${labelOf(q)}`}
+                      aria-label={`Remove ${plainText(textOf(q))}`}
                       onClick={() => remove([q])}
                     >
                       <X />

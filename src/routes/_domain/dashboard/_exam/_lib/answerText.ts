@@ -1,9 +1,11 @@
+import { joinRichText } from "@/lib/rich-text"
+
 /**
- * Human-readable text for a submitted answer or the correct answer of an exam
+ * Text, for `RichText`, of a submitted answer or the correct answer of an exam
  * question, from the snake_case JSON the dashboard API returns.
  */
 type Json = Record<string, unknown> | null | undefined
-type Item = { id?: unknown; text_en?: unknown }
+type Item = { id?: unknown; text_en?: unknown; text?: unknown }
 
 const items = (content: Json, key: string): Item[] => {
   const v = content?.[key]
@@ -11,9 +13,8 @@ const items = (content: Json, key: string): Item[] => {
 }
 const label = (list: Item[], id: unknown) => {
   const found = list.find((i) => i.id === id)
-  return typeof found?.text_en === "string" && found.text_en
-    ? found.text_en
-    : String(id ?? "?")
+  // Starter questions have one `text` for both languages.
+  return String(found?.text_en || found?.text || (id ?? "?"))
 }
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 
@@ -37,32 +38,48 @@ export function describeAnswer(
       )
     case "MULTI_SELECT":
       return (
-        arr(
-          kind === "answer"
-            ? value.selected_option_ids
-            : value.correct_option_ids
-        )
-          .map((id) => label(options, id))
-          .join(", ") || "—"
+        joinRichText(
+          arr(
+            kind === "answer"
+              ? value.selected_option_ids
+              : value.correct_option_ids
+          ).map((id) => label(options, id)),
+          ", "
+        ) || "—"
       )
     case "ORDER": {
       const order = arr(
         kind === "answer" ? value.ordered_ids : value.correct_order
       )
       return (
-        order.map((id) => label(items(content, "items"), id)).join(" → ") || "—"
+        joinRichText(
+          order.map((id) => label(items(content, "items"), id)),
+          " → "
+        ) || "—"
       )
     }
     case "MATCHING": {
-      const left = items(content, "left_side")
-      const right = items(content, "right_side")
+      const left = items(
+        content,
+        content?.left_side ? "left_side" : "left_items"
+      )
+      const right = items(
+        content,
+        content?.right_side ? "right_side" : "right_items"
+      )
       const pairs = arr(
         kind === "answer" ? value.pairs : value.correct_pairs
       ) as Array<Record<string, unknown>>
       return (
-        pairs
-          .map((p) => `${label(left, p.left_id)} = ${label(right, p.right_id)}`)
-          .join("; ") || "—"
+        joinRichText(
+          pairs.map((p) =>
+            joinRichText(
+              [label(left, p.left_id), label(right, p.right_id)],
+              " = "
+            )
+          ),
+          "; "
+        ) || "—"
       )
     }
     case "FILL_BLANK": {

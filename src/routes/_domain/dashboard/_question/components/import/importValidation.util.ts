@@ -94,8 +94,7 @@ export const parseAndValidateImportPayload = (
   presetCategoryId: string,
   presetDifficulty: DifficultyEnum,
   presetXpValue: number,
-  presetTimeLimit: string,
-  overrideExisting: boolean
+  presetTimeLimit: string
 ): ValidationSummary => {
   if (!jsonText.trim()) {
     return {
@@ -173,12 +172,8 @@ export const parseAndValidateImportPayload = (
         )
       }
     } else {
-      gradeId = overrideExisting
-        ? presetGradeId || rawGrade
-        : rawGrade || presetGradeId
-      categoryId = overrideExisting
-        ? presetCategoryId || rawCat
-        : rawCat || presetCategoryId
+      gradeId = rawGrade
+      categoryId = rawCat
       if (!gradeId) {
         errors.push(
           "Grade ID missing (Select a target Grade in presets or provide grade_id)"

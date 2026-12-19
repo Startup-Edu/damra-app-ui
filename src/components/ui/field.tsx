@@ -48,7 +48,7 @@ export interface FieldProps {
 
 /**
  * Standard form field: label, control, hint and error, linked for screen
- * readers. Takes one control (Input, Textarea, SelectTrigger, SearchableSelect,
+ * readers. Takes one control (Input, Textarea, RichTextEditor, SelectTrigger, SearchableSelect,
  * Checkbox, Switch, DateRangePicker).
  */
 export function Field({
@@ -76,7 +76,7 @@ export function Field({
   )
 
   const labelNode = (
-    <Label htmlFor={id}>
+    <Label id={`${id}-label`} htmlFor={id}>
       {label}
       {required && (
         <span aria-hidden className="text-destructive">

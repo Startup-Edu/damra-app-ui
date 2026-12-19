@@ -1,0 +1,36 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+import * as RichTextStories from "../../components/ui/rich-text.stories"
+
+<Meta title="Patterns/Rich text" />
+
+# Rich text
+
+For question text, answers and explanations. Names and titles stay plain inputs.
+
+## Writing
+
+Use `RichTextEditor` inside a `Field`, like any other control. The buttons appear
+only in the box being used.
+
+<Canvas of={RichTextStories.Khmer} sourceState="none" />
+
+For answers, pass `singleLine`. It offers only x², x₂ and formulas.
+
+<Canvas of={RichTextStories.SingleLine} sourceState="none" />
+
+## Showing
+
+- Always use `RichText`. It never inserts HTML, so imported text can't run a script.
+- In a table or a title, pass `inline`.
+- Where only a string fits, such as an `aria-label`, use `plainText()` from `lib/rich-text`.
+
+<Canvas of={RichTextStories.Shown} sourceState="none" />
+
+## What is saved
+
+- Text without formatting is saved as plain text.
+- Formatted text is saved as simple HTML: bold, italic, underline, strikethrough, x², x₂, lists and line breaks.
+- A formula is LaTeX between `\(` and `\)`, in both.
+
+The student app reads the same format. If you add a tag in `lib/rich-text.ts`, add it to
+the copy in `damra-play` too, and release the student app first.

@@ -18,6 +18,8 @@ export interface QuestionTextItem {
   id: string
   text_en?: string
   text_kh?: string
+  /** Starter questions have one text for both languages. */
+  text?: string
 }
 
 export interface QuestionBlank {
@@ -36,6 +38,8 @@ export interface QuestionContent {
   blanks_count?: number // FILL_BLANK
   left_side?: QuestionTextItem[] // MATCHING
   right_side?: QuestionTextItem[] // MATCHING
+  left_items?: QuestionTextItem[] // MATCHING, starter questions
+  right_items?: QuestionTextItem[] // MATCHING, starter questions
   items?: QuestionTextItem[] // ORDER
 }
 

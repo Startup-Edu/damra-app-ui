@@ -163,6 +163,10 @@
 }
 
 @layer base {
+  /* The browser's own parts: scrollbars, number arrows, date pickers. */
+  .dark {
+    color-scheme: dark;
+  }
   * {
     @apply border-border;
   }
@@ -241,67 +245,77 @@
   }
 }
 
-/* Quill custom overrides */
-.quill-editor-wrapper {
-  display: flex;
-  flex-direction: column;
+/* Question text, both while writing it and when shown. */
+.rich-text {
+  & > :not(:last-child) {
+    margin-bottom: 0.5em;
+  }
+  & ol,
+  & ul {
+    padding-left: 1.5em;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & p.is-editor-empty:first-child::before {
+    float: left;
+    height: 0;
+    color: var(--color-subtle-foreground);
+    content: attr(data-placeholder);
+    pointer-events: none;
+  }
 }
 
-.quill-editor-wrapper .ql-toolbar {
-  border-top-left-radius: var(--radius-md);
-  border-top-right-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background-color: var(--card);
-}
+/* The formula keyboard in our colours. */
+.formula-field {
+  --keyboard-accent-color: var(--primary);
+  --keyboard-background: var(--muted);
+  --keyboard-toolbar-text: var(--muted-foreground);
+  --keyboard-toolbar-text-active: var(--color-primary-text);
+  --keyboard-toolbar-background-hover: var(--accent);
+  --keyboard-horizontal-rule: none;
+  --keycap-background: var(--card);
+  --keycap-background-hover: var(--card);
+  --keycap-border: transparent;
+  --keycap-border-bottom: transparent;
+  --keycap-text: var(--foreground);
+  --keycap-text-active: var(--primary-foreground);
+  --keycap-secondary-background: var(--secondary);
+  --keycap-secondary-background-hover: var(--accent);
+  --keycap-secondary-text: var(--foreground);
+  --keycap-secondary-border: transparent;
+  --keycap-secondary-border-bottom: transparent;
+  --keycap-primary-text: var(--primary-foreground);
+  --keycap-primary-background-hover: var(--primary);
+  --keycap-shift-text: var(--muted-foreground);
+  --keycap-height: 44px;
+  /* Its reported height leaves this out, which would cut off the last row. */
+  --keyboard-padding-top: 0px;
+  --variant-panel-background: var(--popover);
 
-.quill-editor-wrapper .ql-container {
-  border-bottom-left-radius: var(--radius-md);
-  border-bottom-right-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  border-top: none;
-  font-family: var(--font-sans);
-  font-size: 14px; /* text-sm */
-  background-color: var(--background);
-}
+  & math-field {
+    display: block;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0.75rem;
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 1.5rem;
+    --caret-color: var(--primary);
+    --selection-background-color: var(--accent);
+    --selection-color: var(--foreground);
+    --placeholder-color: var(--muted-foreground);
 
-.text-editor-question .ql-container {
-  min-height: 100px;
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-.text-editor-explanation .ql-container {
-  min-height: 80px;
-  max-height: 150px;
-  overflow-y: auto;
-}
-
-/* Dark mode styling for Quill */
-.dark .quill-editor-wrapper .ql-toolbar {
-  background-color: var(--card);
-  border-color: var(--border);
-}
-
-.dark .quill-editor-wrapper .ql-container {
-  background-color: var(--background);
-  border-color: var(--border);
-  color: var(--foreground);
-}
-
-.dark .quill-editor-wrapper .ql-stroke {
-  stroke: var(--foreground);
-}
-
-.dark .quill-editor-wrapper .ql-fill {
-  fill: var(--foreground);
-}
-
-.dark .quill-editor-wrapper .ql-picker {
-  color: var(--foreground);
-}
-
-.dark .quill-editor-wrapper .ql-picker-options {
-  background-color: var(--card);
-  border-color: var(--border);
-  color: var(--foreground);
+    &:focus-within {
+      border-color: var(--ring);
+      outline: 3px solid color-mix(in srgb, var(--ring) 20%, transparent);
+    }
+    &::part(virtual-keyboard-toggle),
+    &::part(menu-toggle) {
+      display: none;
+    }
+  }
 }

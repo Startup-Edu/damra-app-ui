@@ -3,7 +3,6 @@ import type {
   ListQuestionsResponse,
   CreateQuestionDTO,
   UpdateQuestionDTO,
-  QuestionItem,
   BulkImportQuestionsDTO,
   BulkImportQuestionsResponse,
 } from "../_types/question.types"
@@ -30,12 +29,6 @@ export const superAdminQuestionService = {
     if (difficulty && difficulty !== "all") params.difficulty = difficulty
 
     return apiClient.get<ListQuestionsResponse>("/admin/questions", { params })
-  },
-
-  getQuestion: async (id: string) => {
-    return apiClient.get<{ success: boolean; data: QuestionItem }>(
-      `/admin/questions/${id}`
-    )
   },
 
   createQuestion: async (data: CreateQuestionDTO) => {

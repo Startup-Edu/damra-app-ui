@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./select"
+import { RadioGroup, RadioRow } from "./radio-group"
 import { Switch } from "./switch"
 import { Textarea } from "./textarea"
 
@@ -61,6 +62,16 @@ export const MultiLine: Story = {
       placeholder="Explain the answer"
       className="max-w-sm"
     />
+  ),
+}
+
+/** One of a few choices that should all be visible. */
+export const Radio: Story = {
+  render: () => (
+    <RadioGroup aria-label="Correct answer" defaultValue="true">
+      <RadioRow value="true">True</RadioRow>
+      <RadioRow value="false">False</RadioRow>
+    </RadioGroup>
   ),
 }
 

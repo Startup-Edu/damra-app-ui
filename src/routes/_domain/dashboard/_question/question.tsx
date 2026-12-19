@@ -1,602 +1,297 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { lazy, Suspense, useState } from "react"
+import { toast } from "sonner"
+import { Plus, Upload } from "lucide-react"
 import { requirePermission } from "@/lib/route-guards"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { PageHeader } from "@/components/ui/page-header"
-import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table"
-import { Plus, UploadCloud } from "lucide-react"
 import { ActionButton } from "@/components/ui/action-button"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { PageHeader } from "@/components/ui/page-header"
+import { RichText } from "@/components/ui/rich-text"
 import {
+  ActiveBadge,
   ConfirmationModal,
+  DataTable,
   SearchableSelect,
-  EmptyStateRow,
   TableToolbar,
-  DataTablePagination,
+  type DataTableColumn,
 } from "@/components/ui/shared"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import {
-  useQuestionsQuery,
-  useDeleteQuestionMutation,
-} from "./_hooks/useQuestion"
 import { useCategoriesQuery } from "../_category/_hooks/useCategory"
 import { useGradesQuery } from "../_grade/_hooks/useGrade"
 import { useGradeCategoriesQuery } from "../_grade/_hooks/useGradeCategory"
-import type { QuestionItem, DifficultyEnum } from "./_types/question.types"
-import { QuestionDialog } from "./components/QuestionDialog"
+import {
+  useDeleteQuestionMutation,
+  useQuestionsQuery,
+} from "./_hooks/useQuestion"
+import { DIFFICULTIES, QUESTION_TYPES } from "./_lib/labels"
 import { QuestionDetailDialog } from "./components/QuestionDetailDialog"
 import { QuestionImportDialog } from "./components/QuestionImportDialog"
-import { toast } from "sonner"
-import {
-  useReactTable,
-  getCoreRowModel,
-  flexRender,
-  createColumnHelper,
-} from "@tanstack/react-table"
-
-import { cleanText } from "@/lib/utils"
+import type { QuestionItem } from "./_types/question.types"
 
 export const Route = createFileRoute("/_domain/dashboard/_question/question")({
   beforeLoad: requirePermission("read:questions"),
   component: QuestionsPage,
 })
 
+// The text editor is big; this way the list doesn't wait for it.
+const QuestionDialog = lazy(() =>
+  import("./components/QuestionDialog").then((m) => ({
+    default: m.QuestionDialog,
+  }))
+)
+
+const PAGE_SIZE = 10
+const NO_FILTERS = { gradeId: "", categoryId: "", type: "", difficulty: "" }
+
+const toOption = (item: { id: string; name_en: string; name_kh: string }) => ({
+  value: item.id,
+  label: item.name_en,
+  description: item.name_kh || undefined,
+})
+
 function QuestionsPage() {
   const [page, setPage] = useState(1)
-  const [limit] = useState(10)
   const [search, setSearch] = useState("")
+  const [filters, setFilters] = useState(NO_FILTERS)
   const debouncedSearch = useDebouncedValue(search, 350)
+  const [dialog, setDialog] = useState<"edit" | "view" | "import" | null>(null)
+  const [active, setActive] = useState<QuestionItem | null>(null)
+  const [toDelete, setToDelete] = useState<QuestionItem | null>(null)
 
-  // Filter States
-  const [selectedGradeId, setSelectedGradeId] = useState<string>("all")
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all")
-  const [selectedType, setSelectedType] = useState<string>("all")
-  const [selectedDifficulty, setSelectedDifficulty] = useState<string>("all")
-
-  // Dialog triggers
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [activeQuestion, setActiveQuestion] = useState<QuestionItem | null>(
-    null
-  )
-
-  const [importDialogOpen, setImportDialogOpen] = useState(false)
-
-  const [detailDialogOpen, setDetailDialogOpen] = useState(false)
-  const [activeQuestionId, setActiveQuestionId] = useState<string | null>(null)
-  const [questionForDetail, setQuestionForDetail] =
-    useState<QuestionItem | null>(null)
-
-  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
-  const [questionToDelete, setQuestionToDelete] = useState<QuestionItem | null>(
-    null
-  )
-
-  const filterGrade = selectedGradeId === "all" ? undefined : selectedGradeId
-  const filterCategory =
-    selectedCategoryId === "all" ? undefined : selectedCategoryId
-  const filterType = selectedType === "all" ? undefined : selectedType
-  const filterDifficulty =
-    selectedDifficulty === "all" ? undefined : selectedDifficulty
-
-  // Fetch Questions
+  const { gradeId, categoryId, type, difficulty } = filters
   const { data, isLoading, isFetching, isError, refetch } = useQuestionsQuery(
     page,
-    limit,
+    PAGE_SIZE,
     debouncedSearch,
-    filterCategory,
-    filterGrade,
-    filterType,
-    filterDifficulty
+    categoryId || undefined,
+    gradeId || undefined,
+    type || undefined,
+    difficulty || undefined
   )
-
-  // Fetch grades and categories for filters
-  const { data: gradesResponse } = useGradesQuery(1, 100, "")
-  const { data: allCategoriesResponse } = useCategoriesQuery(1, 100, "", true)
-  const { data: gradeCategoriesResponse } = useGradeCategoriesQuery(
-    selectedGradeId,
-    selectedGradeId !== "all"
-  )
-
-  const grades = gradesResponse?.data || []
-  const allCategories = allCategoriesResponse?.data || []
-  const availableCategories =
-    selectedGradeId !== "all" &&
-    gradeCategoriesResponse?.data &&
-    gradeCategoriesResponse.data.length > 0
-      ? gradeCategoriesResponse.data
-      : allCategories
-
-  const gradeFilterOptions = [
-    { value: "all", label: "All Grades" },
-    ...grades.map((g) => ({
-      value: g.id,
-      label: g.name_en,
-      description: g.name_kh,
-    })),
-  ]
-
-  const categoryFilterOptions = [
-    { value: "all", label: "All Categories" },
-    ...availableCategories.map((c) => ({
-      value: c.id,
-      label: c.name_en,
-      description: c.name_kh,
-    })),
-  ]
-
-  const typeFilterOptions = [
-    { value: "all", label: "All Types" },
-    { value: "MCQ", label: "MCQ" },
-    { value: "MULTI_SELECT", label: "Multi-Select" },
-    { value: "TRUE_FALSE", label: "True / False" },
-    { value: "FILL_BLANK", label: "Fill Blank" },
-    { value: "MATCHING", label: "Matching" },
-    { value: "ORDER", label: "Reordering" },
-  ]
-
-  const difficultyFilterOptions = [
-    { value: "all", label: "All Difficulties" },
-    { value: "EASY", label: "Easy" },
-    { value: "MEDIUM", label: "Medium" },
-    { value: "HARD", label: "Hard" },
-  ]
-
+  const { data: grades } = useGradesQuery(1, 100, "")
+  const { data: allCategories } = useCategoriesQuery(1, 100, "", true)
+  const { data: gradeCategories } = useGradeCategoriesQuery(gradeId, !!gradeId)
+  const ofGrade = (gradeId && gradeCategories?.data) || []
+  const categories = ofGrade.length ? ofGrade : (allCategories?.data ?? [])
   const deleteMutation = useDeleteQuestionMutation()
 
-  const questions = data?.data || []
-  const totalElements = data?.total_elements || 0
-  const totalPages = data?.total_pages || 1
-
-  const handleAdd = () => {
-    setActiveQuestion(null)
-    setDialogOpen(true)
+  const activeFilterCount = Object.values(filters).filter(Boolean).length
+  const filter = (change: Partial<typeof NO_FILTERS>) => {
+    setFilters({ ...filters, ...change })
+    setPage(1)
   }
-
-  const handleEdit = (q: QuestionItem) => {
-    setActiveQuestion(q)
-    setDialogOpen(true)
+  const changeSearch = (value: string) => {
+    setSearch(value)
+    setPage(1)
   }
-
-  const handleViewDetail = (q: QuestionItem) => {
-    setQuestionForDetail(q)
-    setActiveQuestionId(q.id)
-    setDetailDialogOpen(true)
+  const openDialog = (
+    next: "edit" | "view" | "import",
+    question: QuestionItem | null = null
+  ) => {
+    setActive(question)
+    setDialog(next)
   }
+  const closeDialog = (open: boolean) => !open && setDialog(null)
 
-  const handleDeleteTrigger = (q: QuestionItem) => {
-    setQuestionToDelete(q)
-    setDeleteAlertOpen(true)
-  }
-
-  const handleDeleteConfirm = () => {
-    if (questionToDelete) {
-      deleteMutation.mutate(questionToDelete.id, {
-        onSuccess: () => {
-          setDeleteAlertOpen(false)
-          setQuestionToDelete(null)
-        },
-      })
-    }
-  }
-
-  const getDifficultyBadge = (diff: DifficultyEnum) => {
-    switch (diff) {
-      case "EASY":
-        return (
-          <Badge className="border-emerald-500/10 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400">
-            Easy
-          </Badge>
-        )
-      case "MEDIUM":
-        return (
-          <Badge className="border-amber-500/10 bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400">
-            Medium
-          </Badge>
-        )
-      case "HARD":
-        return (
-          <Badge className="border-rose-500/10 bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400">
-            Hard
-          </Badge>
-        )
-      default:
-        return <Badge variant="outline">{diff}</Badge>
-    }
-  }
-
-  // TanStack Table Column Definitions
-  const columnHelper = createColumnHelper<QuestionItem>()
-  const columns = [
-    columnHelper.accessor("question_text_en", {
-      header: "Question Text Preview",
-      cell: (info) => {
-        const q = info.row.original
-        return (
-          <div className="space-y-1">
-            <div className="max-w-[320px] truncate text-xs font-semibold text-foreground">
-              {cleanText(q.question_text_en)}
-            </div>
-            <div className="max-w-[320px] truncate text-xs text-muted-foreground">
-              {cleanText(q.question_text_kh)}
-            </div>
+  const columns: DataTableColumn<QuestionItem>[] = [
+    {
+      id: "question",
+      header: "Question",
+      cellClassName: "max-w-96",
+      cell: (q) => (
+        <>
+          <div className="line-clamp-2 font-medium">
+            <RichText inline text={q.question_text_en} />
           </div>
-        )
-      },
-    }),
-    columnHelper.accessor("grade", {
-      header: "Grade",
-      cell: (info) => {
-        const grade = info.getValue()
-        return grade ? (
-          <Badge variant="outline" className="border bg-muted/50">
-            {grade.name_en}
-          </Badge>
-        ) : (
-          <span className="text-muted-foreground/60">-</span>
-        )
-      },
-    }),
-    columnHelper.accessor("category", {
-      header: "Category",
-      cell: (info) => info.getValue()?.name_en || "-",
-    }),
-    columnHelper.accessor("question_type", {
-      header: "Type",
-      cell: (info) => (
-        <Badge variant="secondary" className="text-[10px] font-bold uppercase">
-          {info.getValue()}
-        </Badge>
+          <div className="line-clamp-1 text-xs font-normal text-muted-foreground">
+            <RichText inline text={q.question_text_kh} />
+          </div>
+        </>
       ),
-    }),
-    columnHelper.accessor("difficulty_level", {
+    },
+    { id: "grade", header: "Grade", cell: (q) => q.grade?.name_en ?? "—" },
+    {
+      id: "category",
+      header: "Category",
+      cell: (q) => q.category?.name_en ?? "—",
+    },
+    {
+      id: "type",
+      header: "Type",
+      cell: (q) => QUESTION_TYPES[q.question_type] ?? q.question_type,
+    },
+    {
+      id: "difficulty",
       header: "Difficulty",
-      cell: (info) => getDifficultyBadge(info.getValue()),
-    }),
-    columnHelper.accessor("xp_value", {
-      header: "XP Value",
-      cell: (info) => `${info.getValue()} XP`,
-    }),
-    columnHelper.accessor("is_active", {
+      cell: (q) => DIFFICULTIES[q.difficulty_level],
+    },
+    { id: "xp", header: "XP", align: "right", cell: (q) => q.xp_value },
+    {
+      id: "status",
       header: "Status",
-      cell: (info) =>
-        info.getValue() ? (
-          <Badge variant="success">Active</Badge>
-        ) : (
-          <Badge variant="destructive">Inactive</Badge>
-        ),
-    }),
-    columnHelper.display({
+      cell: (q) => <ActiveBadge active={q.is_active} />,
+    },
+    {
       id: "actions",
-      header: () => <div className="text-right">Actions</div>,
-      cell: (info) => {
-        const q = info.row.original
-        return (
-          <div className="flex justify-end gap-1">
-            <ActionButton
-              actionType="info"
-              tooltip="View Details"
-              onClick={() => handleViewDetail(q)}
-            />
-            <ActionButton
-              actionType="edit"
-              tooltip="Edit Question"
-              onClick={() => handleEdit(q)}
-            />
-            <ActionButton
-              actionType="delete"
-              tooltip="Delete Question"
-              onClick={() => handleDeleteTrigger(q)}
-            />
-          </div>
-        )
-      },
-    }),
+      header: "Actions",
+      cell: (q) => (
+        <div className="flex justify-end gap-1">
+          <ActionButton
+            actionType="info"
+            tooltip="View question"
+            onClick={() => openDialog("view", q)}
+          />
+          <ActionButton
+            actionType="edit"
+            tooltip="Edit question"
+            onClick={() => openDialog("edit", q)}
+          />
+          <ActionButton
+            actionType="delete"
+            tooltip="Delete question"
+            onClick={() => setToDelete(q)}
+          />
+        </div>
+      ),
+    },
   ]
 
-  // Setup table instance
-  const table = useReactTable({
-    data: questions,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-  })
-
   return (
-    <div className="animate-fade-in text-foreground">
-      {/* Page Header */}
+    <>
       <PageHeader
         title="Questions"
-        description="Manage the study question repository database, formats validation, difficulty levels, and categories."
+        description="The question bank that quiz packages, exams and battles draw from."
       >
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => setImportDialogOpen(true)}>
-            <UploadCloud className="mr-1.5 size-4" /> Import Questions
-          </Button>
-          <Button onClick={handleAdd}>
-            <Plus className="mr-1.5 size-4" /> Add Question
-          </Button>
-        </div>
+        <Button variant="secondary" onClick={() => openDialog("import")}>
+          <Upload /> Import
+        </Button>
+        <Button onClick={() => openDialog("edit")}>
+          <Plus /> Add question
+        </Button>
       </PageHeader>
 
-      {/* Main Content Card */}
-      <Card className="py-0">
-        {/* Toolbar Filters */}
+      <Card>
         <TableToolbar
-          searchPlaceholder="Search questions by text..."
+          searchPlaceholder="Search questions"
           searchValue={search}
-          onSearchChange={(val) => {
-            setSearch(val)
-            setPage(1)
-          }}
-          onRefresh={() => {
-            refetch().then(() => {
-              toast.success("Questions database refreshed")
-            })
-          }}
-          isRefreshing={isFetching}
+          onSearchChange={changeSearch}
           filters={
             <>
-              {/* Grade Filter */}
               <SearchableSelect
-                options={gradeFilterOptions}
-                value={selectedGradeId}
-                onChange={(val) => {
-                  setSelectedGradeId(val || "all")
-                  setSelectedCategoryId("all")
-                  setPage(1)
-                }}
+                options={(grades?.data ?? []).map(toOption)}
+                value={gradeId}
+                onChange={(id) => filter({ gradeId: id, categoryId: "" })}
+                placeholder="All grades"
+                searchPlaceholder="Search grades"
+                triggerClassName="w-40"
+              />
+              <SearchableSelect
+                options={categories.map(toOption)}
+                value={categoryId}
+                onChange={(id) => filter({ categoryId: id })}
                 sortable="asc"
-                placeholder="All Grades"
-                searchPlaceholder="Search grade..."
-                triggerClassName="w-[140px]"
+                placeholder="All categories"
+                searchPlaceholder="Search categories"
+                triggerClassName="w-44"
               />
-
-              {/* Category Filter */}
               <SearchableSelect
-                options={categoryFilterOptions}
-                value={selectedCategoryId}
-                onChange={(val) => {
-                  setSelectedCategoryId(val || "all")
-                  setPage(1)
-                }}
-                sortable="asc"
-                placeholder="All Categories"
-                searchPlaceholder="Search category..."
-                triggerClassName="w-[160px]"
+                options={Object.entries(QUESTION_TYPES).map(
+                  ([value, label]) => ({ value, label })
+                )}
+                value={type}
+                onChange={(value) => filter({ type: value })}
+                placeholder="All types"
+                searchPlaceholder="Search types"
+                triggerClassName="w-40"
               />
-
-              {/* Type Filter */}
               <SearchableSelect
-                options={typeFilterOptions}
-                value={selectedType}
-                onChange={(val) => {
-                  setSelectedType(val || "all")
-                  setPage(1)
-                }}
-                placeholder="All Types"
-                searchPlaceholder="Search type..."
-                triggerClassName="w-[140px]"
-              />
-
-              {/* Difficulty Filter */}
-              <SearchableSelect
-                options={difficultyFilterOptions}
-                value={selectedDifficulty}
-                onChange={(val) => {
-                  setSelectedDifficulty(val || "all")
-                  setPage(1)
-                }}
-                placeholder="All Difficulties"
-                searchPlaceholder="Search difficulty..."
-                triggerClassName="w-[130px]"
+                options={Object.entries(DIFFICULTIES).map(([value, label]) => ({
+                  value,
+                  label,
+                }))}
+                value={difficulty}
+                onChange={(value) => filter({ difficulty: value })}
+                placeholder="All difficulties"
+                searchPlaceholder="Search difficulties"
+                triggerClassName="w-40"
               />
             </>
           }
+          activeFilterCount={activeFilterCount}
+          onResetFilters={() => filter(NO_FILTERS)}
+          onRefresh={() =>
+            refetch().then(() => toast.success("Questions refreshed"))
+          }
+          isRefreshing={isFetching}
         />
-
-        <CardContent className="p-0">
-          <div className="relative w-full overflow-x-auto">
-            <Table>
-              <TableHeader>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow
-                    key={headerGroup.id}
-                    className="hover:bg-transparent"
-                  >
-                    {headerGroup.headers.map((header) => (
-                      <TableHead
-                        key={header.id}
-                        className={
-                          header.id === "actions"
-                            ? "w-[120px] text-right"
-                            : undefined
-                        }
-                      >
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableHeader>
-
-              <TableBody>
-                {isLoading ? (
-                  // Loading Skeletons
-                  Array.from({ length: 5 }).map((_, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell className="pl-6">
-                        <div className="space-y-1.5">
-                          <Skeleton className="h-4 w-64" />
-                          <Skeleton className="h-3.5 w-48" />
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-20" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-16" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-5 w-14 rounded-full" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-5 w-14 rounded-full" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-8" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-5 w-14 rounded-full" />
-                      </TableCell>
-                      <TableCell className="pr-6">
-                        <div className="flex justify-end gap-2">
-                          <Skeleton className="size-8 rounded-md" />
-                          <Skeleton className="size-8 rounded-md" />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : isError ? (
-                  <EmptyStateRow
-                    colSpan={8}
-                    variant="error"
-                    onAction={() => refetch()}
-                  />
-                ) : questions.length === 0 ? (
-                  debouncedSearch ? (
-                    <EmptyStateRow
-                      colSpan={8}
-                      variant="search"
-                      searchQuery={debouncedSearch}
-                      onClear={() => {
-                        setSearch("")
-                        setPage(1)
-                      }}
-                    />
-                  ) : selectedGradeId !== "all" ||
-                    selectedCategoryId !== "all" ||
-                    selectedType !== "all" ||
-                    selectedDifficulty !== "all" ? (
-                    <EmptyStateRow
-                      colSpan={8}
-                      variant="filter"
-                      title="No questions match active filters"
-                      description="No questions were found with the selected filter criteria. Try adjusting or clearing your filters."
-                      onClear={() => {
-                        setSelectedGradeId("all")
-                        setSelectedCategoryId("all")
-                        setSelectedType("all")
-                        setSelectedDifficulty("all")
-                        setPage(1)
-                      }}
-                    />
-                  ) : (
-                    <EmptyStateRow
-                      colSpan={8}
-                      variant="empty"
-                      title="No questions found"
-                      description="Get started by creating a question or importing questions in bulk."
-                      actionLabel="Create Question"
-                      actionIcon={Plus}
-                      onAction={() => {
-                        setActiveQuestion(null)
-                        setDialogOpen(true)
-                      }}
-                    />
-                  )
-                ) : (
-                  // Data List rendered via TanStack Table
-                  table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id}>
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell
-                          key={cell.id}
-                          className={
-                            cell.column.id === "actions"
-                              ? "text-right"
-                              : undefined
-                          }
-                        >
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Pagination Footer */}
-          {!isLoading && !isError && questions.length > 0 && (
-            <DataTablePagination
-              currentPage={page}
-              totalPages={totalPages}
-              totalElements={totalElements}
-              pageSize={limit}
-              onPageChange={setPage}
-              itemLabel="questions"
-            />
-          )}
-        </CardContent>
+        <DataTable
+          columns={columns}
+          rows={data?.data ?? []}
+          getRowId={(q) => q.id}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => refetch()}
+          searchQuery={debouncedSearch || undefined}
+          onClearSearch={() => changeSearch("")}
+          isFiltered={activeFilterCount > 0}
+          onResetFilters={() => filter(NO_FILTERS)}
+          empty={{
+            title: "No questions yet",
+            description: "Add one, or import many at once from a file.",
+            actionLabel: "Add question",
+            onAction: () => openDialog("edit"),
+          }}
+          pagination={{
+            page,
+            totalPages: data?.total_pages ?? 1,
+            totalElements: data?.total_elements ?? 0,
+            pageSize: PAGE_SIZE,
+            onPageChange: setPage,
+            itemLabel: "questions",
+          }}
+        />
       </Card>
 
-      {/* Question Form Dialog Modal */}
-      <QuestionDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        question={activeQuestion}
-      />
-
-      {/* Question Import Dialog Modal */}
-      <QuestionImportDialog
-        open={importDialogOpen}
-        onOpenChange={setImportDialogOpen}
-      />
-
-      {/* Question Detail View Dialog Modal */}
+      <Suspense fallback={null}>
+        <QuestionDialog
+          open={dialog === "edit"}
+          onOpenChange={closeDialog}
+          question={active}
+        />
+      </Suspense>
       <QuestionDetailDialog
-        open={detailDialogOpen}
-        onOpenChange={setDetailDialogOpen}
-        questionId={activeQuestionId}
-        question={questionForDetail}
+        open={dialog === "view"}
+        onOpenChange={closeDialog}
+        question={active}
+      />
+      <QuestionImportDialog
+        open={dialog === "import"}
+        onOpenChange={closeDialog}
       />
 
-      {/* Question Delete Confirmation Dialog (using reusable DeleteModal) */}
       <ConfirmationModal
         variant="destructive"
         title="Delete this question?"
-        open={deleteAlertOpen}
-        onOpenChange={setDeleteAlertOpen}
+        open={!!toDelete}
+        onOpenChange={(open) => !open && setToDelete(null)}
         description={
           <>
-            This will permanently delete the question{" "}
-            <span className="font-semibold text-foreground">
-              "{questionToDelete?.question_text_en}"
+            <span className="line-clamp-3 font-medium text-foreground">
+              <RichText inline text={toDelete?.question_text_en} />
             </span>
-            . This action cannot be undone.
+            It will be deleted for good.
           </>
         }
-        onConfirm={handleDeleteConfirm}
+        onConfirm={() =>
+          toDelete &&
+          deleteMutation.mutate(toDelete.id, {
+            onSuccess: () => setToDelete(null),
+          })
+        }
         isPending={deleteMutation.isPending}
-        confirmText="Delete Question"
+        confirmText="Delete question"
       />
-    </div>
+    </>
   )
 }

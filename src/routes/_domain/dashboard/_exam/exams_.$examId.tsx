@@ -18,6 +18,7 @@ import {
 import { PageHeader } from "@/components/ui/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { RichText } from "@/components/ui/rich-text"
 import {
   ConfirmationModal,
   DataTable,
@@ -319,7 +320,10 @@ function OverviewTab({ examId }: { examId: string }) {
                     </span>
                     <div className="min-w-0 space-y-1.5">
                       <p className="line-clamp-2">
-                        {q.question_text_en ?? "Question removed"}
+                        <RichText
+                          inline
+                          text={q.question_text_en ?? "Question removed"}
+                        />
                       </p>
                       <div
                         className="h-2 w-full rounded-full bg-secondary"

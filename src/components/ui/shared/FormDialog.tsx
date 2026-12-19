@@ -123,8 +123,12 @@ export function FormDialog({
             )}
           </DialogHeader>
           <DialogBody>
-            {/* Locks every field while saving. */}
-            <fieldset disabled={isPending} className="min-w-0 space-y-5">
+            {/* Locks every field while saving; `inert` is for rich text. */}
+            <fieldset
+              disabled={isPending}
+              inert={isPending}
+              className="min-w-0 space-y-5"
+            >
               {error && (
                 <div ref={errorRef}>
                   <Alert variant="destructive">{error}</Alert>
