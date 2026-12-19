@@ -3,11 +3,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://damra-api.onrender.com/api/:path*"
+      "destination": "https://api.damra.org/api/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://damra-api.onrender.com/uploads/:path*"
+      "destination": "https://api.damra.org/uploads/:path*"
     },
     {
       "source": "/(.*)",
