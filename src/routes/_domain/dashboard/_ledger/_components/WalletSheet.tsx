@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Separator } from "@/components/ui/separator"
 import { formatDateTime } from "@/lib/datetime"
-import { useResetOnOpen } from "@/hooks/use-on-change"
+import { useLastValue, useResetOnOpen } from "@/hooks/use-on-change"
 import {
   useAdjustWalletMutation,
   useUserWalletQuery,
@@ -62,7 +62,10 @@ function Stat({
 /** One user's wallet: balance vs ledger, totals by type, recent movements, manual adjustment. */
 export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
   const open = !!userId
-  const { data, isLoading, isError, refetch } = useUserWalletQuery(userId)
+  const { data, isLoading, isError, refetch } = useUserWalletQuery(
+    useLastValue(userId),
+    open
+  )
   const w = data?.data
   const adjust = useAdjustWalletMutation()
 

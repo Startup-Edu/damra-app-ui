@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import { renderHook } from "@testing-library/react"
 import { useState } from "react"
-import { useOnChange, useResetOnOpen } from "./use-on-change"
+import { useLastValue, useOnChange, useResetOnOpen } from "./use-on-change"
 
 describe("useOnChange", () => {
   it("runs on mount and again only when a dep changes", () => {
@@ -56,5 +56,20 @@ describe("useResetOnOpen", () => {
     rerender({ open: false, item: b })
     rerender({ open: true, item: b })
     expect(reset).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe("useLastValue", () => {
+  it("keeps the last record while its sheet closes, then shows the next one", () => {
+    const { result, rerender } = renderHook(({ id }) => useLastValue(id), {
+      initialProps: { id: null as string | null },
+    })
+    expect(result.current).toBeNull()
+    rerender({ id: "a" })
+    expect(result.current).toBe("a")
+    rerender({ id: null })
+    expect(result.current).toBe("a")
+    rerender({ id: "b" })
+    expect(result.current).toBe("b")
   })
 })

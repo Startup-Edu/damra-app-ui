@@ -68,11 +68,11 @@ export function useAuditLogsQuery(p: AuditLogListParams) {
   })
 }
 
-export function useAuditLogQuery(id: string | null) {
+export function useAuditLogQuery(id: string | null, enabled = true) {
   return useQuery({
     queryKey: [...KEY, id],
     queryFn: () => auditLogService.get(id!),
-    enabled: !!id,
+    enabled: enabled && !!id,
     staleTime: Infinity,
   })
 }

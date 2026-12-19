@@ -16,6 +16,7 @@ import {
   StatGrid,
 } from "@/components/ui/shared"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useLastValue } from "@/hooks/use-on-change"
 import { formatDateTime, formatDuration } from "@/lib/datetime"
 import { cn } from "@/lib/utils"
 import { useExamResultDetailQuery } from "../_hooks/useExams"
@@ -43,14 +44,16 @@ const VERDICTS = {
 
 /** One attempt, question by question, with the correct answer beside the given one. */
 export function ResultDetailSheet({ examId, registrationId, onClose }: Props) {
+  const open = !!registrationId
   const { data, isLoading, isError } = useExamResultDetailQuery(
     examId,
-    registrationId
+    useLastValue(registrationId),
+    open
   )
   const r = data?.data
 
   return (
-    <Sheet open={!!registrationId} onOpenChange={(o) => !o && onClose()}>
+    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>{r?.user.name ?? "Attempt"}</SheetTitle>

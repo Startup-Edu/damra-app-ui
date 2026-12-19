@@ -44,3 +44,15 @@ export function useResetOnOpen(
     if (open) reset()
   })
 }
+
+/**
+ * The value, or the last one it had while it is null. For a sheet or dialog that
+ * is open while it has a record: its content stays until it has slid away.
+ */
+export function useLastValue<T>(value: T | null): T | null {
+  const [last, setLast] = useState(value)
+  useOnChange([value], () => {
+    if (value !== null) setLast(value)
+  })
+  return value ?? last
+}

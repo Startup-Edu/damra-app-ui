@@ -81,11 +81,11 @@ export function useReconciliationQuery(
   })
 }
 
-export function useUserWalletQuery(userId: string | null) {
+export function useUserWalletQuery(userId: string | null, enabled = true) {
   return useQuery({
     queryKey: [...KEY, "user", userId],
     queryFn: () => ledgerService.userWallet(userId!),
-    enabled: !!userId,
+    enabled: enabled && !!userId,
   })
 }
 

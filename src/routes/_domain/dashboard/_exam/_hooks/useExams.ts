@@ -71,12 +71,13 @@ export function useExamResultsQuery(
 
 export function useExamResultDetailQuery(
   id: string,
-  registrationId: string | null
+  registrationId: string | null,
+  enabled = true
 ) {
   return useQuery({
     queryKey: [...KEY, id, "result", registrationId],
     queryFn: () => examService.resultDetail(id, registrationId!),
-    enabled: !!registrationId,
+    enabled: enabled && !!registrationId,
   })
 }
 
