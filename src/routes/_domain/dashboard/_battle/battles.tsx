@@ -1,19 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
-import { AlarmClock, Ban, Coins, Eye, Swords } from "lucide-react"
+import { AlarmClock, Ban, Coins, Eye, Swords, X } from "lucide-react"
 import { requirePermission } from "@/lib/route-guards"
 import { can } from "@/lib/permissions"
 import { formatDateTime } from "@/lib/datetime"
 import { useAuthStore } from "@/store/useAuthStore"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { PageHeader } from "@/components/ui/page-header"
-import { Skeleton } from "@/components/ui/skeleton"
 import {
   DataTable,
   DateRangeFilter,
   SearchableSelect,
+  StatCard,
+  StatGrid,
   TableToolbar,
   type DataTableColumn,
   type DateRangeValue,
@@ -46,35 +47,6 @@ const STATUS_OPTIONS = (Object.keys(BATTLE_STATUS_LABEL) as BattleStatus[]).map(
 const MODE_OPTIONS = (Object.keys(BATTLE_MODE_LABEL) as BattleMode[]).map(
   (m) => ({ value: m, label: BATTLE_MODE_LABEL[m] })
 )
-
-function Tile({
-  icon: Icon,
-  label,
-  value,
-  hint,
-}: {
-  icon: typeof Swords
-  label: string
-  value: string
-  hint?: React.ReactNode
-}) {
-  return (
-    <Card className="py-4">
-      <CardContent className="flex items-start gap-3 px-4">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-          <Icon className="size-4" aria-hidden />
-        </div>
-        <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{label}</p>
-          <p className="text-xl font-semibold tabular-nums">{value}</p>
-          {hint && (
-            <div className="text-[11px] text-muted-foreground">{hint}</div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
 
 function BattlesPage() {
   const user = useAuthStore((s) => s.user)
@@ -112,6 +84,21 @@ function BattlesPage() {
     navigate({ search: { stale: on || undefined }, replace: true })
   }
 
+  const activeFilterCount = [stale || status, mode, range?.from].filter(
+    Boolean
+  ).length
+  const resetFilters = () => {
+    setStatus("")
+    setMode("")
+    setRange(undefined)
+    if (stale) setStale(false)
+    else setPage(1)
+  }
+  const changeSearch = (value: string) => {
+    setSearch(value)
+    setPage(1)
+  }
+
   const columns = useMemo<DataTableColumn<BattleListItem>[]>(
     () => [
       {
@@ -122,11 +109,11 @@ function BattlesPage() {
             <Link
               to="/dashboard/battles/$battleId"
               params={{ battleId: b.id }}
-              className="font-mono text-xs font-semibold hover:underline"
+              className="font-mono font-medium hover:underline"
             >
               {b.room_code}
             </Link>
-            <div className="truncate text-[10px] text-muted-foreground">
+            <div className="truncate text-xs text-muted-foreground">
               {BATTLE_MODE_LABEL[b.mode]}
               {b.battle_name ? ` · ${b.battle_name}` : ""}
             </div>
@@ -137,9 +124,9 @@ function BattlesPage() {
         id: "host",
         header: "Host",
         cell: (b) => (
-          <div className="min-w-0 text-xs">
+          <div className="min-w-0">
             <div className="truncate">{b.host.name ?? "—"}</div>
-            <div className="truncate text-[10px] text-muted-foreground">
+            <div className="truncate text-xs text-muted-foreground">
               {b.host.email}
             </div>
           </div>
@@ -148,8 +135,9 @@ function BattlesPage() {
       {
         id: "players",
         header: "Players",
+        align: "right",
         cell: (b) => (
-          <span className="text-xs tabular-nums">
+          <span className="tabular-nums">
             {b.participant_count}/{b.max_participants}
           </span>
         ),
@@ -157,16 +145,17 @@ function BattlesPage() {
       {
         id: "stake",
         header: "Stake",
+        align: "right",
         cell: (b) =>
           b.entry_coins > 0 ? (
-            <span className="text-xs tabular-nums">
+            <span className="tabular-nums">
               {b.entry_coins}{" "}
               <span className="text-muted-foreground">
                 ({b.coins_wagered} pooled)
               </span>
             </span>
           ) : (
-            <span className="text-xs text-muted-foreground">Free</span>
+            <span className="text-muted-foreground">Free</span>
           ),
       },
       {
@@ -176,7 +165,7 @@ function BattlesPage() {
           <div className="flex flex-col items-start gap-0.5">
             <BattleStatusBadge status={b.status} />
             {b.status === "COMPLETED" && b.winner && (
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 Won by {b.winner.name}
               </span>
             )}
@@ -187,44 +176,39 @@ function BattlesPage() {
         id: "activity",
         header: "Last activity",
         cell: (b) => (
-          <span className="text-xs tabular-nums">
-            {formatDateTime(b.updated_at)}
-          </span>
+          <span className="tabular-nums">{formatDateTime(b.updated_at)}</span>
         ),
       },
       {
         id: "actions",
-        header: <span className="sr-only">Actions</span>,
-        headClassName: "text-right",
-        cellClassName: "text-right",
+        header: "Actions",
         cell: (b) => (
           <div className="flex justify-end gap-1">
             <Button
               asChild
               variant="ghost"
-              size="icon"
-              className="size-8"
+              size="icon-sm"
+              aria-label={`Open battle ${b.room_code}`}
               title="Open battle"
             >
               <Link
                 to="/dashboard/battles/$battleId"
                 params={{ battleId: b.id }}
-                aria-label={`Open battle ${b.room_code}`}
               >
-                <Eye className="size-4" />
+                <Eye />
               </Link>
             </Button>
             {canCancel &&
               (b.status === "WAITING" || b.status === "IN_PROGRESS") && (
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="size-8 text-destructive"
-                  title="Cancel & refund"
+                  size="icon-sm"
+                  className="text-destructive hover:bg-destructive-soft"
+                  aria-label={`Cancel battle ${b.room_code}`}
+                  title="Cancel and refund"
                   onClick={() => setToCancel(b)}
                 >
-                  <Ban className="size-4" />
-                  <span className="sr-only">Cancel battle {b.room_code}</span>
+                  <Ban />
                 </Button>
               )}
           </div>
@@ -234,120 +218,118 @@ function BattlesPage() {
     [canCancel]
   )
 
+  const statsLoading = stats.isLoading || !s
+
   return (
-    <div className="animate-fade-in space-y-5">
+    <>
       <PageHeader
         title="Battles"
         description="Player-vs-player rooms from the mobile app. Cancel stuck rooms to refund their entry fees."
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.isLoading || !s ? (
-          Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-21" />
-          ))
-        ) : (
-          <>
-            <Tile
-              icon={Swords}
-              label="Battles (30 days)"
-              value={String(s.total)}
-              hint={`${s.by_status.completed} completed`}
-            />
-            <Tile
-              icon={Ban}
-              label="Abandonment"
-              value={
-                s.abandonment_rate === null ? "—" : `${s.abandonment_rate}%`
-              }
-              hint={`${s.by_status.cancelled} cancelled`}
-            />
-            <Tile
-              icon={Coins}
-              label="Coins wagered"
-              value={s.coins_wagered.toLocaleString()}
-              hint={`avg ${s.average_participants ?? "—"} players`}
-            />
-            <Tile
-              icon={AlarmClock}
-              label={`Stuck > ${STALE_MINUTES} min`}
-              value={String(s.stale_rooms)}
-              hint={
-                s.stale_rooms > 0 ? (
-                  <button
-                    type="button"
-                    className="underline"
-                    onClick={() => setStale(true)}
-                  >
-                    Show stuck rooms
-                  </button>
-                ) : (
-                  "None"
-                )
-              }
-            />
-          </>
-        )}
-      </div>
-
-      <Card className="py-0">
-        <TableToolbar
-          searchPlaceholder="Search room code or name…"
-          searchValue={search}
-          onSearchChange={(v) => {
-            setSearch(v)
-            setPage(1)
-          }}
-          filters={
-            <>
-              {stale ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="h-9"
-                  onClick={() => setStale(false)}
+      <div className="space-y-5">
+        <StatGrid>
+          <StatCard
+            icon={Swords}
+            label="Battles (30 days)"
+            value={s ? String(s.total) : ""}
+            hint={s ? `${s.by_status.completed} completed` : undefined}
+            loading={statsLoading}
+          />
+          <StatCard
+            icon={Ban}
+            label="Abandonment"
+            value={
+              s
+                ? s.abandonment_rate === null
+                  ? "—"
+                  : `${s.abandonment_rate}%`
+                : ""
+            }
+            hint={s ? `${s.by_status.cancelled} cancelled` : undefined}
+            loading={statsLoading}
+          />
+          <StatCard
+            icon={Coins}
+            label="Coins wagered"
+            value={s ? s.coins_wagered.toLocaleString() : ""}
+            hint={
+              s ? `avg ${s.average_participants ?? "—"} players` : undefined
+            }
+            loading={statsLoading}
+          />
+          <StatCard
+            icon={AlarmClock}
+            label={`Stuck > ${STALE_MINUTES} min`}
+            value={s ? String(s.stale_rooms) : ""}
+            loading={statsLoading}
+            hint={
+              s && s.stale_rooms > 0 ? (
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => setStale(true)}
                 >
-                  Stuck rooms only ✕
-                </Button>
+                  Show stuck rooms
+                </button>
               ) : (
+                "None"
+              )
+            }
+          />
+        </StatGrid>
+
+        <Card>
+          <TableToolbar
+            searchPlaceholder="Search room code or name"
+            searchValue={search}
+            onSearchChange={changeSearch}
+            filters={
+              <>
+                {stale ? (
+                  <Button variant="secondary" onClick={() => setStale(false)}>
+                    Stuck rooms only <X />
+                  </Button>
+                ) : (
+                  <SearchableSelect
+                    options={STATUS_OPTIONS}
+                    value={status}
+                    onChange={(v) => {
+                      setStatus(v)
+                      setPage(1)
+                    }}
+                    placeholder="Any status"
+                    triggerClassName="w-40"
+                  />
+                )}
                 <SearchableSelect
-                  options={STATUS_OPTIONS}
-                  value={status}
+                  options={MODE_OPTIONS}
+                  value={mode}
                   onChange={(v) => {
-                    setStatus(v)
+                    setMode(v)
                     setPage(1)
                   }}
-                  placeholder="Any status"
-                  triggerClassName="w-[150px]"
+                  placeholder="Any mode"
+                  triggerClassName="w-36"
                 />
-              )}
-              <SearchableSelect
-                options={MODE_OPTIONS}
-                value={mode}
-                onChange={(v) => {
-                  setMode(v)
-                  setPage(1)
-                }}
-                placeholder="Any mode"
-                triggerClassName="w-[130px]"
-              />
-              <DateRangeFilter
-                value={range}
-                onChange={(v) => {
-                  setRange(v)
-                  setPage(1)
-                }}
-              />
-            </>
-          }
-          onRefresh={() =>
-            Promise.all([refetch(), stats.refetch()]).then(() =>
-              toast.success("Battles refreshed")
-            )
-          }
-          isRefreshing={isFetching}
-        />
-        <CardContent className="p-0">
+                <DateRangeFilter
+                  value={range}
+                  onChange={(v) => {
+                    setRange(v)
+                    setPage(1)
+                  }}
+                />
+              </>
+            }
+            activeFilterCount={activeFilterCount}
+            onResetFilters={resetFilters}
+            onRefresh={() =>
+              Promise.all([refetch(), stats.refetch()]).then(() =>
+                toast.success("Battles refreshed")
+              )
+            }
+            isRefreshing={isFetching}
+          />
           <DataTable
             columns={columns}
             rows={data?.data ?? []}
@@ -356,12 +338,14 @@ function BattlesPage() {
             isError={isError}
             onRetry={() => refetch()}
             searchQuery={debounced || undefined}
-            onClearSearch={() => setSearch("")}
+            onClearSearch={() => changeSearch("")}
+            isFiltered={activeFilterCount > 0}
+            onResetFilters={resetFilters}
             empty={{
-              title: stale ? "No stuck rooms" : "No battles match",
+              title: stale ? "No stuck rooms" : "No battles yet",
               description: stale
                 ? "Every waiting or running room has had activity in the last 30 minutes."
-                : "Try other filters.",
+                : "Player rooms from the mobile app appear here.",
             }}
             pagination={{
               page,
@@ -372,8 +356,8 @@ function BattlesPage() {
               itemLabel: "battles",
             }}
           />
-        </CardContent>
-      </Card>
+        </Card>
+      </div>
 
       <CancelBattleDialog
         battle={
@@ -388,6 +372,6 @@ function BattlesPage() {
         }
         onOpenChange={(o) => !o && setToCancel(null)}
       />
-    </div>
+    </>
   )
 }
