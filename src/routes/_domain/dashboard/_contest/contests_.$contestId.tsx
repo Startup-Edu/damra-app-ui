@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useMemo, useState } from "react"
 import {
-  ArrowLeft,
   Ban,
   CalendarCheck,
   Download,
+  MoreHorizontal,
   Pencil,
   Trash2,
   Trophy,
@@ -17,13 +17,25 @@ import { useAuthStore } from "@/store/useAuthStore"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { PageHeader } from "@/components/ui/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   ConfirmationModal,
   DataTable,
+  StatCard,
+  StatGrid,
+  StatusBadge,
   TableToolbar,
   type DataTableColumn,
+  type StatusMap,
 } from "@/components/ui/shared"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import {
@@ -38,9 +50,15 @@ import { CancelContestDialog } from "./_components/CancelContestDialog"
 import { ContestStatusBadge } from "./_components/ContestStatusBadge"
 import type { ContestItem, ContestPlayer } from "./_types/contest.types"
 
+type Tab = "leaderboard" | "players"
+
 export const Route = createFileRoute(
   "/_domain/dashboard/_contest/contests_/$contestId"
 )({
+  validateSearch: (s: Record<string, unknown>): { tab?: Tab } => ({
+    tab:
+      s.tab === "players" || s.tab === "leaderboard" ? s.tab : undefined,
+  }),
   beforeLoad: requirePermission("read:contests"),
   component: ContestDetailPage,
 })
@@ -77,28 +95,16 @@ const CONFIRM_COPY: Record<
   },
 }
 
-function Tile({
-  label,
-  value,
-  hint,
-}: {
-  label: string
-  value: string
-  hint?: string
-}) {
-  return (
-    <Card className="py-4">
-      <CardContent className="space-y-0.5 px-4">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-xl font-semibold tabular-nums">{value}</p>
-        {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
-      </CardContent>
-    </Card>
-  )
+const PLAYER_STATUS: StatusMap<ContestPlayer["status"]> = {
+  JOINED: { label: "Joined", variant: "neutral" },
+  IN_PROGRESS: { label: "Playing", variant: "warning" },
+  COMPLETED: { label: "Finished", variant: "success" },
 }
 
 function ContestDetailPage() {
   const { contestId } = Route.useParams()
+  const tab = Route.useSearch().tab ?? "leaderboard"
+  const navigate = Route.useNavigate()
   const user = useAuthStore((s) => s.user)
   const { data, isLoading, isError } = useContestQuery(contestId)
   const c = data?.data
@@ -107,9 +113,15 @@ function ContestDetailPage() {
   const [confirm, setConfirm] = useState<Confirm>(null)
   const action = useContestActionMutation()
   const exportCsv = useExportContestMutation()
-  const navigate = Route.useNavigate()
 
-  if (isLoading) return <Skeleton className="h-64 w-full" />
+  if (isLoading) {
+    return (
+      <div aria-busy className="space-y-5">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    )
+  }
   if (isError || !c) {
     return (
       <Alert variant="destructive">
@@ -125,189 +137,199 @@ function ContestDetailPage() {
   }
 
   const canUpdate = can(user, "update:contests")
+  const canDelete = can(user, "delete:contests")
+  const canSettle = can(user, "settle:contests")
   const editable =
     canUpdate &&
     (c.status === "DRAFT" ||
       (c.status === "SCHEDULED" && c.participant_count === 0))
+  const canUnschedule =
+    canUpdate && c.status === "SCHEDULED" && c.participant_count === 0
+  const canCancel = canUpdate && !["SETTLED", "CANCELLED"].includes(c.status)
+  const deletable =
+    canDelete &&
+    c.participant_count === 0 &&
+    ["DRAFT", "SCHEDULED", "CANCELLED"].includes(c.status)
   const live = c.status === "LIVE"
 
   return (
-    <div className="animate-fade-in space-y-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0 space-y-1.5">
-          <Link
-            to="/dashboard/contests"
-            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="size-3.5" /> Contests
-          </Link>
-          <h1 className="truncate text-xl font-bold tracking-tight">
-            {c.title}
-          </h1>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+    <>
+      <PageHeader
+        back={{ to: "/dashboard/contests", label: "Contests" }}
+        title={c.title}
+        meta={
+          <>
             <ContestStatusBadge status={c.status} />
             <span>
-              {formatDateTime(c.start_date)} → {formatDateTime(c.end_date)}
+              {formatDateTime(c.start_date)} to {formatDateTime(c.end_date)}
             </span>
-            <span>· {c.questions_count} questions</span>
-            <span>· {c.time_limit_minutes} min per attempt</span>
-            <span>· {c.school ? c.school.name_en : "All schools"}</span>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {editable && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setEditOpen(true)}
-            >
-              <Pencil className="mr-1.5 size-3.5" /> Edit
-            </Button>
-          )}
-          {canUpdate && c.status === "DRAFT" && (
-            <Button size="sm" onClick={() => setConfirm("schedule")}>
-              <CalendarCheck className="mr-1.5 size-3.5" /> Schedule
-            </Button>
-          )}
-          {canUpdate &&
-            c.status === "SCHEDULED" &&
-            c.participant_count === 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setConfirm("unschedule")}
-              >
-                <Undo2 className="mr-1.5 size-3.5" /> Back to draft
-              </Button>
-            )}
-          {can(user, "settle:contests") && c.status === "ENDED" && (
-            <Button size="sm" onClick={() => setConfirm("settle")}>
-              <Trophy className="mr-1.5 size-3.5" /> Settle & pay prizes
-            </Button>
-          )}
-          {canUpdate && !["SETTLED", "CANCELLED"].includes(c.status) && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-destructive"
-              onClick={() => setCancelOpen(true)}
-            >
-              <Ban className="mr-1.5 size-3.5" /> Cancel
-            </Button>
-          )}
-          {can(user, "delete:contests") &&
-            c.participant_count === 0 &&
-            ["DRAFT", "SCHEDULED", "CANCELLED"].includes(c.status) && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-destructive"
-                onClick={() => setConfirm("delete")}
-              >
-                <Trash2 className="mr-1.5 size-3.5" /> Delete
-              </Button>
-            )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => exportCsv.mutate(c.id)}
-            disabled={exportCsv.isPending || c.completed_count === 0}
-          >
-            <Download className="mr-1.5 size-3.5" /> Export CSV
+            <span>{c.questions_count} questions</span>
+            <span>{c.time_limit_minutes} min per attempt</span>
+            <span>{c.school ? c.school.name_en : "All schools"}</span>
+          </>
+        }
+      >
+        {editable && (
+          <Button variant="secondary" onClick={() => setEditOpen(true)}>
+            <Pencil /> Edit
           </Button>
+        )}
+        {canUpdate && c.status === "DRAFT" && (
+          <Button onClick={() => setConfirm("schedule")}>
+            <CalendarCheck /> Schedule
+          </Button>
+        )}
+        {canSettle && c.status === "ENDED" && (
+          <Button onClick={() => setConfirm("settle")}>
+            <Trophy /> Settle & pay prizes
+          </Button>
+        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="secondary"
+              size="icon"
+              aria-label="More actions"
+            >
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {canUnschedule && (
+              <DropdownMenuItem onSelect={() => setConfirm("unschedule")}>
+                <Undo2 /> Back to draft
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem
+              disabled={exportCsv.isPending || c.completed_count === 0}
+              onSelect={() => exportCsv.mutate(c.id)}
+            >
+              <Download /> Export CSV
+            </DropdownMenuItem>
+            {(canCancel || deletable) && <DropdownMenuSeparator />}
+            {canCancel && (
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => setCancelOpen(true)}
+              >
+                <Ban /> Cancel contest
+              </DropdownMenuItem>
+            )}
+            {deletable && (
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => setConfirm("delete")}
+              >
+                <Trash2 /> Delete contest
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </PageHeader>
+
+      <div className="space-y-5">
+        {c.status === "ENDED" && !canSettle && (
+          <Alert>
+            <AlertTitle>Waiting for settlement</AlertTitle>
+            <AlertDescription>
+              An administrator reviews the results and pays the prizes.
+            </AlertDescription>
+          </Alert>
+        )}
+        {c.status === "CANCELLED" && (
+          <Alert>
+            <AlertTitle>Cancelled {formatDateTime(c.cancelled_at)}</AlertTitle>
+            <AlertDescription>
+              {c.cancel_reason ? `Reason: ${c.cancel_reason}. ` : ""}Entry fees
+              were refunded.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <StatGrid>
+          <StatCard
+            label="Players"
+            value={String(c.participant_count)}
+            hint={
+              c.max_participants
+                ? `of ${c.max_participants} places`
+                : "No limit"
+            }
+          />
+          <StatCard label="Finished" value={String(c.completed_count)} />
+          <StatCard
+            label="Entry fees collected"
+            value={c.entry_fees_collected.toLocaleString()}
+            hint={
+              c.entry_fee_coins
+                ? `${c.entry_fee_coins} per player`
+                : "Free entry"
+            }
+          />
+          <StatCard
+            label="Prize pool"
+            value={c.total_prize_coins.toLocaleString()}
+            hint={
+              c.settled_at
+                ? `Paid ${formatDateTime(c.settled_at)}`
+                : "Paid at settlement"
+            }
+          />
+        </StatGrid>
+
+        <div className="grid gap-4 lg:grid-cols-[1fr_18rem]">
+          <Tabs
+            value={tab}
+            onValueChange={(t) =>
+              navigate({ search: { tab: t as Tab }, replace: true })
+            }
+          >
+            <TabsList>
+              <TabsTrigger value="leaderboard" count={c.completed_count}>
+                Leaderboard{live ? " (live)" : ""}
+              </TabsTrigger>
+              <TabsTrigger value="players" count={c.participant_count}>
+                Players
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="leaderboard">
+              <LeaderboardTab contest={c} />
+            </TabsContent>
+            <TabsContent value="players">
+              <PlayersTab contestId={c.id} />
+            </TabsContent>
+          </Tabs>
+
+          <Card className="h-fit">
+            <CardHeader>
+              <CardTitle>Prizes</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {c.prize_distribution.length === 0 ? (
+                <p className="text-muted-foreground">No prizes.</p>
+              ) : (
+                <ol className="space-y-1.5">
+                  {c.prize_distribution.map((t) => (
+                    <li
+                      key={t.rank}
+                      className="flex justify-between gap-2 tabular-nums"
+                    >
+                      <span className="text-muted-foreground">
+                        Rank {t.rank}
+                      </span>
+                      <span className="font-medium">
+                        {t.coins.toLocaleString()} coins
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {c.description && (
+                <p className="text-muted-foreground">{c.description}</p>
+              )}
+            </CardContent>
+          </Card>
         </div>
-      </div>
-
-      {c.status === "ENDED" && !can(user, "settle:contests") && (
-        <Alert>
-          <AlertTitle>Waiting for settlement</AlertTitle>
-          <AlertDescription>
-            An administrator reviews the results and pays the prizes.
-          </AlertDescription>
-        </Alert>
-      )}
-      {c.status === "CANCELLED" && (
-        <Alert>
-          <AlertTitle>Cancelled {formatDateTime(c.cancelled_at)}</AlertTitle>
-          <AlertDescription>
-            {c.cancel_reason ? `Reason: ${c.cancel_reason}. ` : ""}Entry fees
-            were refunded.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile
-          label="Players"
-          value={String(c.participant_count)}
-          hint={
-            c.max_participants ? `of ${c.max_participants} places` : "No limit"
-          }
-        />
-        <Tile label="Finished" value={String(c.completed_count)} />
-        <Tile
-          label="Entry fees collected"
-          value={c.entry_fees_collected.toLocaleString()}
-          hint={
-            c.entry_fee_coins ? `${c.entry_fee_coins} per player` : "Free entry"
-          }
-        />
-        <Tile
-          label="Prize pool"
-          value={c.total_prize_coins.toLocaleString()}
-          hint={
-            c.settled_at
-              ? `Paid ${formatDateTime(c.settled_at)}`
-              : "Paid at settlement"
-          }
-        />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-[1fr_18rem]">
-        <Tabs defaultValue="leaderboard">
-          <TabsList>
-            <TabsTrigger value="leaderboard">
-              Leaderboard{live ? " (live)" : ""}
-            </TabsTrigger>
-            <TabsTrigger value="players">Players</TabsTrigger>
-          </TabsList>
-          <TabsContent value="leaderboard" className="mt-3">
-            <LeaderboardTab contest={c} />
-          </TabsContent>
-          <TabsContent value="players" className="mt-3">
-            <PlayersTab contestId={c.id} />
-          </TabsContent>
-        </Tabs>
-
-        <Card className="h-fit">
-          <CardHeader>
-            <CardTitle className="text-sm">Prizes</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {c.prize_distribution.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No prizes.</p>
-            ) : (
-              <ol className="space-y-1.5 text-xs">
-                {c.prize_distribution.map((t) => (
-                  <li
-                    key={t.rank}
-                    className="flex justify-between tabular-nums"
-                  >
-                    <span className="text-muted-foreground">Rank {t.rank}</span>
-                    <span className="font-medium">
-                      {t.coins.toLocaleString()} coins
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
-            {c.description && (
-              <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
-                {c.description}
-              </p>
-            )}
-          </CardContent>
-        </Card>
       </div>
 
       <ContestDialog open={editOpen} onOpenChange={setEditOpen} contest={c} />
@@ -343,7 +365,7 @@ function ContestDetailPage() {
           )
         }
       />
-    </div>
+    </>
   )
 }
 
@@ -357,21 +379,18 @@ function LeaderboardTab({ contest }: { contest: ContestItem }) {
     () => [
       {
         id: "rank",
-        header: "#",
-        headClassName: "w-12",
-        cell: (p) => (
-          <span className="font-semibold tabular-nums">{p.rank}</span>
-        ),
+        header: "Rank",
+        headClassName: "w-16",
+        cell: (p) => <span className="font-medium">{p.rank}</span>,
       },
       {
         id: "player",
         header: "Player",
+        mobile: "title",
         cell: (p) => (
           <div className="min-w-0">
-            <div className="truncate text-xs font-semibold">
-              {p.name ?? "—"}
-            </div>
-            <div className="truncate text-[11px] text-muted-foreground">
+            <div className="truncate font-medium">{p.name ?? "—"}</div>
+            <div className="truncate text-xs text-muted-foreground">
               {p.email}
             </div>
           </div>
@@ -380,8 +399,9 @@ function LeaderboardTab({ contest }: { contest: ContestItem }) {
       {
         id: "score",
         header: "Score",
+        align: "right",
         cell: (p) => (
-          <span className="text-xs tabular-nums">
+          <span className="tabular-nums">
             {p.score}/{contest.questions_count}
           </span>
         ),
@@ -389,8 +409,9 @@ function LeaderboardTab({ contest }: { contest: ContestItem }) {
       {
         id: "time",
         header: "Time",
+        align: "right",
         cell: (p) => (
-          <span className="text-xs tabular-nums">
+          <span className="tabular-nums">
             {formatDuration(p.time_taken_ms ?? null)}
           </span>
         ),
@@ -398,8 +419,9 @@ function LeaderboardTab({ contest }: { contest: ContestItem }) {
       {
         id: "prize",
         header: settled ? "Prize paid" : "Prize (projected)",
+        align: "right",
         cell: (p) => (
-          <span className="text-xs tabular-nums">
+          <span className="tabular-nums">
             {p.prize_coins ? `${p.prize_coins.toLocaleString()} coins` : "—"}
           </span>
         ),
@@ -408,32 +430,24 @@ function LeaderboardTab({ contest }: { contest: ContestItem }) {
     [contest.questions_count, settled]
   )
   return (
-    <Card className="py-0">
-      <CardContent className="p-0">
-        <DataTable
-          columns={columns}
-          rows={data?.data ?? []}
-          getRowId={(p) => p.id}
-          isLoading={isLoading}
-          isError={isError}
-          onRetry={() => refetch()}
-          empty={{
-            title: "No finished attempts yet",
-            description:
-              contest.status === "LIVE"
-                ? "Updates every 15 seconds while the contest is live."
-                : "Players appear here once they finish.",
-          }}
-        />
-      </CardContent>
+    <Card>
+      <DataTable
+        columns={columns}
+        rows={data?.data ?? []}
+        getRowId={(p) => p.id}
+        isLoading={isLoading}
+        isError={isError}
+        onRetry={() => refetch()}
+        empty={{
+          title: "No finished attempts yet",
+          description:
+            contest.status === "LIVE"
+              ? "Updates every 15 seconds while the contest is live."
+              : "Players appear here once they finish.",
+        }}
+      />
     </Card>
   )
-}
-
-const PLAYER_STATUS: Record<ContestPlayer["status"], string> = {
-  JOINED: "Joined",
-  IN_PROGRESS: "Playing",
-  COMPLETED: "Finished",
 }
 
 function PlayersTab({ contestId }: { contestId: string }) {
@@ -451,12 +465,11 @@ function PlayersTab({ contestId }: { contestId: string }) {
       {
         id: "player",
         header: "Player",
+        mobile: "title",
         cell: (p) => (
           <div className="min-w-0">
-            <div className="truncate text-xs font-semibold">
-              {p.name ?? "—"}
-            </div>
-            <div className="truncate text-[11px] text-muted-foreground">
+            <div className="truncate font-medium">{p.name ?? "—"}</div>
+            <div className="truncate text-xs text-muted-foreground">
               {p.email}
             </div>
           </div>
@@ -465,38 +478,36 @@ function PlayersTab({ contestId }: { contestId: string }) {
       {
         id: "status",
         header: "Status",
-        cell: (p) => <span className="text-xs">{PLAYER_STATUS[p.status]}</span>,
+        cell: (p) => <StatusBadge status={p.status} map={PLAYER_STATUS} />,
       },
       {
         id: "answered",
         header: "Answered",
-        cell: (p) => <span className="text-xs tabular-nums">{p.answered}</span>,
+        align: "right",
+        cell: (p) => <span className="tabular-nums">{p.answered}</span>,
       },
       {
         id: "fee",
         header: "Fee paid",
+        align: "right",
         cell: (p) => (
-          <span className="text-xs tabular-nums">
-            {p.entry_fee_paid || "—"}
-          </span>
+          <span className="tabular-nums">{p.entry_fee_paid || "—"}</span>
         ),
       },
       {
         id: "joined",
         header: "Joined",
         cell: (p) => (
-          <span className="text-xs tabular-nums">
-            {formatDateTime(p.joined_at)}
-          </span>
+          <span className="tabular-nums">{formatDateTime(p.joined_at)}</span>
         ),
       },
     ],
     []
   )
   return (
-    <Card className="py-0">
+    <Card>
       <TableToolbar
-        searchPlaceholder="Search name or email…"
+        searchPlaceholder="Search name or email"
         searchValue={search}
         onSearchChange={(v) => {
           setSearch(v)
@@ -505,31 +516,29 @@ function PlayersTab({ contestId }: { contestId: string }) {
         onRefresh={() => refetch()}
         isRefreshing={isFetching}
       />
-      <CardContent className="p-0">
-        <DataTable
-          columns={columns}
-          rows={data?.data ?? []}
-          getRowId={(p) => p.id}
-          isLoading={isLoading}
-          isError={isError}
-          onRetry={() => refetch()}
-          searchQuery={debounced || undefined}
-          onClearSearch={() => setSearch("")}
-          empty={{
-            title: "Nobody has joined yet",
-            description:
-              "Players join from the contest page in the mobile app.",
-          }}
-          pagination={{
-            page,
-            totalPages: data?.total_pages ?? 1,
-            totalElements: data?.total_elements ?? 0,
-            pageSize: 50,
-            onPageChange: setPage,
-            itemLabel: "players",
-          }}
-        />
-      </CardContent>
+      <DataTable
+        columns={columns}
+        rows={data?.data ?? []}
+        getRowId={(p) => p.id}
+        isLoading={isLoading}
+        isError={isError}
+        onRetry={() => refetch()}
+        searchQuery={debounced || undefined}
+        onClearSearch={() => setSearch("")}
+        empty={{
+          title: "Nobody has joined yet",
+          description:
+            "Players join from the contest page in the mobile app.",
+        }}
+        pagination={{
+          page,
+          totalPages: data?.total_pages ?? 1,
+          totalElements: data?.total_elements ?? 0,
+          pageSize: 50,
+          onPageChange: setPage,
+          itemLabel: "players",
+        }}
+      />
     </Card>
   )
 }
