@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router"
-import { Swords } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useBattleStatsQuery } from "../_hooks/useBattles"
@@ -22,13 +21,10 @@ export function BattleActivityCard() {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle className="flex items-center gap-2 text-sm">
-          <Swords className="size-4 text-muted-foreground" aria-hidden />{" "}
-          Battles · last 30 days
-        </CardTitle>
+        <CardTitle>Battles · last 30 days</CardTitle>
         <Link
           to="/dashboard/battles"
-          className="text-xs font-medium text-primary hover:underline"
+          className="text-sm text-primary-text hover:underline"
         >
           Open battles
         </Link>
@@ -41,7 +37,7 @@ export function BattleActivityCard() {
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {items.map((i) => (
                 <div key={i.label}>
-                  <dt className="text-xs text-muted-foreground">{i.label}</dt>
+                  <dt className="text-muted-foreground">{i.label}</dt>
                   <dd className="text-lg font-semibold tabular-nums">
                     {i.value}
                   </dd>
@@ -49,7 +45,7 @@ export function BattleActivityCard() {
               ))}
             </dl>
             {s.stale_rooms > 0 && (
-              <p className="text-xs">
+              <p>
                 {s.stale_rooms} room{s.stale_rooms > 1 ? "s have" : " has"} been
                 stuck for over 30 minutes.{" "}
                 <Link

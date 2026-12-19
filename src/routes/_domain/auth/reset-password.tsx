@@ -1,15 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { CheckCircle2, Link2Off } from "lucide-react"
+import { Alert } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import { AuthNotice, AuthShell } from "@/components/auth/AuthShell"
-import { AuthAlert } from "@/components/auth/AuthAlert"
-import { PasswordField } from "@/components/auth/AuthField"
+import { PasswordField } from "@/components/auth/PasswordField"
 import { PasswordChecklist } from "@/components/auth/PasswordChecklist"
 import { isStrongPassword } from "@/lib/password"
 import { authApi } from "@/api/auth"
+import { useFormDraft } from "@/hooks/use-form-draft"
 
 type ResetSearch = { token?: string; email?: string }
 
@@ -24,13 +23,21 @@ export const Route = createFileRoute("/_domain/auth/reset-password")({
 
 function ResetPasswordPage() {
   const { token, email } = Route.useSearch()
-  const [password, setPassword] = useState("")
-  const [confirm, setConfirm] = useState("")
-  const [error, setError] = useState("")
-  const reset = useMutation({
-    mutationFn: authApi.resetPassword,
-    onError: (err: Error) => setError(err.message),
-  })
+  const { draft, errors, serverError, set, check, onError } = useFormDraft(
+    true,
+    null,
+    { newPassword: "", confirmPassword: "" },
+    (d) => ({
+      newPassword: isStrongPassword(d.newPassword)
+        ? undefined
+        : "Your password does not meet the requirements below.",
+      confirmPassword:
+        d.newPassword === d.confirmPassword
+          ? undefined
+          : "Passwords do not match.",
+    })
+  )
+  const reset = useMutation({ mutationFn: authApi.resetPassword, onError })
 
   if (!token || !email) {
     return (
@@ -41,7 +48,7 @@ function ResetPasswordPage() {
           title="This link is incomplete"
         >
           <p>Open the link from your email again, or request a new one.</p>
-          <Button asChild variant="outline" size="sm" className="w-full">
+          <Button asChild variant="secondary">
             <Link to="/auth/forget-password">Request a new link</Link>
           </Button>
         </AuthNotice>
@@ -61,7 +68,7 @@ function ResetPasswordPage() {
           title="You can sign in with your new password"
         >
           <p>For your security, any other signed-in session was ended.</p>
-          <Button asChild size="sm" className="w-full">
+          <Button asChild>
             <Link to="/auth/login">Go to sign in</Link>
           </Button>
         </AuthNotice>
@@ -71,20 +78,17 @@ function ResetPasswordPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setError("")
-    if (!isStrongPassword(password))
-      return setError("Your password does not meet the requirements below.")
-    if (password !== confirm) return setError("Passwords do not match.")
+    if (!check()) return
     reset.mutate({
       email,
       token,
-      new_password: password,
-      confirm_password: confirm,
+      new_password: draft.newPassword,
+      confirm_password: draft.confirmPassword,
     })
   }
 
   const busy = reset.isPending
-  const expired = /invalid or expired/i.test(error)
+  const expired = /invalid or expired/i.test(serverError)
 
   return (
     <AuthShell
@@ -92,7 +96,7 @@ function ResetPasswordPage() {
       title="Choose a new password"
       description={
         <>
-          For <span className="font-semibold text-foreground">{email}</span>
+          For <span className="font-medium text-foreground">{email}</span>
         </>
       }
     >
@@ -101,23 +105,25 @@ function ResetPasswordPage() {
           id="new-password"
           label="New password"
           autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          value={draft.newPassword}
+          onChange={(e) => set({ newPassword: e.target.value })}
+          error={errors.newPassword}
           disabled={busy}
         />
+        <PasswordChecklist password={draft.newPassword} />
         <PasswordField
           id="confirm-password"
           label="Confirm new password"
           autoComplete="new-password"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
+          value={draft.confirmPassword}
+          onChange={(e) => set({ confirmPassword: e.target.value })}
+          error={errors.confirmPassword}
           disabled={busy}
         />
-        <PasswordChecklist password={password} />
 
-        {error && (
-          <AuthAlert>
-            {error}
+        {serverError && (
+          <Alert variant="destructive">
+            {serverError}
             {expired && (
               <>
                 {" "}
@@ -130,15 +136,10 @@ function ResetPasswordPage() {
                 .
               </>
             )}
-          </AuthAlert>
+          </Alert>
         )}
 
-        <Button
-          type="submit"
-          className="h-11 w-full text-sm font-semibold"
-          disabled={busy}
-        >
-          {busy && <Spinner className="mr-2" />}
+        <Button type="submit" size="lg" className="w-full" loading={busy}>
           Update password
         </Button>
       </form>

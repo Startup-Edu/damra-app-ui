@@ -45,7 +45,7 @@ export const navigationGroups: NavGroup[] = [
     items: [{ name: "Dashboard", href: "/dashboard", icon: LayoutDashboard }],
   },
   {
-    groupName: "Data and Set-Up",
+    groupName: "Data and set-up",
     items: [
       {
         name: "Category",

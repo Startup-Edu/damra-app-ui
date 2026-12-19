@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { useState } from "react"
 import { useMutation } from "@tanstack/react-query"
-import { CheckCircle2, Mail } from "lucide-react"
+import { CheckCircle2 } from "lucide-react"
+import { Alert } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 import { AuthNotice, AuthShell } from "@/components/auth/AuthShell"
-import { AuthAlert } from "@/components/auth/AuthAlert"
-import { AuthField } from "@/components/auth/AuthField"
 import { authApi } from "@/api/auth"
 
 export const Route = createFileRoute("/_domain/auth/forget-password")({
@@ -36,39 +36,35 @@ function ForgotPasswordPage() {
         <AuthNotice icon={CheckCircle2} title="Check your inbox">
           <p>
             If an account exists for{" "}
-            <span className="font-semibold text-foreground">{sentTo}</span>, a
+            <span className="font-medium text-foreground">{sentTo}</span>, a
             reset link is on its way. The link expires soon, so use it promptly.
           </p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full"
-            onClick={() => setSentTo(null)}
-          >
+          <Button variant="secondary" onClick={() => setSentTo(null)}>
             Try another email
           </Button>
         </AuthNotice>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
-          <AuthField
-            id="reset-email"
-            label="Email address"
-            icon={Mail}
-            type="email"
-            autoComplete="email"
-            placeholder="name@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            disabled={request.isPending}
-          />
-          {request.isError && <AuthAlert>{request.error.message}</AuthAlert>}
+          <Field label="Email address">
+            <Input
+              type="email"
+              autoComplete="email"
+              placeholder="name@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              disabled={request.isPending}
+            />
+          </Field>
+          {request.isError && (
+            <Alert variant="destructive">{request.error.message}</Alert>
+          )}
           <Button
             type="submit"
-            className="h-11 w-full text-sm font-semibold"
-            disabled={request.isPending}
+            size="lg"
+            className="w-full"
+            loading={request.isPending}
           >
-            {request.isPending && <Spinner className="mr-2" />}
             Send reset link
           </Button>
         </form>

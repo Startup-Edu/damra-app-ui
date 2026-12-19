@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import { useLayoutStore } from "@/store/useLayoutStore"
 import { useAuthStore } from "@/store/useAuthStore"
 import { useIsDesktop } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   Tooltip,
@@ -85,13 +86,11 @@ export function Sidebar() {
         onClick={closeDrawer}
         aria-label={rail ? item.name : undefined}
         className={cn(
-          "flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium outline-none",
-          "transition-[transform,background-color,color,box-shadow] duration-160 ease-out active:scale-[0.98] motion-reduce:transition-none",
-          "focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-          rail && "justify-center px-2"
+          "flex min-h-9 items-center gap-x-3 rounded-md px-3 text-sm font-medium transition-colors duration-120 pointer-coarse:min-h-11",
+          rail && "justify-center px-0"
         )}
         activeProps={{
-          className: "bg-sidebar-active text-primary-text font-semibold",
+          className: "bg-sidebar-active text-primary-text",
         }}
         inactiveProps={{
           className:
@@ -119,7 +118,7 @@ export function Sidebar() {
       {drawerOpen && (
         <div
           aria-hidden
-          className="fixed inset-0 z-40 bg-neutral-900/50 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-scrim lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -132,59 +131,53 @@ export function Sidebar() {
         inert={!isDesktop && !mobileOpen}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-64 flex-col",
-          "border-sidebar-border border-r bg-sidebar text-sidebar-foreground",
+          "bg-sidebar text-sidebar-foreground",
           "transition-[width,transform] duration-200 ease-out motion-reduce:transition-none",
-          drawerOpen ? "translate-x-0" : "-translate-x-full",
+          drawerOpen ? "translate-x-0 shadow-lg" : "-translate-x-full",
           "lg:translate-x-0",
           rail && "lg:w-20"
         )}
       >
         <div
           className={cn(
-            "border-sidebar-border flex h-16 shrink-0 items-center border-b",
-            rail ? "justify-center px-0" : "justify-between px-6"
+            "flex h-16 shrink-0 items-center",
+            rail ? "justify-center px-0" : "justify-between pr-3 pl-6"
           )}
         >
           <Link
             to="/"
             onClick={closeDrawer}
             aria-label={rail ? "Damra App home" : undefined}
-            className="flex items-center gap-2.5 text-sidebar-foreground"
+            className="flex items-center gap-2.5 rounded-md pointer-coarse:min-h-11"
           >
             <PanelsTopLeft className="size-6 text-primary" aria-hidden />
-            {!rail && (
-              <span className="text-lg font-semibold tracking-tight">
-                Damra App
-              </span>
-            )}
+            {!rail && <span className="text-lg font-semibold">Damra App</span>}
           </Link>
 
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             aria-label="Close menu"
             onClick={() => setMobileOpen(false)}
-            className="rounded-md p-1.5 text-sidebar-foreground/70 transition-[transform,colors] duration-160 ease-out hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:scale-[0.95] lg:hidden"
+            className="text-muted-foreground lg:hidden"
           >
-            <X className="size-5" />
-          </button>
+            <X aria-hidden className="size-5" />
+          </Button>
         </div>
 
         {/* min-h-0 lets the flex child shrink below its content, so the list scrolls instead of being clipped. */}
         <ScrollArea className="min-h-0 flex-1">
-          <nav aria-label="Main" className="flex flex-col gap-y-3 px-3 py-4">
+          <nav
+            aria-label="Main"
+            className="flex flex-col gap-y-5 px-3 pt-1 pb-6"
+          >
             {navigationGroups.map((group, groupIdx) => (
               <div
                 key={group.groupName || groupIdx}
-                className="flex flex-col gap-y-1"
+                className="flex flex-col gap-y-0.5"
               >
-                {groupIdx > 0 && (
-                  <div
-                    aria-hidden
-                    className="border-sidebar-border/60 my-1 border-t"
-                  />
-                )}
                 {group.groupName && !rail && (
-                  <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wider text-sidebar-foreground/50 uppercase">
+                  <div className="px-3 pb-1 text-xs font-medium text-muted-foreground">
                     {group.groupName}
                   </div>
                 )}

@@ -2,16 +2,16 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { Mail } from "lucide-react"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/store/useAuthStore"
 import { apiErrorCode, authApi } from "@/api/auth"
 import { redirectIfAuthenticated, safeRedirectPath } from "@/lib/route-guards"
 import { getGreeting } from "@/lib/greeting"
 import { AuthShell } from "@/components/auth/AuthShell"
-import { AuthAlert } from "@/components/auth/AuthAlert"
-import { AuthField, PasswordField } from "@/components/auth/AuthField"
+import { PasswordField } from "@/components/auth/PasswordField"
 
 /** Login refusals that mean "your account isn't ready", not "wrong password". */
 const ACCOUNT_STATE = {
@@ -115,7 +115,7 @@ function LoginPage() {
         setBlocked({ code: code as AccountStateCode, message: error.message })
         return
       }
-      toast.error("Authentication Failed", {
+      toast.error("Authentication failed", {
         description: error.message,
       })
     },
@@ -136,57 +136,56 @@ function LoginPage() {
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {blocked && (
-          <AuthAlert
-            tone="warning"
-            title={ACCOUNT_STATE[blocked.code].title}
+          <Alert
+            variant="warning"
             action={
               blocked.code === "EMAIL_NOT_VERIFIED" ? (
                 <Button
                   type="button"
                   size="sm"
-                  variant="outline"
-                  className="h-8"
-                  disabled={resend.isPending || !email.trim()}
+                  variant="secondary"
+                  loading={resend.isPending}
+                  disabled={!email.trim()}
                   onClick={() => resend.mutate(email.trim())}
                 >
-                  {resend.isPending && <Spinner className="mr-2 size-3.5" />}
                   Resend verification email
                 </Button>
               ) : undefined
             }
           >
-            {blocked.code === "APPROVAL_REJECTED"
-              ? blocked.message
-              : ACCOUNT_STATE[blocked.code].body}
-          </AuthAlert>
+            <AlertTitle>{ACCOUNT_STATE[blocked.code].title}</AlertTitle>
+            <AlertDescription>
+              {blocked.code === "APPROVAL_REJECTED"
+                ? blocked.message
+                : ACCOUNT_STATE[blocked.code].body}
+            </AlertDescription>
+          </Alert>
         )}
 
-        <AuthField
-          id="email"
-          label="Email address"
-          icon={Mail}
-          type="email"
-          autoComplete="email"
-          placeholder="name@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          disabled={loginMutation.isPending}
-        />
+        <Field id="email" label="Email address">
+          <Input
+            type="email"
+            autoComplete="email"
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            disabled={loginMutation.isPending}
+          />
+        </Field>
 
         <PasswordField
           id="password"
           label="Password"
           autoComplete="current-password"
-          placeholder="••••••••"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
           disabled={loginMutation.isPending}
-          headerAction={
+          action={
             <Link
               to="/auth/forget-password"
-              className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
+              className="text-sm text-primary-text hover:underline"
             >
               Forgot password?
             </Link>
@@ -195,10 +194,10 @@ function LoginPage() {
 
         <Button
           type="submit"
-          className="h-11 w-full text-sm font-semibold"
-          disabled={loginMutation.isPending}
+          size="lg"
+          className="w-full"
+          loading={loginMutation.isPending}
         >
-          {loginMutation.isPending && <Spinner className="mr-2" />}
           {loginMutation.isPending ? "Signing in…" : "Sign in"}
         </Button>
       </form>
@@ -207,7 +206,7 @@ function LoginPage() {
         Don't have an account?{" "}
         <Link
           to="/auth/register"
-          className="font-semibold text-primary transition-colors hover:text-primary/80 hover:underline"
+          className="font-medium text-primary-text hover:underline"
         >
           Sign up
         </Link>

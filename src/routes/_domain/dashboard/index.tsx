@@ -1,28 +1,20 @@
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute, Link, type LinkProps } from "@tanstack/react-router"
 import { useState } from "react"
 import { getGreeting } from "@/lib/greeting"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { PageHeader } from "@/components/ui/page-header"
+import { StatCard, StatGrid, type StatCardProps } from "@/components/ui/shared"
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
-import { Spinner } from "@/components/ui/spinner"
 import {
   Users,
   FolderTree,
   BookOpen,
   Layers,
+  GraduationCap,
   RefreshCw,
-  Clock,
 } from "lucide-react"
 import { useAuthStore } from "@/store/useAuthStore"
 import { useDashboardStatsQuery } from "./_dashboard/_hooks/useDashboard"
-import { StatCard } from "./_dashboard/_components/StatCard"
-import { VerificationStatCard } from "./_dashboard/_components/VerificationStatCard"
 import { UserRatioCard } from "./_dashboard/_components/UserRatioCard"
 import { QuickActionsCard } from "./_dashboard/_components/QuickActionsCard"
 import { WelcomeHome } from "./_dashboard/_components/WelcomeHome"
@@ -46,87 +38,76 @@ function AdminOverview() {
     can(user, "read:teacher_applications")
   )
   const pendingTeachers = teacherStats.data?.data.pending ?? 0
-  const { data, isLoading, isFetching, isError, refetch } =
+  const { data, isLoading, isFetching, isError, refetch, dataUpdatedAt } =
     useDashboardStatsQuery()
-
   const [greeting] = useState(() => getGreeting())
-  const [lastRefreshed, setLastRefreshed] = useState(() =>
-    new Date().toLocaleTimeString()
-  )
-
-  const handleRefresh = async () => {
-    await refetch()
-    setLastRefreshed(new Date().toLocaleTimeString())
-  }
 
   const stats = data?.data
-
-  const usersData = stats?.users || { total: 0, active: 0, inactive: 0 }
-  const categoriesData = stats?.categories || {
-    total: 0,
-    active: 0,
-    inactive: 0,
-  }
-  const quizPackagesData = stats?.quiz_packages || {
-    total: 0,
-    active: 0,
-    inactive: 0,
-  }
-  const learningPathsData = stats?.learning_paths || {
-    total: 0,
-    active: 0,
-    inactive: 0,
-  }
-  const studentVerificationsData = stats?.student_verifications || {
-    total: 0,
-    pending: 0,
-    approved: 0,
-    rejected: 0,
-  }
+  const users = stats?.users
+  const verifications = stats?.student_verifications
+  const activity = (s?: { active: number; inactive: number }) =>
+    s &&
+    `${s.active.toLocaleString()} active, ${s.inactive.toLocaleString()} inactive`
+  const tiles: (StatCardProps & { to: LinkProps["to"] })[] = [
+    {
+      label: "Total users",
+      value: users?.total.toLocaleString() ?? "—",
+      hint: activity(users),
+      icon: Users,
+      to: "/dashboard/users-management",
+    },
+    {
+      label: "Student verifications",
+      value: verifications?.total.toLocaleString() ?? "—",
+      hint:
+        verifications &&
+        `${verifications.pending} pending, ${verifications.approved} approved, ${verifications.rejected} rejected`,
+      icon: GraduationCap,
+      to: "/dashboard/student-verification",
+    },
+    {
+      label: "Total categories",
+      value: stats?.categories.total.toLocaleString() ?? "—",
+      hint: activity(stats?.categories),
+      icon: FolderTree,
+      to: "/dashboard/category",
+    },
+    {
+      label: "Total quiz packages",
+      value: stats?.quiz_packages.total.toLocaleString() ?? "—",
+      hint: activity(stats?.quiz_packages),
+      icon: BookOpen,
+      to: "/dashboard/quiz-packages",
+    },
+    {
+      label: "Total learning paths",
+      value: stats?.learning_paths.total.toLocaleString() ?? "—",
+      hint: activity(stats?.learning_paths),
+      icon: Layers,
+      to: "/dashboard/learning-path",
+    },
+  ]
 
   return (
-    <div className="flex flex-col gap-6 pb-8 text-foreground">
-      {/* Header Banner */}
-      <Card className="py-0">
-        <CardHeader className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center sm:p-8">
-          <div className="flex flex-col gap-2">
-            <CardTitle className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              {greeting}, {user?.name || "Administrator"}!
-            </CardTitle>
-            <CardDescription className="max-w-xl text-xs text-muted-foreground sm:text-sm">
-              Real-time monitoring of Damra learning ecosystem, user engagement,
-              and curriculum assets.
-            </CardDescription>
-          </div>
-
-          {/* Quick Action Controls */}
-          <div className="flex shrink-0 items-center gap-2">
-            {lastRefreshed && (
-              <Badge
-                variant="outline"
-                className="hidden h-7! gap-1.5 rounded-md px-3 py-2! font-mono text-xs sm:inline-flex"
-              >
-                <Clock className="size-4 text-muted-foreground" />
-                Updated {lastRefreshed}
-              </Badge>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7!"
-              onClick={handleRefresh}
-              disabled={isFetching}
-            >
-              {isFetching ? (
-                <Spinner data-icon="inline-start" />
-              ) : (
-                <RefreshCw data-icon="inline-start" />
-              )}
-              {isFetching ? "Syncing..." : "Refresh Stats"}
-            </Button>
-          </div>
-        </CardHeader>
-      </Card>
+    <div className="space-y-5">
+      <PageHeader
+        title={`${greeting}, ${user?.name || "Administrator"}!`}
+        description="Real-time monitoring of Damra learning ecosystem, user engagement, and curriculum assets."
+      >
+        {dataUpdatedAt > 0 && (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            Updated {new Date(dataUpdatedAt).toLocaleTimeString()}
+          </span>
+        )}
+        <Button
+          variant="secondary"
+          onClick={() => refetch()}
+          loading={isFetching}
+        >
+          <RefreshCw />
+          Refresh stats
+        </Button>
+      </PageHeader>
 
       {pendingTeachers > 0 && (
         <Alert
@@ -152,7 +133,7 @@ function AdminOverview() {
         </Alert>
       )}
 
-      {!isLoading && studentVerificationsData.pending > 0 && (
+      {!!verifications?.pending && (
         <Alert
           variant="warning"
           action={
@@ -162,8 +143,8 @@ function AdminOverview() {
           }
         >
           <AlertTitle>
-            {studentVerificationsData.pending} student verification
-            {studentVerificationsData.pending > 1 ? "s" : ""} awaiting review
+            {verifications.pending} student verification
+            {verifications.pending > 1 ? "s" : ""} awaiting review
           </AlertTitle>
           <AlertDescription>
             Students can't take exams until their ID card is checked.
@@ -175,7 +156,7 @@ function AdminOverview() {
         <Alert
           variant="destructive"
           action={
-            <Button size="sm" variant="secondary" onClick={handleRefresh}>
+            <Button size="sm" variant="secondary" onClick={() => refetch()}>
               Retry
             </Button>
           }
@@ -187,93 +168,35 @@ function AdminOverview() {
         </Alert>
       )}
 
-      {/* 5 Core Platform Metric Cards */}
-      <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold tracking-tight text-muted-foreground uppercase">
-            Platform Metrics
-          </h2>
-          <span className="text-xs text-muted-foreground">
-            Live database counts
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-5">
-          {/* Total Users */}
-          <StatCard
-            title="Total Users"
-            total={usersData.total}
-            active={usersData.active}
-            inactive={usersData.inactive}
-            icon={Users}
-            href="/dashboard/users-management"
-            linkText="Manage Users"
-            isLoading={isLoading}
-          />
-
-          {/* Student Verifications */}
-          <VerificationStatCard
-            total={studentVerificationsData.total}
-            pending={studentVerificationsData.pending}
-            approved={studentVerificationsData.approved}
-            rejected={studentVerificationsData.rejected}
-            isLoading={isLoading}
-          />
-
-          {/* Total Category */}
-          <StatCard
-            title="Total Categories"
-            total={categoriesData.total}
-            active={categoriesData.active}
-            inactive={categoriesData.inactive}
-            icon={FolderTree}
-            href="/dashboard/category"
-            linkText="View Categories"
-            isLoading={isLoading}
-          />
-
-          {/* Total Quiz Package */}
-          <StatCard
-            title="Total Quiz Packages"
-            total={quizPackagesData.total}
-            active={quizPackagesData.active}
-            inactive={quizPackagesData.inactive}
-            icon={BookOpen}
-            href="/dashboard/quiz-packages"
-            linkText="Manage Packages"
-            isLoading={isLoading}
-          />
-
-          {/* Total Learning Path */}
-          <StatCard
-            title="Total Learning Paths"
-            total={learningPathsData.total}
-            active={learningPathsData.active}
-            inactive={learningPathsData.inactive}
-            icon={Layers}
-            href="/dashboard/learning-path"
-            linkText="Explore Paths"
-            isLoading={isLoading}
-          />
-        </div>
+      <section aria-labelledby="metrics">
+        <h2 id="metrics" className="mb-3 text-base font-semibold">
+          Platform metrics
+        </h2>
+        <StatGrid className="sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+          {tiles.map(({ to, ...tile }) => (
+            <Link key={to} to={to} className="group rounded-lg">
+              <StatCard
+                {...tile}
+                loading={isLoading}
+                className="h-full transition-colors duration-120 group-hover:bg-[color-mix(in_srgb,var(--ink)_3%,var(--card))]"
+              />
+            </Link>
+          ))}
+        </StatGrid>
       </section>
 
       {can(user, "read:battles") && isSuperRole(user) && <BattleActivityCard />}
 
-      {/* Detailed Insights & Quick Actions Section */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* User Activity Ratio Breakdown */}
-        <div className="lg:col-span-6 xl:col-span-5">
+      <section className="grid gap-5 lg:grid-cols-5">
+        <div className="lg:col-span-2">
           <UserRatioCard
-            total={usersData.total}
-            active={usersData.active}
-            inactive={usersData.inactive}
+            total={users?.total ?? 0}
+            active={users?.active ?? 0}
+            inactive={users?.inactive ?? 0}
             isLoading={isLoading}
           />
         </div>
-
-        {/* Quick Launchpad Shortcuts */}
-        <div className="lg:col-span-6 xl:col-span-7">
+        <div className="lg:col-span-3">
           <QuickActionsCard />
         </div>
       </section>

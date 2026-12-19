@@ -27,16 +27,16 @@ export function ThemeToggle({ className }: { className?: string }) {
     <Button
       type="button"
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={label}
       title={label}
       className={className}
     >
       {isDark ? (
-        <Sun className="size-4" aria-hidden />
+        <Sun className="size-5" aria-hidden />
       ) : (
-        <Moon className="size-4" aria-hidden />
+        <Moon className="size-5" aria-hidden />
       )}
     </Button>
   )
