@@ -50,7 +50,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 bg-background px-2 sm:px-4">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 bg-background border-b px-2 sm:px-4">
       <Button
         variant="ghost"
         size="icon"
