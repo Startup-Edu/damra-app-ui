@@ -14,15 +14,23 @@ export function FormulaText({ latex }: { latex: string }) {
   )
 }
 
+const isBlock = (node?: RichNode) =>
+  typeof node === "object" &&
+  "tag" in node &&
+  ["p", "ol", "ul", "li"].includes(node.tag)
+
 function render(nodes: RichNode[], inline: boolean): React.ReactNode {
   return nodes.map((node, i) => {
     if (typeof node === "string") return node
     if ("formula" in node) return <FormulaText key={i} latex={node.formula} />
     const { tag: Tag, children } = node
     if (Tag === "br") return inline ? " " : <br key={i} />
-    if (inline && ["p", "ol", "ul", "li"].includes(Tag))
+    if (inline && isBlock(node))
       return (
-        <React.Fragment key={i}>{render(children, inline)} </React.Fragment>
+        <React.Fragment key={i}>
+          {render(children, inline)}
+          {isBlock(nodes[i + 1]) && " "}
+        </React.Fragment>
       )
     return <Tag key={i}>{render(children, inline)}</Tag>
   })
