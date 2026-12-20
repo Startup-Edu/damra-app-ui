@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { Link } from "@tanstack/react-router"
-import { X, PanelsTopLeft } from "lucide-react"
+import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useLayoutStore } from "@/store/useLayoutStore"
 import { useAuthStore } from "@/store/useAuthStore"
@@ -131,7 +131,7 @@ export function Sidebar() {
         inert={!isDesktop && !mobileOpen}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-64 flex-col",
-          "bg-sidebar border-r text-sidebar-foreground",
+          "border-r bg-sidebar text-sidebar-foreground",
           "transition-[width,transform] duration-200 ease-out motion-reduce:transition-none",
           drawerOpen ? "translate-x-0 shadow-lg" : "-translate-x-full",
           "lg:translate-x-0",
@@ -150,7 +150,7 @@ export function Sidebar() {
             aria-label={rail ? "Damra App home" : undefined}
             className="flex items-center gap-2.5 rounded-md pointer-coarse:min-h-11"
           >
-            <PanelsTopLeft className="size-6 text-primary" aria-hidden />
+            <img src="/logo.svg" alt="" className="size-8" />
             {!rail && <span className="text-lg font-semibold">Damra App</span>}
           </Link>
 
