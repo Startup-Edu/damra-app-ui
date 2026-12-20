@@ -16,7 +16,7 @@ interface StudentIdCardLightboxProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   studentName: string
-  imageUrl: string
+  imageUrl: string | null
   gradeName?: string
 }
 
@@ -51,8 +51,16 @@ export function StudentIdCardLightbox({
             ) : (
               <EmptyState
                 icon={ImageOff}
-                title="Couldn't load the image"
-                description="The link may have expired. Refresh the list and open it again."
+                title={
+                  imageUrl
+                    ? "Couldn't load the image"
+                    : "Photo removed after review"
+                }
+                description={
+                  imageUrl
+                    ? "The link may have expired. Refresh the list and open it again."
+                    : "ID photos are deleted once a request is approved or rejected."
+                }
               />
             )}
           </div>

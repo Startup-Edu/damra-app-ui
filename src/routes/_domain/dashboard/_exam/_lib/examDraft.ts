@@ -1,7 +1,7 @@
 import { fromLocalInput, toLocalInput } from "@/lib/datetime"
 import { numberError } from "@/lib/validation"
 import type { FormErrors } from "@/hooks/use-form-draft"
-import type { ExamItem, ExamPayload, ExamStatus } from "../_types/exam.types"
+import type { ExamDetail, ExamPayload, ExamStatus } from "../_types/exam.types"
 
 export const EXAM_TITLE_MAX = 200
 export const EXAM_MINUTES_MIN = 1
@@ -20,13 +20,15 @@ export interface ExamDraft {
   registrationDeadline: string
   timeLimitMinutes: string
   questionsCount: string
+  /** Chosen questions in order; empty = random. */
+  questions: ExamDetail["questions"]
   maxParticipants: string
   prizeDescription: string
   requiresIdentityVerification: boolean
   thumbnailUrl: string
 }
 
-export const toExamDraft = (exam: ExamItem | null): ExamDraft => ({
+export const toExamDraft = (exam: ExamDetail | null): ExamDraft => ({
   title: exam?.title ?? "",
   description: exam?.description ?? "",
   categoryId: exam?.category_id ?? "",
@@ -37,6 +39,7 @@ export const toExamDraft = (exam: ExamItem | null): ExamDraft => ({
   registrationDeadline: toLocalInput(exam?.registration_deadline),
   timeLimitMinutes: String(exam?.time_limit_minutes ?? 60),
   questionsCount: String(exam?.questions_count ?? 10),
+  questions: exam?.questions ?? [],
   maxParticipants: exam?.max_participants ? String(exam.max_participants) : "",
   prizeDescription: exam?.prize_description ?? "",
   requiresIdentityVerification: exam?.requires_identity_verification ?? false,
@@ -64,11 +67,18 @@ export const validateExamDraft = (draft: ExamDraft): FormErrors<ExamDraft> => {
       EXAM_MINUTES_MIN,
       EXAM_MINUTES_MAX
     ),
-    questionsCount: numberError(
-      draft.questionsCount,
-      EXAM_QUESTIONS_MIN,
-      EXAM_QUESTIONS_MAX
-    ),
+    // With chosen questions, the API counts them itself.
+    questionsCount: draft.questions.length
+      ? undefined
+      : numberError(
+          draft.questionsCount,
+          EXAM_QUESTIONS_MIN,
+          EXAM_QUESTIONS_MAX
+        ),
+    questions:
+      draft.questions.length > EXAM_QUESTIONS_MAX
+        ? `Choose ${EXAM_QUESTIONS_MAX} questions or fewer.`
+        : undefined,
     maxParticipants: draft.maxParticipants.trim()
       ? numberError(draft.maxParticipants, 1)
       : undefined,
@@ -77,7 +87,8 @@ export const validateExamDraft = (draft: ExamDraft): FormErrors<ExamDraft> => {
 
 export const toExamPayload = (
   draft: ExamDraft,
-  isAdmin: boolean
+  isAdmin: boolean,
+  questionsFrozen = false
 ): ExamPayload => ({
   title: draft.title.trim(),
   description: draft.description.trim() || null,
@@ -88,7 +99,14 @@ export const toExamPayload = (
   startTime: fromLocalInput(draft.startTime)!,
   registrationDeadline: fromLocalInput(draft.registrationDeadline),
   timeLimitMinutes: Number(draft.timeLimitMinutes),
-  questionsCount: Number(draft.questionsCount),
+  questionsCount: draft.questions.length || Number(draft.questionsCount),
+  ...(questionsFrozen
+    ? {}
+    : {
+        questionIds: draft.questions.length
+          ? draft.questions.map((q) => q.id)
+          : null,
+      }),
   maxParticipants: draft.maxParticipants.trim()
     ? Number(draft.maxParticipants)
     : null,

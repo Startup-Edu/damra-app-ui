@@ -115,7 +115,14 @@ function StudentVerificationPage() {
           <button
             type="button"
             onClick={openDialog("preview", v)}
-            aria-label={`View ID card of ${v.full_name}`}
+            aria-label={
+              v.student_id_card_url
+                ? `View ID card of ${v.full_name}`
+                : `ID card of ${v.full_name}: photo removed after review`
+            }
+            title={
+              v.student_id_card_url ? undefined : "Photo removed after review"
+            }
             className="flex size-10 items-center justify-center overflow-hidden rounded-md bg-muted"
           >
             {v.student_id_card_url ? (

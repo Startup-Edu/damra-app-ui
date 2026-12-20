@@ -1,3 +1,5 @@
+import type { QuestionItem } from "../../_question/_types/question.types"
+
 export type ExamStatus =
   | "UPCOMING"
   | "REGISTRATION_OPEN"
@@ -47,7 +49,17 @@ export interface ExamItem {
   updated_at: string
   registration_count: number
   completed_count: number
-  questions_frozen?: boolean
+}
+
+/** One exam, as its own page and the edit dialog load it. */
+export interface ExamDetail extends ExamItem {
+  /** The exam has started: its questions can't change any more. */
+  questions_frozen: boolean
+  /** Chosen by the teacher, in order. Empty = random. */
+  questions: Pick<
+    QuestionItem,
+    "id" | "question_type" | "question_text_en" | "question_text_kh"
+  >[]
 }
 
 /** Request body (the API normalizes camelCase like snake_case). */
@@ -62,6 +74,8 @@ export interface ExamPayload {
   registrationDeadline: string | null
   timeLimitMinutes: number
   questionsCount: number
+  /** In order; null = random. Left out once the exam has started. */
+  questionIds?: string[] | null
   maxParticipants: number | null
   prizeDescription: string | null
   requiresIdentityVerification: boolean
