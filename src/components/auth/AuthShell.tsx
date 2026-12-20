@@ -1,12 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import type { LucideIcon } from "lucide-react"
-import {
-  ArrowLeft,
-  BarChart3,
-  PanelsTopLeft,
-  ShieldCheck,
-  Trophy,
-} from "lucide-react"
+import { ArrowLeft, BarChart3, ShieldCheck, Trophy } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -62,7 +56,7 @@ export function AuthShell({
               className="flex items-center gap-2 rounded-md lg:hidden pointer-coarse:min-h-11"
               aria-label="Damra App home"
             >
-              <PanelsTopLeft className="size-5 text-primary" aria-hidden />
+              <img src="/logo.svg" alt="" className="size-7" />
               <span className="font-semibold">Damra App</span>
             </Link>
             {back && (
@@ -105,7 +99,7 @@ export function AuthShell({
 
       <aside className="hidden flex-col justify-between gap-12 p-10 lg:flex xl:p-14">
         <div className="flex items-center gap-3">
-          <PanelsTopLeft className="size-7 text-primary" aria-hidden />
+          <img src="/logo.svg" alt="" className="size-10" />
           <div>
             <p className="font-semibold">Damra App</p>
             <p className="text-xs text-muted-foreground">Admin console</p>
