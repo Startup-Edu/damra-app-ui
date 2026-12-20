@@ -35,7 +35,7 @@ interface AuthShellProps {
   title: string
   description?: React.ReactNode
   /** Header link; defaults to sign-in. Pass `false` to hide it. */
-  back?: false | { to: "/" | "/auth/login"; label: string }
+  back?: false | { to: "/auth/login"; label: string }
   children: React.ReactNode
 }
 
