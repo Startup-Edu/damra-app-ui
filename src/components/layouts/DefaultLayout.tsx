@@ -20,7 +20,10 @@ export function DefaultLayout({ children }: { children?: React.ReactNode }) {
       >
         <Header />
 
-        <main className="flex-1 p-4 sm:p-6">{children || <Outlet />}</main>
+        {/* Capped, so rows stay easy to follow on wide screens. */}
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+          {children || <Outlet />}
+        </main>
       </div>
     </div>
   )

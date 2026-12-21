@@ -54,7 +54,8 @@ function QuizPackagesPage() {
       true,
       schoolId || undefined
     )
-  const { data: categories } = useCategoriesQuery(1, 100, "", true)
+  const [categoriesOpened, setCategoriesOpened] = useState(false)
+  const categories = useCategoriesQuery(1, 100, "", true, categoriesOpened)
   const deleteMutation = useDeleteQuizPackageMutation()
 
   const activeFilterCount = [categoryId, schoolId].filter(Boolean).length
@@ -169,11 +170,13 @@ function QuizPackagesPage() {
           filters={
             <>
               <SearchableSelect
-                options={(categories?.data ?? []).map((c) => ({
+                options={(categories.data?.data ?? []).map((c) => ({
                   value: c.id,
                   label: c.name_en,
                   description: c.name_kh || undefined,
                 }))}
+                isLoading={categories.isLoading}
+                onOpen={() => setCategoriesOpened(true)}
                 value={categoryId}
                 onChange={(id) => {
                   setCategoryId(id)

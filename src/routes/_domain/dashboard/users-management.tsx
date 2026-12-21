@@ -18,6 +18,7 @@ import {
 import {
   ConfirmationModal,
   EmptyStateRow,
+  SearchableSelect,
   TableToolbar,
   DataTablePagination,
 } from "@/components/ui/shared"
@@ -27,7 +28,11 @@ import { can } from "@/lib/permissions"
 import { useAuthStore } from "@/store/useAuthStore"
 import { WalletSheet } from "./_ledger/_components/WalletSheet"
 import { ActionButton } from "@/components/ui/action-button"
-import { useUsersQuery, useDeleteUserMutation } from "./_user/_hooks/useUsers"
+import {
+  useDeleteUserMutation,
+  useRolesDropdownQuery,
+  useUsersQuery,
+} from "./_user/_hooks/useUsers"
 import type { UserItem } from "./_user/_types/users.types"
 import { UserDialog } from "./_user/_components/UserDialog"
 import { toast } from "sonner"
@@ -37,15 +42,32 @@ export const Route = createFileRoute("/_domain/dashboard/users-management")({
   component: UsersManagementPage,
 })
 
+const STATUS_OPTIONS = [
+  { value: "active", label: "Active" },
+  { value: "inactive", label: "Inactive" },
+]
+
 function UsersManagementPage() {
   const me = useAuthStore((s) => s.user)
   const canReadWallets = can(me, "read:wallets")
+  const canReadRoles = can(me, "read:roles")
   const canAdjustWallets = can(me, "update:wallets")
   const [walletUser, setWalletUser] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [limit] = useState(10)
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 350)
+  const [roleId, setRoleId] = useState("")
+  const [status, setStatus] = useState("")
+  const [rolesOpened, setRolesOpened] = useState(false)
+  const roles = useRolesDropdownQuery(rolesOpened)
+
+  const activeFilterCount = [roleId, status].filter(Boolean).length
+  const resetFilters = () => {
+    setRoleId("")
+    setStatus("")
+    setPage(1)
+  }
 
   // Dialog triggers
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -55,11 +77,13 @@ function UsersManagementPage() {
   const [userToDelete, setUserToDelete] = useState<UserItem | null>(null)
 
   // Fetch users with React Query
-  const { data, isLoading, isFetching, isError, refetch } = useUsersQuery(
+  const { data, isLoading, isFetching, isError, refetch } = useUsersQuery({
     page,
     limit,
-    debouncedSearch
-  )
+    search: debouncedSearch,
+    roleId: roleId || undefined,
+    isActive: status ? status === "active" : undefined,
+  })
   const deleteMutation = useDeleteUserMutation()
 
   const response = data
@@ -116,6 +140,41 @@ function UsersManagementPage() {
             setSearch(val)
             setPage(1)
           }}
+          filters={
+            <>
+              {canReadRoles && (
+                <SearchableSelect
+                  options={(roles.data?.data ?? []).map((role) => ({
+                    value: role.id,
+                    label: role.name,
+                  }))}
+                  isLoading={roles.isLoading}
+                  onOpen={() => setRolesOpened(true)}
+                  value={roleId}
+                  onChange={(id) => {
+                    setRoleId(id)
+                    setPage(1)
+                  }}
+                  sortable="asc"
+                  placeholder="All roles"
+                  searchPlaceholder="Search roles"
+                  triggerClassName="w-44"
+                />
+              )}
+              <SearchableSelect
+                options={STATUS_OPTIONS}
+                value={status}
+                onChange={(value) => {
+                  setStatus(value)
+                  setPage(1)
+                }}
+                placeholder="Any status"
+                triggerClassName="w-36"
+              />
+            </>
+          }
+          activeFilterCount={activeFilterCount}
+          onResetFilters={resetFilters}
           onRefresh={() => {
             refetch().then(() => {
               toast.success("User list refreshed successfully")
@@ -181,6 +240,12 @@ function UsersManagementPage() {
                         setSearch("")
                         setPage(1)
                       }}
+                    />
+                  ) : activeFilterCount > 0 ? (
+                    <EmptyStateRow
+                      colSpan={5}
+                      variant="filter"
+                      onClear={resetFilters}
                     />
                   ) : (
                     <EmptyStateRow

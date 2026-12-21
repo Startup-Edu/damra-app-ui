@@ -16,6 +16,14 @@ export interface UserItem {
   roles: UserRoleItem[]
 }
 
+export interface ListUsersParams {
+  page: number
+  limit: number
+  search?: string
+  roleId?: string
+  isActive?: boolean
+}
+
 export interface ListUsersResponse {
   success: boolean
   status_code: number

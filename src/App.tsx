@@ -1,7 +1,8 @@
 import { RouterProvider, createRouter } from "@tanstack/react-router"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { useEffect } from "react"
+import { useEffect, useLayoutEffect } from "react"
 import { useAuthStore } from "@/store/useAuthStore"
+import { usePreferencesStore } from "@/store/usePreferencesStore"
 import { ApiError, setUnauthorizedHandler } from "@/api/client"
 import { routeTree } from "./routeTree.gen"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -48,10 +49,28 @@ declare module "@tanstack/react-router" {
 
 export function App() {
   const loadUser = useAuthStore((state) => state.loadUser)
+  const font = usePreferencesStore((state) => state.font)
+  const radius = usePreferencesStore((state) => state.radius)
+  const iconMotion = usePreferencesStore((state) =>
+    [state.animateSidebarIcons && "sidebar", state.animateBodyIcons && "body"]
+      .filter(Boolean)
+      .join(" ")
+  )
 
   useEffect(() => {
     loadUser()
   }, [loadUser])
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.font = font
+    document.documentElement.dataset.radius = radius
+    document.documentElement.dataset.iconMotion = iconMotion
+  }, [font, radius, iconMotion])
+
+  useEffect(() => {
+    // Loaded only when switched on. If it fails to load, icons just stay still.
+    if (iconMotion) import("./styles/icon-motion.css").catch(() => {})
+  }, [iconMotion])
 
   return (
     <QueryClientProvider client={queryClient}>

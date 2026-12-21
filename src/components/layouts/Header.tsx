@@ -1,6 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
-import { UserCircle, LogOut, User, PanelLeft } from "lucide-react"
+import {
+  UserCircle,
+  LogOut,
+  User,
+  PanelLeft,
+  SlidersHorizontal,
+} from "lucide-react"
 import { useLayoutStore } from "@/store/useLayoutStore"
 import { useAuthStore } from "@/store/useAuthStore"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -50,7 +56,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 bg-background border-b px-2 sm:px-4">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-background px-2 sm:px-4">
       <Button
         variant="ghost"
         size="icon"
@@ -99,6 +105,12 @@ export function Header() {
               <Link to="/dashboard/profile">
                 <User />
                 My profile
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/dashboard/preferences">
+                <SlidersHorizontal />
+                Preferences
               </Link>
             </DropdownMenuItem>
 

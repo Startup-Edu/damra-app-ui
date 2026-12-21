@@ -38,7 +38,7 @@ export interface FieldProps {
   /** Message, error object, or a form library's list (the first one shows). */
   error?: unknown
   required?: boolean
-  /** `horizontal` puts the control at the end of the row: switches, checkboxes. */
+  /** `horizontal` is a soft row with the control at its end: switches, checkboxes. */
   orientation?: "vertical" | "horizontal"
   /** Only needed when something outside the field points at the control. */
   id?: string
@@ -105,7 +105,11 @@ export function Field({
       {orientation === "horizontal" ? (
         <div
           data-slot="field"
-          className={cn("flex items-start justify-between gap-4", className)}
+          className={cn(
+            // As wide and as round as an input, so the text lines up with theirs.
+            "flex items-center justify-between gap-4 rounded-md bg-muted px-3 py-2.5",
+            className
+          )}
         >
           <div className="min-w-0 space-y-0.5">
             {labelNode}

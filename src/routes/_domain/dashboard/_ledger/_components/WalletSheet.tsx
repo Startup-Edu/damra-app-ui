@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Separator } from "@/components/ui/separator"
+import { SegmentedControl, StatCard } from "@/components/ui/shared"
 import { formatDateTime } from "@/lib/datetime"
 import { useLastValue, useResetOnOpen } from "@/hooks/use-on-change"
 import {
@@ -29,35 +30,31 @@ interface Props {
   canAdjust: boolean
 }
 
+type Direction = "add" | "remove"
+
+const DIRECTIONS: { value: Direction; label: React.ReactNode }[] = [
+  {
+    value: "add",
+    label: (
+      <>
+        <Plus className="size-3.5" /> Add
+      </>
+    ),
+  },
+  {
+    value: "remove",
+    label: (
+      <>
+        <Minus className="size-3.5" /> Remove
+      </>
+    ),
+  },
+]
+
 const newRequestId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : `req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-
-function Stat({
-  label,
-  value,
-  tone,
-}: {
-  label: string
-  value: string
-  tone?: "bad"
-}) {
-  return (
-    <div className="rounded-lg border p-3">
-      <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p
-        className={
-          tone === "bad"
-            ? "text-lg font-semibold text-destructive tabular-nums"
-            : "text-lg font-semibold tabular-nums"
-        }
-      >
-        {value}
-      </p>
-    </div>
-  )
-}
 
 /** One user's wallet: balance vs ledger, totals by type, recent movements, manual adjustment. */
 export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
@@ -69,7 +66,7 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
   const w = data?.data
   const adjust = useAdjustWalletMutation()
 
-  const [direction, setDirection] = useState<"add" | "remove">("add")
+  const [direction, setDirection] = useState<Direction>("add")
   const [amount, setAmount] = useState("")
   const [reason, setReason] = useState("")
   const [error, setError] = useState("")
@@ -126,7 +123,7 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
             {isLoading ? (
               <div className="grid grid-cols-2 gap-2">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-16" />
+                  <Skeleton key={i} className="h-22.5" />
                 ))}
               </div>
             ) : isError || !w ? (
@@ -144,17 +141,24 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-2">
-                  <Stat label="Balance" value={w.balance.toLocaleString()} />
-                  <Stat
+                  <StatCard
+                    variant="soft"
+                    label="Balance"
+                    value={w.balance.toLocaleString()}
+                  />
+                  <StatCard
+                    variant="soft"
                     label="Ledger total"
                     value={w.ledger.toLocaleString()}
-                    tone={w.difference !== 0 ? "bad" : undefined}
+                    tone={w.difference !== 0 ? "destructive" : "default"}
                   />
-                  <Stat
+                  <StatCard
+                    variant="soft"
                     label="Lifetime earnings"
                     value={w.total_earnings.toLocaleString()}
                   />
-                  <Stat
+                  <StatCard
+                    variant="soft"
                     label="Movements"
                     value={w.by_type
                       .reduce((s, t) => s + t.count, 0)
@@ -214,35 +218,13 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
                       className="space-y-3"
                     >
                       <h3 className="text-xs font-semibold">Adjust balance</h3>
-                      <div className="flex gap-2">
-                        <div
-                          className="inline-flex rounded-md border p-0.5"
-                          role="group"
-                          aria-label="Direction"
-                        >
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant={
-                              direction === "add" ? "secondary" : "ghost"
-                            }
-                            aria-pressed={direction === "add"}
-                            onClick={() => setDirection("add")}
-                          >
-                            <Plus className="size-3.5" /> Add
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant={
-                              direction === "remove" ? "secondary" : "ghost"
-                            }
-                            aria-pressed={direction === "remove"}
-                            onClick={() => setDirection("remove")}
-                          >
-                            <Minus className="size-3.5" /> Remove
-                          </Button>
-                        </div>
+                      <div className="flex items-center gap-2">
+                        <SegmentedControl
+                          label="Direction"
+                          options={DIRECTIONS}
+                          value={direction}
+                          onChange={setDirection}
+                        />
                         <Input
                           aria-label="Coins"
                           inputMode="numeric"
@@ -308,12 +290,12 @@ export function WalletSheet({ userId, onOpenChange, canAdjust }: Props) {
                           <div className="min-w-0">
                             <div className="font-medium">{txLabel(t.type)}</div>
                             <div
-                              className="truncate text-[11px] text-muted-foreground"
+                              className="truncate text-xs text-muted-foreground"
                               title={t.description}
                             >
                               {t.description}
                             </div>
-                            <div className="text-[10px] text-muted-foreground tabular-nums">
+                            <div className="text-xs text-muted-foreground tabular-nums">
                               {formatDateTime(t.created_at)}
                             </div>
                           </div>

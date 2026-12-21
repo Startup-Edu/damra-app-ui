@@ -46,7 +46,7 @@ export function QuizpackDialog({
     useFormDraft(open, quizpack, toDraft(quizpack), validate)
   const create = useCreateQuizPackageMutation()
   const update = useUpdateQuizPackageMutation()
-  const categories = useCategoriesQuery(1, 100, "", true)
+  const categories = useCategoriesQuery(1, 100, "", true, open)
 
   const handleSubmit = () => {
     if (!check()) return
@@ -125,8 +125,23 @@ export function QuizpackDialog({
       </FieldGroup>
 
       <Field
-        label="Free"
-        hint="Turn off to charge coins."
+        label="Questions per session"
+        hint="Up to 50. Leave empty for 10."
+        error={errors.questionsPerSession}
+      >
+        <Input
+          type="number"
+          min={1}
+          max={50}
+          placeholder="10"
+          value={draft.questionsPerSession}
+          onChange={(e) => set({ questionsPerSession: e.target.value })}
+        />
+      </Field>
+
+      <Field
+        label="Free to open"
+        hint="Turn off to set a price in coins."
         orientation="horizontal"
       >
         <Switch
@@ -134,35 +149,17 @@ export function QuizpackDialog({
           onCheckedChange={(isFree) => set({ isFree, priceCoins: "" })}
         />
       </Field>
-
-      <FieldGroup>
-        {!draft.isFree && (
-          <Field label="Price in coins" required error={errors.priceCoins}>
-            <Input
-              type="number"
-              min={1}
-              placeholder="50"
-              value={draft.priceCoins}
-              onChange={(e) => set({ priceCoins: e.target.value })}
-            />
-          </Field>
-        )}
-        <Field
-          label="Questions per session"
-          hint="Up to 50. Leave empty for 10."
-          error={errors.questionsPerSession}
-        >
+      {!draft.isFree && (
+        <Field label="Price in coins" required error={errors.priceCoins}>
           <Input
             type="number"
             min={1}
-            max={50}
-            placeholder="10"
-            value={draft.questionsPerSession}
-            onChange={(e) => set({ questionsPerSession: e.target.value })}
+            placeholder="50"
+            value={draft.priceCoins}
+            onChange={(e) => set({ priceCoins: e.target.value })}
           />
         </Field>
-      </FieldGroup>
-
+      )}
       <Field
         label="Active"
         hint="Inactive packages are hidden from students."

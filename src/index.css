@@ -17,6 +17,16 @@
   font-display: swap;
 }
 
+/* Only downloaded by people who choose it (Preferences page). Cut down from the
+   full family: Latin and Khmer, weights 400-700, small-text shapes. */
+@font-face {
+  font-family: "Google Sans";
+  src: url("./assets/fonts/GoogleSans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -80,6 +90,13 @@
   --sb-thumb-hover: rgb(255 255 255 / 0.3);
 }
 
+/* Inputs are the colour of the card they are on. A dialog is a step lighter, so
+   there "card" means the dialog; the border goes up with it to stay as clear. */
+[data-theme="dark"] [data-slot="dialog-content"] {
+  --card: var(--popover);
+  --input: color-mix(in srgb, var(--ink) 8%, var(--line-strong));
+}
+
 @theme inline {
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
@@ -129,6 +146,9 @@
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
+  /* For something 4px (p-1) inside a rounded box: same centre, even gap. */
+  --radius-lg-inner: calc(var(--radius-lg) - 4px);
+  --radius-md-inner: calc(var(--radius-md) - 4px);
 
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);

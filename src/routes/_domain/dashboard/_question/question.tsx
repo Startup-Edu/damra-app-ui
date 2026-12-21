@@ -69,11 +69,13 @@ function QuestionsPage() {
     type || undefined,
     difficulty || undefined
   )
-  const { data: grades } = useGradesQuery(1, 100, "")
-  const { data: allCategories } = useCategoriesQuery(1, 100, "", true)
-  const { data: gradeCategories } = useGradeCategoriesQuery(gradeId, !!gradeId)
-  const ofGrade = (gradeId && gradeCategories?.data) || []
-  const categories = ofGrade.length ? ofGrade : (allCategories?.data ?? [])
+  const [gradesOpened, setGradesOpened] = useState(false)
+  const [categoriesOpened, setCategoriesOpened] = useState(false)
+  const grades = useGradesQuery(1, 100, "", gradesOpened)
+  const allCategories = useCategoriesQuery(1, 100, "", true, categoriesOpened)
+  const gradeCategories = useGradeCategoriesQuery(gradeId, categoriesOpened)
+  const ofGrade = (gradeId && gradeCategories.data?.data) || []
+  const categories = ofGrade.length ? ofGrade : (allCategories.data?.data ?? [])
   const deleteMutation = useDeleteQuestionMutation()
 
   const activeFilterCount = Object.values(filters).filter(Boolean).length
@@ -179,7 +181,9 @@ function QuestionsPage() {
           filters={
             <>
               <SearchableSelect
-                options={(grades?.data ?? []).map(toOption)}
+                options={(grades.data?.data ?? []).map(toOption)}
+                isLoading={grades.isLoading}
+                onOpen={() => setGradesOpened(true)}
                 value={gradeId}
                 onChange={(id) => filter({ gradeId: id, categoryId: "" })}
                 placeholder="All grades"
@@ -188,6 +192,8 @@ function QuestionsPage() {
               />
               <SearchableSelect
                 options={categories.map(toOption)}
+                isLoading={allCategories.isLoading || gradeCategories.isLoading}
+                onOpen={() => setCategoriesOpened(true)}
                 value={categoryId}
                 onChange={(id) => filter({ categoryId: id })}
                 sortable="asc"

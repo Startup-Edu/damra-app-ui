@@ -186,7 +186,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 group-data-size/dialog:shrink-0 group-data-size/dialog:px-6 group-data-size/dialog:py-4 max-sm:group-data-size/dialog:px-4 sm:flex-row sm:justify-end",
+        "flex flex-col-reverse gap-2 group-data-size/dialog:shrink-0 group-data-size/dialog:px-6 group-data-size/dialog:pt-4 group-data-size/dialog:pb-6 max-sm:group-data-size/dialog:px-4 max-sm:group-data-size/dialog:pb-4 sm:flex-row sm:justify-end",
         className
       )}
       {...props}

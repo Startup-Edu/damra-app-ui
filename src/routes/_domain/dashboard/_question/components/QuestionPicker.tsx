@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Eye, X } from "lucide-react"
 
 import { Alert } from "@/components/ui/alert"
@@ -8,15 +8,23 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   CheckRow,
+  DataTablePagination,
   EmptyState,
   SearchableSelect,
   SearchInput,
+  SegmentedControl,
   SortableList,
 } from "@/components/ui/shared"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useLastValue } from "@/hooks/use-on-change"
 import { plainText } from "@/lib/rich-text"
+import {
+  usePreferencesStore,
+  type QuestionLanguage,
+} from "@/store/usePreferencesStore"
 import { useCategoriesQuery } from "../../_category/_hooks/useCategory"
+import { useGradesQuery } from "../../_grade/_hooks/useGrade"
+import { useGradeCategoriesQuery } from "../../_grade/_hooks/useGradeCategory"
 import { useQuestionQuery, useQuestionsQuery } from "../_hooks/useQuestion"
 import { DIFFICULTIES, QUESTION_TYPES } from "../_lib/labels"
 import type { QuestionItem } from "../_types/question.types"
@@ -27,20 +35,56 @@ export type PickedQuestion = Pick<
   QuestionItem,
   "id" | "question_type" | "question_text_en" | "question_text_kh"
 > &
-  Partial<Pick<QuestionItem, "difficulty_level" | "category">>
+  Partial<Pick<QuestionItem, "difficulty_level" | "grade" | "category">>
 
-const textOf = (q: PickedQuestion) => q.question_text_en || q.question_text_kh
+const PAGE_SIZE = 20
+
+const toOption = (item: { id: string; name_en: string; name_kh: string }) => ({
+  value: item.id,
+  label: item.name_en,
+  description: item.name_kh || undefined,
+})
+
+/** The question in the chosen language, or in the other if that one is missing. */
+const textOf = (q: PickedQuestion, language: QuestionLanguage) =>
+  language === "kh"
+    ? q.question_text_kh || q.question_text_en
+    : q.question_text_en || q.question_text_kh
+
+const LANGUAGES: { value: QuestionLanguage; label: string }[] = [
+  { value: "en", label: "English" },
+  { value: "kh", label: "Khmer" },
+]
+
+function LanguageSwitch() {
+  const { questionLanguage, setQuestionLanguage } = usePreferencesStore()
+  return (
+    <SegmentedControl
+      label="Question language"
+      size="xs"
+      options={LANGUAGES}
+      value={questionLanguage}
+      onChange={setQuestionLanguage}
+    />
+  )
+}
 
 function QuestionSummary({ question }: { question: PickedQuestion }) {
+  const language = usePreferencesStore((s) => s.questionLanguage)
+  const text = textOf(question, language)
   return (
     <>
-      <span className="line-clamp-2 font-medium wrap-break-word">
-        <RichText inline text={textOf(question)} />
+      <span
+        lang={text === question.question_text_kh ? "km" : "en"}
+        className="line-clamp-2 font-medium wrap-break-word"
+      >
+        <RichText inline text={text} />
       </span>
       <span className="block text-xs text-muted-foreground">
         {[
           question.difficulty_level && DIFFICULTIES[question.difficulty_level],
           QUESTION_TYPES[question.question_type],
+          question.grade?.name_en,
           question.category?.name_en,
         ]
           .filter(Boolean)
@@ -67,22 +111,42 @@ export function QuestionPicker({
   initialCategoryId?: string
 }) {
   const [tab, setTab] = useState("pick")
+  const language = usePreferencesStore((s) => s.questionLanguage)
+  const topRef = useRef<HTMLDivElement>(null)
+  const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
+  const [gradeId, setGradeId] = useState("")
   const [categoryId, setCategoryId] = useState(initialCategoryId)
   const [previewId, setPreviewId] = useState<string | null>(null)
 
-  const categories = useCategoriesQuery(1, 100, "", true)
+  const [gradesOpened, setGradesOpened] = useState(false)
+  // A category chosen beforehand needs the list for its name.
+  const [categoriesOpened, setCategoriesOpened] = useState(!!initialCategoryId)
+  const grades = useGradesQuery(1, 100, "", gradesOpened)
+  const allCategories = useCategoriesQuery(1, 100, "", true, categoriesOpened)
+  const gradeCategories = useGradeCategoriesQuery(gradeId, categoriesOpened)
+  // A grade without categories of its own can use all of them.
+  const ofGrade = (gradeId && gradeCategories.data?.data) || []
+  const categories = ofGrade.length ? ofGrade : (allCategories.data?.data ?? [])
   const bank = useQuestionsQuery(
-    1,
-    100,
+    page,
+    PAGE_SIZE,
     useDebouncedValue(search, 350),
-    categoryId || undefined
+    categoryId || undefined,
+    gradeId || undefined
   )
   const shown = bank.data?.data ?? []
   const preview = useQuestionQuery(previewId)
   // Stays while the dialog slides away.
   const previewed = useLastValue(preview.data?.data ?? null)
 
+  /** Every new list starts at its top. */
+  const goTo = (next: number) => {
+    setPage(next)
+    topRef.current?.closest("[data-slot=dialog-body]")?.scrollTo?.({ top: 0 })
+  }
+
+  const labelOf = (q: PickedQuestion) => plainText(textOf(q, language))
   const isSelected = (q: PickedQuestion) => selected.some((s) => s.id === q.id)
   const add = (questions: PickedQuestion[]) =>
     onChange([...selected, ...questions.filter((q) => !isSelected(q))])
@@ -96,7 +160,7 @@ export function QuestionPicker({
       variant="ghost"
       size="icon-sm"
       className="text-muted-foreground"
-      aria-label={`Preview ${plainText(textOf(q))}`}
+      aria-label={`Preview ${labelOf(q)}`}
       loading={previewId === q.id && preview.isFetching}
       onClick={() => setPreviewId(q.id)}
     >
@@ -106,36 +170,61 @@ export function QuestionPicker({
 
   return (
     <>
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
-          <TabsTrigger value="pick">Pick questions</TabsTrigger>
-          <TabsTrigger value="selected" count={selected.length}>
-            Selected
-          </TabsTrigger>
-        </TabsList>
+      <Tabs ref={topRef} value={tab} onValueChange={setTab}>
+        {/* The dialog scrolls behind the tabs and filters. Phones are short, so
+            there only the filters stay. The row starts where it sticks, over the
+            dialog's 4px of top space, so it never moves. */}
+        <div className="z-10 flex items-center justify-between gap-3 bg-popover sm:sticky sm:-top-1 sm:-mt-1 sm:pt-1">
+          <TabsList className="min-w-0 flex-1">
+            <TabsTrigger value="pick">Pick questions</TabsTrigger>
+            <TabsTrigger value="selected" count={selected.length}>
+              Selected
+            </TabsTrigger>
+          </TabsList>
+          <LanguageSwitch />
+        </div>
 
         <TabsContent value="pick" className="space-y-3">
-          <div className="flex flex-wrap gap-2">
+          <div className="sticky -top-1 z-10 -mt-4 flex flex-wrap gap-2 border-b border-border/60 bg-popover pt-4 pb-3 sm:top-9 sm:pointer-coarse:top-13">
             <SearchInput
               placeholder="Search questions"
               value={search}
-              onValueChange={setSearch}
+              onValueChange={(value) => {
+                setSearch(value)
+                goTo(1)
+              }}
+              isLoading={bank.isFetching}
               // Enter would otherwise send the form.
               onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-              containerClassName="min-w-48 flex-1"
+              containerClassName="w-full sm:w-auto sm:flex-1"
             />
             <SearchableSelect
-              options={(categories.data?.data ?? []).map((c) => ({
-                value: c.id,
-                label: c.name_en,
-                description: c.name_kh || undefined,
-              }))}
+              options={(grades.data?.data ?? []).map(toOption)}
+              isLoading={grades.isLoading}
+              onOpen={() => setGradesOpened(true)}
+              value={gradeId}
+              onChange={(id) => {
+                setGradeId(id)
+                setCategoryId("")
+                goTo(1)
+              }}
+              placeholder="All grades"
+              searchPlaceholder="Search grades"
+              className="min-w-0 flex-1 sm:w-40 sm:flex-none"
+            />
+            <SearchableSelect
+              options={categories.map(toOption)}
+              isLoading={allCategories.isLoading || gradeCategories.isLoading}
+              onOpen={() => setCategoriesOpened(true)}
               value={categoryId}
-              onChange={setCategoryId}
+              onChange={(id) => {
+                setCategoryId(id)
+                goTo(1)
+              }}
               sortable="asc"
               placeholder="All categories"
               searchPlaceholder="Search categories"
-              className="w-full sm:w-52"
+              className="min-w-0 flex-1 sm:w-44 sm:flex-none"
             />
           </div>
           {bank.isLoading ? (
@@ -145,10 +234,12 @@ export function QuestionPicker({
           ) : shown.length === 0 ? (
             <EmptyState
               variant="filter"
-              description="No question matches this search and category."
+              description="No question matches this search and these filters."
               onClear={() => {
                 setSearch("")
+                setGradeId("")
                 setCategoryId("")
+                goTo(1)
               }}
             />
           ) : (
@@ -180,6 +271,16 @@ export function QuestionPicker({
                   </div>
                 ))}
               </div>
+              <DataTablePagination
+                page={page}
+                totalPages={bank.data?.total_pages ?? 1}
+                totalElements={bank.data?.total_elements}
+                limit={PAGE_SIZE}
+                onPageChange={goTo}
+                entityLabel="questions"
+                // -5 is the space the dialog keeps below its content.
+                className="sticky -bottom-5 z-10 -mb-5 bg-popover px-0 sm:px-0"
+              />
             </>
           )}
         </TabsContent>
@@ -196,7 +297,7 @@ export function QuestionPicker({
               items={selected}
               onReorder={onChange}
               onRemove={(q) => remove([q])}
-              getLabel={(q) => plainText(textOf(q))}
+              getLabel={labelOf}
               renderItem={(q) => (
                 <div className="flex items-center gap-1">
                   <div className="min-w-0 flex-1">
@@ -219,7 +320,7 @@ export function QuestionPicker({
                     variant="ghost"
                     size="icon-sm"
                     className="text-muted-foreground"
-                    aria-label={`Remove ${plainText(textOf(q))}`}
+                    aria-label={`Remove ${labelOf(q)}`}
                     onClick={() => remove([q])}
                   >
                     <X />

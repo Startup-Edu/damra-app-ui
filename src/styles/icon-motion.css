@@ -1,0 +1,258 @@
+/*
+ * Animated icons (Preferences page, off by default): an icon moves once when you
+ * point at the button, link or menu item it is in, or reach it with the keyboard.
+ * <html data-icon-motion> says where: "sidebar", "body" or both.
+ *
+ * Works on Lucide's class names, so components need nothing. `:nth-child` counts
+ * the shapes as Lucide draws them: look again after upgrading lucide-react.
+ */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(
+      [data-icon-motion~="sidebar"] #app-sidebar *,
+      [data-icon-motion~="body"] :not(#app-sidebar *)
+    ):is(a, button, [role="menuitem"]):is(:hover, :focus-visible) {
+    /* Any icon without a movement of its own. Spinners and the signs of a
+       control's state (arrows, ticks) already mean something: they stay still. */
+    .lucide:where(
+      :not(
+        .animate-spin,
+        .lucide-loader-circle,
+        .lucide-check,
+        [class*="lucide-chevron"]
+      )
+    ) {
+      overflow: visible;
+      animation: icon-lift 0.4s ease;
+    }
+
+    /* The whole icon moves. */
+    :is(.lucide-settings, .lucide-refresh-cw):where(:not(.animate-spin)) {
+      animation: icon-spin 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    :is(.lucide-pencil, .lucide-trophy) {
+      transform-origin: 10% 90%;
+      animation: icon-wiggle 0.6s ease;
+    }
+    .lucide-trophy {
+      transform-origin: 50% 100%;
+    }
+    .lucide-eye {
+      animation: icon-blink 0.4s ease;
+    }
+
+    /* Only parts of the icon move. */
+    :is(
+      .lucide-trash-2,
+      .lucide-square-pen,
+      .lucide-plus,
+      .lucide-download,
+      .lucide-circle-check,
+      .lucide-lock,
+      .lucide-layout-dashboard,
+      .lucide-folder-tree,
+      .lucide-graduation-cap,
+      .lucide-file-question-mark,
+      .lucide-circle-question-mark,
+      .lucide-book-open,
+      .lucide-layers,
+      .lucide-clipboard-list,
+      .lucide-swords,
+      .lucide-school,
+      .lucide-chart-line,
+      .lucide-coins,
+      .lucide-users,
+      .lucide-user-plus,
+      .lucide-user-check,
+      .lucide-shield-check,
+      .lucide-scroll-text,
+      .lucide-activity
+    ) {
+      animation: none;
+      > * {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+    }
+
+    /* The lid turns around its left end; both shapes share that point. */
+    .lucide-trash-2 > :nth-child(n + 4) {
+      transform-box: view-box;
+      transform-origin: 3px 6px;
+      animation: icon-lid 0.5s ease;
+    }
+    .lucide-square-pen > :nth-child(2) {
+      transform-origin: 10% 90%;
+      animation: icon-wiggle 0.6s ease;
+    }
+    :is(.lucide-plus > *, .lucide-user-plus > :nth-child(n + 3)) {
+      animation: icon-turn 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .lucide-download > :nth-child(odd) {
+      animation: icon-drop 0.5s ease;
+    }
+    :is(
+      .lucide-lock > :nth-child(2),
+      .lucide-graduation-cap > :nth-child(-n + 2),
+      .lucide-coins > :is(:nth-child(2), :nth-child(4)),
+      .lucide-folder-tree > :nth-child(-n + 2),
+      .lucide-layers > *,
+      .lucide-users > *
+    ) {
+      animation: icon-hop 0.5s ease;
+    }
+    :is(.lucide-layout-dashboard > *, .lucide-school > :nth-child(6)) {
+      animation: icon-beat 0.6s ease;
+    }
+    /* One part after the other. */
+    :is(
+      .lucide-layout-dashboard > :nth-child(2),
+      .lucide-folder-tree > :nth-child(2),
+      .lucide-layers > :nth-child(2),
+      .lucide-users > :is(:nth-child(2), :nth-child(3))
+    ) {
+      animation-delay: 0.08s;
+    }
+    :is(
+      .lucide-layout-dashboard > :nth-child(3),
+      .lucide-layers > :nth-child(3)
+    ) {
+      animation-delay: 0.16s;
+    }
+    .lucide-layout-dashboard > :nth-child(4) {
+      animation-delay: 0.24s;
+    }
+
+    :is(
+      .lucide-file-question-mark > :nth-child(3),
+      .lucide-circle-question-mark > :nth-child(2)
+    ) {
+      animation: icon-wiggle 0.6s ease;
+    }
+    .lucide-book-open > :nth-child(2) {
+      animation: icon-flutter 0.5s ease;
+    }
+    .lucide-swords > * {
+      --icon-x: -2.5px;
+      animation: icon-clash 0.5s ease;
+    }
+    .lucide-swords > :nth-child(n + 5) {
+      --icon-x: 2.5px;
+    }
+
+    /* --icon-line is the length of the line, in the icon's own units. */
+    :is(
+      .lucide-circle-check > :nth-child(2),
+      .lucide-shield-check > :nth-child(2),
+      .lucide-user-check > :nth-child(1),
+      .lucide-scroll-text > :nth-child(-n + 2),
+      .lucide-clipboard-list > :nth-child(3),
+      .lucide-clipboard-list > :nth-child(4),
+      .lucide-chart-line > :nth-child(2),
+      .lucide-activity > *
+    ) {
+      --icon-line: 9px;
+      animation: icon-draw 0.5s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+    }
+    .lucide-chart-line > :nth-child(2) {
+      --icon-line: 17px;
+    }
+    .lucide-activity > :nth-child(1) {
+      --icon-line: 50px;
+      animation-duration: 0.8s;
+    }
+    :is(
+      .lucide-scroll-text > :nth-child(-n + 2),
+      .lucide-clipboard-list > :is(:nth-child(3), :nth-child(4))
+    ) {
+      --icon-line: 5px;
+    }
+    .lucide-scroll-text > :nth-child(1),
+    .lucide-clipboard-list > :nth-child(4) {
+      animation-delay: 0.12s;
+    }
+  }
+}
+
+@keyframes icon-lift {
+  50% {
+    transform: translateY(-2px) scale(1.08);
+  }
+}
+@keyframes icon-spin {
+  from {
+    transform: rotate(-180deg);
+  }
+}
+@keyframes icon-wiggle {
+  25% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes icon-blink {
+  50% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes icon-lid {
+  50% {
+    transform: translateY(-3px) rotate(-16deg);
+  }
+}
+@keyframes icon-turn {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+@keyframes icon-drop {
+  40% {
+    transform: translateY(4px);
+  }
+  70% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes icon-hop {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes icon-beat {
+  25% {
+    transform: scale(1.2);
+  }
+  50% {
+    transform: scale(0.94);
+  }
+  75% {
+    transform: scale(1.08);
+  }
+}
+@keyframes icon-flutter {
+  50% {
+    transform: scaleX(0.7);
+  }
+}
+@keyframes icon-clash {
+  40% {
+    transform: translateX(var(--icon-x));
+  }
+  70% {
+    transform: translateX(calc(var(--icon-x) * -0.4));
+  }
+}
+@keyframes icon-draw {
+  from {
+    stroke-dasharray: var(--icon-line);
+    stroke-dashoffset: var(--icon-line);
+  }
+  to {
+    stroke-dasharray: var(--icon-line);
+    stroke-dashoffset: 0;
+  }
+}
