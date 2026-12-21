@@ -77,10 +77,11 @@ export function useAuditLogQuery(id: string | null, enabled = true) {
   })
 }
 
-export function useAuditFacetsQuery() {
+export function useAuditFacetsQuery(enabled = true) {
   return useQuery({
     queryKey: [...KEY, "facets"],
     queryFn: auditLogService.facets,
+    enabled,
     staleTime: 60_000,
   })
 }

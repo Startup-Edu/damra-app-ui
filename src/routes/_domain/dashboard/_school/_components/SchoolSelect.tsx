@@ -30,7 +30,12 @@ export function SchoolSelect({
 }: SchoolSelectProps) {
   const [search, setSearch] = useState("")
   const debounced = useDebouncedValue(search, 300)
-  const { data, isFetching } = useSchoolOptionsQuery(debounced)
+  const [opened, setOpened] = useState(false)
+  const { data, isFetching } = useSchoolOptionsQuery(
+    debounced,
+    // A chosen school without a label needs the list for its name.
+    opened || (!!value && !selectedLabel)
+  )
   const schools = useMemo(() => data?.data ?? [], [data])
 
   const options = useMemo(
@@ -54,6 +59,7 @@ export function SchoolSelect({
           schools.find((s) => s.id === next)
         )
       }
+      onOpen={() => setOpened(true)}
       onSearchChange={setSearch}
       isLoading={isFetching}
       selectedLabel={selectedLabel}

@@ -1,5 +1,7 @@
 import { apiClient } from "@/api/client"
+import { toParams } from "@/api/types"
 import type {
+  ListUsersParams,
   ListUsersResponse,
   CreateUserDTO,
   UpdateUserDTO,
@@ -7,9 +9,9 @@ import type {
 } from "../_types/users.types"
 
 export const superAdminUserService = {
-  listUsers: async (page = 1, limit = 10, search = "") => {
+  listUsers: async (params: ListUsersParams) => {
     return apiClient.get<ListUsersResponse>("/admin/users", {
-      params: { page: String(page), limit: String(limit), search },
+      params: toParams({ ...params }),
     })
   },
 
@@ -43,7 +45,7 @@ export const superAdminUserService = {
     return apiClient.get<{
       success: boolean
       data: { id: string; name: string }[]
-    }>("/admin/roles/dropdownList")
+    }>("/admin/roles/dropdownList", { params: { limit: "100" } })
   },
 }
 export const superAdminUsersService = superAdminUserService

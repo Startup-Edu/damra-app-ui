@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   DataTable,
   DateRangeFilter,
+  SegmentedControl,
   type DataTableColumn,
   type DateRangeValue,
 } from "@/components/ui/shared"
@@ -38,7 +39,10 @@ export const Route = createFileRoute("/_domain/dashboard/_report/reports")({
   component: ReportsPage,
 })
 
-const PRESETS = [7, 30, 90] as const
+const PRESETS = [7, 30, 90].map((days) => ({
+  value: days,
+  label: `${days} days`,
+}))
 const localDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
@@ -202,27 +206,15 @@ function ReportsPage() {
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <div
-          className="inline-flex rounded-md border p-0.5"
-          role="group"
-          aria-label="Period"
-        >
-          {PRESETS.map((d) => (
-            <Button
-              key={d}
-              size="sm"
-              variant={preset === d ? "secondary" : "ghost"}
-              aria-pressed={preset === d}
-              className="h-7"
-              onClick={() => {
-                setPreset(d)
-                setCustom(undefined)
-              }}
-            >
-              {d} days
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Period"
+          options={PRESETS}
+          value={preset}
+          onChange={(days) => {
+            setPreset(days)
+            setCustom(undefined)
+          }}
+        />
         <DateRangeFilter
           value={custom}
           placeholder="Custom range"

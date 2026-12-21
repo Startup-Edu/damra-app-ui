@@ -48,7 +48,8 @@ function AuditLogsPage() {
   const [openId, setOpenId] = useState<string | null>(null)
   const debounced = useDebouncedValue(search, 350)
 
-  const facets = useAuditFacetsQuery()
+  const [facetsOpened, setFacetsOpened] = useState(false)
+  const facets = useAuditFacetsQuery(facetsOpened)
   const tableOptions = (facets.data?.data.tables ?? []).map((t) => ({
     value: t,
     label: t,
@@ -224,6 +225,8 @@ function AuditLogsPage() {
               ) : (
                 <SearchableSelect
                   options={tableOptions}
+                  isLoading={facets.isLoading}
+                  onOpen={() => setFacetsOpened(true)}
                   value={tableName}
                   onChange={resetPage(setTableName)}
                   placeholder="Any table"
@@ -232,6 +235,8 @@ function AuditLogsPage() {
               )}
               <SearchableSelect
                 options={opOptions}
+                isLoading={facets.isLoading}
+                onOpen={() => setFacetsOpened(true)}
                 value={operation}
                 onChange={resetPage(setOperation)}
                 placeholder="Any action"
@@ -247,8 +252,8 @@ function AuditLogsPage() {
           activeFilterCount={activeFilterCount}
           onResetFilters={resetFilters}
           onRefresh={() =>
-            Promise.all([refetch(), facets.refetch()]).then(() =>
-              toast.success("Audit log refreshed")
+            Promise.all([refetch(), facetsOpened && facets.refetch()]).then(
+              () => toast.success("Audit log refreshed")
             )
           }
           isRefreshing={isFetching}

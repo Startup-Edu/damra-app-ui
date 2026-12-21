@@ -70,8 +70,9 @@ function StudentVerificationPage() {
 
   const { data: statsData } = useStudentVerificationStatsQuery()
   const stats = statsData?.data
-  const { data: gradesResponse } = useGradesQuery(1, 100, "")
-  const gradeOptions = (gradesResponse?.data ?? []).map((g) => ({
+  const [gradesOpened, setGradesOpened] = useState(false)
+  const grades = useGradesQuery(1, 100, "", gradesOpened)
+  const gradeOptions = (grades.data?.data ?? []).map((g) => ({
     value: g.id,
     label: g.name_en,
     description: g.name_kh,
@@ -256,6 +257,8 @@ function StudentVerificationPage() {
             <>
               <SearchableSelect
                 options={gradeOptions}
+                isLoading={grades.isLoading}
+                onOpen={() => setGradesOpened(true)}
                 value={gradeId}
                 onChange={(value) => {
                   setGradeId(value)

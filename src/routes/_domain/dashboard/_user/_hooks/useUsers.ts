@@ -5,13 +5,17 @@ import {
   keepPreviousData,
 } from "@tanstack/react-query"
 import { superAdminUserService } from "../_services/users.service"
-import type { CreateUserDTO, UpdateUserDTO } from "../_types/users.types"
+import type {
+  CreateUserDTO,
+  ListUsersParams,
+  UpdateUserDTO,
+} from "../_types/users.types"
 import { toast } from "sonner"
 
-export function useUsersQuery(page: number, limit: number, search: string) {
+export function useUsersQuery(params: ListUsersParams) {
   return useQuery({
-    queryKey: ["users", page, limit, search],
-    queryFn: () => superAdminUserService.listUsers(page, limit, search),
+    queryKey: ["users", params],
+    queryFn: () => superAdminUserService.listUsers(params),
     placeholderData: keepPreviousData,
   })
 }

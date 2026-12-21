@@ -22,7 +22,7 @@ export function GradeCategoriesDialog({
 }: GradeCategoriesDialogProps) {
   const [selected, setSelected] = useState<string[]>([])
   const [serverError, setServerError] = useState("")
-  const categoriesQuery = useCategoriesQuery(1, 100, "", true)
+  const categoriesQuery = useCategoriesQuery(1, 100, "", true, open)
   const assignedQuery = useGradeCategoriesQuery(grade?.id || "", open)
   const sync = useSyncGradeCategoriesMutation()
 

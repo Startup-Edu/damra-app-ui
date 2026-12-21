@@ -43,6 +43,9 @@ phones don't zoom in.
 Start with the phone and add `sm:`, `md:` and `lg:` for more room. `FieldGroup`,
 `StatGrid`, `PageHeader`, `DataTable` and `TableToolbar` already do this.
 
+Pages stop growing at 1280px (`max-w-7xl`) and stay in the middle. The app layout does
+this; a page only sets a width of its own to be narrower, like Profile.
+
 A page never scrolls sideways. If something is wide by nature, let that one thing
 scroll.
 
@@ -56,3 +59,10 @@ scroll.
 | `rounded-lg`   | Cards, menus              |
 | `rounded-xl`   | Dialogs                   |
 | `rounded-full` | Badges, avatars, switches |
+
+People can change these sizes on the Preferences page (all but `rounded-full`), so
+use these classes only: plain `rounded` and fixed sizes ignore their choice.
+
+Something 4px (`p-1`) inside a rounded box needs a smaller corner than the box, or
+the gap looks uneven. Use `rounded-lg-inner` inside `rounded-lg` (menu items) and
+`rounded-md-inner` inside `rounded-md` (segmented tabs).

@@ -45,8 +45,10 @@ export interface SearchableSelectProps {
   onSearchChange?: (query: string) => void
   /** Trigger text when `value` isn't among the current `options` (server search). */
   selectedLabel?: string
-  /** The caller is fetching options (server search). */
+  /** The caller is fetching options. */
   isLoading?: boolean
+  /** Called when the list opens: start fetching `options` here, not earlier. */
+  onOpen?: () => void
 }
 
 /**
@@ -71,6 +73,7 @@ export function SearchableSelect({
   onSearchChange,
   selectedLabel,
   isLoading = false,
+  onOpen,
 }: SearchableSelectProps) {
   const control = useFieldControl(id ? { id } : {})
   const listId = React.useId()
@@ -107,6 +110,7 @@ export function SearchableSelect({
 
   const handleOpenChange = (next: boolean) => {
     if (next) {
+      onOpen?.()
       setActive(
         Math.max(
           0,
@@ -227,7 +231,7 @@ export function SearchableSelect({
           }
           onKeyDown={handleKeyDown}
           containerClassName="mb-1"
-          className="border-transparent bg-muted hover:border-transparent focus-visible:border-transparent focus-visible:outline-none"
+          className="rounded-lg-inner border-transparent bg-muted hover:border-transparent focus-visible:border-transparent focus-visible:outline-none"
         />
         <div
           id={listId}
@@ -254,7 +258,7 @@ export function SearchableSelect({
                 }
                 onClick={() => pick(option)}
                 className={cn(
-                  "flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-sm pointer-coarse:min-h-11",
+                  "flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-lg-inner px-2.5 py-1.5 text-sm pointer-coarse:min-h-11",
                   index === active && "bg-accent",
                   option.disabled && "cursor-not-allowed opacity-50"
                 )}
@@ -288,7 +292,7 @@ export function SearchableSelect({
             role="status"
             className="px-2.5 py-6 text-center text-sm text-muted-foreground"
           >
-            {isLoading ? "Searching…" : emptyMessage}
+            {isLoading ? (query ? "Searching…" : "Loading…") : emptyMessage}
           </p>
         )}
       </PopoverContent>

@@ -60,8 +60,10 @@ function LearningPathPage() {
       categoryId || undefined,
       gradeId || undefined
     )
-  const { data: categories } = useCategoriesQuery(1, 100, "", true)
-  const { data: grades } = useGradesQuery(1, 100, "")
+  const [categoriesOpened, setCategoriesOpened] = useState(false)
+  const [gradesOpened, setGradesOpened] = useState(false)
+  const categories = useCategoriesQuery(1, 100, "", true, categoriesOpened)
+  const grades = useGradesQuery(1, 100, "", gradesOpened)
   const deleteMutation = useDeleteLearningPathMutation()
 
   const activeFilterCount = [categoryId, gradeId].filter(Boolean).length
@@ -193,7 +195,9 @@ function LearningPathPage() {
           filters={
             <>
               <SearchableSelect
-                options={(categories?.data ?? []).map(toOption)}
+                options={(categories.data?.data ?? []).map(toOption)}
+                isLoading={categories.isLoading}
+                onOpen={() => setCategoriesOpened(true)}
                 value={categoryId}
                 onChange={(id) => {
                   setCategoryId(id)
@@ -205,7 +209,9 @@ function LearningPathPage() {
                 triggerClassName="w-48"
               />
               <SearchableSelect
-                options={(grades?.data ?? []).map(toOption)}
+                options={(grades.data?.data ?? []).map(toOption)}
+                isLoading={grades.isLoading}
+                onOpen={() => setGradesOpened(true)}
                 value={gradeId}
                 onChange={(id) => {
                   setGradeId(id)

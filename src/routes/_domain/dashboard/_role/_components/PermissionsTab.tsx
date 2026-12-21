@@ -121,10 +121,10 @@ export function PermissionsTab({ active = true }: PermissionsTabProps) {
                   Array.from({ length: 4 }).map((_, idx) => (
                     <TableRow key={idx}>
                       <TableCell className="pl-6">
-                        <Skeleton className="h-4 w-16 rounded" />
+                        <Skeleton className="h-4 w-16 rounded-xs" />
                       </TableCell>
                       <TableCell>
-                        <Skeleton className="h-4 w-20 rounded" />
+                        <Skeleton className="h-4 w-20 rounded-xs" />
                       </TableCell>
                       <TableCell>
                         <Skeleton className="h-5 w-24 rounded-full" />

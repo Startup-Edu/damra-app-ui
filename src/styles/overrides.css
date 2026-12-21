@@ -2,7 +2,7 @@
  * Dashboard overrides of the shared Damra tokens (tokens.css is a copy: never
  * edit it). 1 and 2 are known mismatches in the published design system, also
  * carried by damra-play; remove them once the system is fixed at the source.
- * 3 is ours.
+ * 3 to 5 are ours.
  */
 
 /* 1. One family for Khmer and Latin. The token file's text styles name
@@ -22,4 +22,37 @@
  *    cards there (index.css), where the token's #8a9499 drops under 4.5:1. */
 [data-theme="dark"] {
   --ink-subtle: #949da2;
+}
+
+/* 4. Corner style (Preferences page): the sizes of tokens.css, times a scale.
+ *    Not tied to :root, so a preview can show a style that isn't in use. */
+[data-radius] {
+  --radius-scale: 1;
+  --radius-xs: calc(4px * var(--radius-scale));
+  --radius-sm: calc(6px * var(--radius-scale));
+  --radius-md: calc(8px * var(--radius-scale));
+  --radius-lg: calc(12px * var(--radius-scale));
+  --radius-xl: calc(16px * var(--radius-scale));
+}
+[data-radius="none"] {
+  --radius-scale: 0;
+}
+[data-radius="sm"] {
+  --radius-scale: 0.5;
+}
+[data-radius="lg"] {
+  --radius-scale: 1.5;
+}
+
+/* 5. Interface font (Preferences page). Inter repeats the list of tokens.css, so
+ *    its preview keeps its own font while Google Sans is in use. */
+[data-font="inter"] {
+  --font-sans:
+    "Inter Khmer Looped", "Noto Sans Khmer", system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+}
+[data-font="google-sans"] {
+  --font-sans:
+    "Google Sans", "Inter Khmer Looped", "Noto Sans Khmer", system-ui,
+    -apple-system, "Segoe UI", sans-serif;
 }

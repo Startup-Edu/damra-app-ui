@@ -20,7 +20,8 @@ function ItemText({ item }: { item: AnswerItem | undefined }) {
   )
 }
 
-const ROW = "flex items-start gap-3 rounded-md bg-muted px-3 py-2 text-sm"
+/** White rows: the key sits on a soft block (QuestionDetailDialog). */
+const ROW = "flex items-start gap-3 rounded-md bg-card px-3 py-2 text-sm"
 const MARKER = "w-4 shrink-0 text-center font-medium text-muted-foreground"
 
 /** A question's answers with the correct ones marked. */

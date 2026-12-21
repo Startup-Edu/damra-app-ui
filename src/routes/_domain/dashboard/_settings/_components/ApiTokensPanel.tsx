@@ -99,7 +99,7 @@ function RevealTokenDialog({
         </div>
         <p className="text-[11px] text-muted-foreground">
           Send it as{" "}
-          <code className="rounded bg-muted px-1">
+          <code className="rounded-xs bg-muted px-1">
             Authorization: ApiKey &lt;token&gt;
           </code>
           .

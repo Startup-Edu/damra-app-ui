@@ -18,6 +18,7 @@ import { Route as DomainDashboardIndexRouteImport } from './routes/_domain/dashb
 import { Route as DomainDashboardUsersManagementRouteImport } from './routes/_domain/dashboard/users-management'
 import { Route as DomainDashboardRolesPermissionsRouteImport } from './routes/_domain/dashboard/roles-permissions'
 import { Route as DomainDashboardProfileRouteImport } from './routes/_domain/dashboard/profile'
+import { Route as DomainDashboardPreferencesRouteImport } from './routes/_domain/dashboard/preferences'
 import { Route as DomainDashboardForbiddenRouteImport } from './routes/_domain/dashboard/forbidden'
 import { Route as DomainDashboardCheckHealthRouteImport } from './routes/_domain/dashboard/check-health'
 import { Route as DomainAuthResetPasswordRouteImport } from './routes/_domain/auth/reset-password'
@@ -91,6 +92,12 @@ const DomainDashboardProfileRoute = DomainDashboardProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => DomainDashboardRoute,
 } as any)
+const DomainDashboardPreferencesRoute =
+  DomainDashboardPreferencesRouteImport.update({
+    id: '/preferences',
+    path: '/preferences',
+    getParentRoute: () => DomainDashboardRoute,
+  } as any)
 const DomainDashboardForbiddenRoute =
   DomainDashboardForbiddenRouteImport.update({
     id: '/forbidden',
@@ -251,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/auth/reset-password': typeof DomainAuthResetPasswordRoute
   '/dashboard/check-health': typeof DomainDashboardCheckHealthRoute
   '/dashboard/forbidden': typeof DomainDashboardForbiddenRoute
+  '/dashboard/preferences': typeof DomainDashboardPreferencesRoute
   '/dashboard/profile': typeof DomainDashboardProfileRoute
   '/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
   '/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
@@ -286,6 +294,7 @@ export interface FileRoutesByTo {
   '/auth/reset-password': typeof DomainAuthResetPasswordRoute
   '/dashboard/check-health': typeof DomainDashboardCheckHealthRoute
   '/dashboard/forbidden': typeof DomainDashboardForbiddenRoute
+  '/dashboard/preferences': typeof DomainDashboardPreferencesRoute
   '/dashboard/profile': typeof DomainDashboardProfileRoute
   '/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
   '/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
@@ -323,6 +332,7 @@ export interface FileRoutesById {
   '/_domain/auth/reset-password': typeof DomainAuthResetPasswordRoute
   '/_domain/dashboard/check-health': typeof DomainDashboardCheckHealthRoute
   '/_domain/dashboard/forbidden': typeof DomainDashboardForbiddenRoute
+  '/_domain/dashboard/preferences': typeof DomainDashboardPreferencesRoute
   '/_domain/dashboard/profile': typeof DomainDashboardProfileRoute
   '/_domain/dashboard/roles-permissions': typeof DomainDashboardRolesPermissionsRoute
   '/_domain/dashboard/users-management': typeof DomainDashboardUsersManagementRoute
@@ -361,6 +371,7 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/dashboard/check-health'
     | '/dashboard/forbidden'
+    | '/dashboard/preferences'
     | '/dashboard/profile'
     | '/dashboard/roles-permissions'
     | '/dashboard/users-management'
@@ -396,6 +407,7 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/dashboard/check-health'
     | '/dashboard/forbidden'
+    | '/dashboard/preferences'
     | '/dashboard/profile'
     | '/dashboard/roles-permissions'
     | '/dashboard/users-management'
@@ -432,6 +444,7 @@ export interface FileRouteTypes {
     | '/_domain/auth/reset-password'
     | '/_domain/dashboard/check-health'
     | '/_domain/dashboard/forbidden'
+    | '/_domain/dashboard/preferences'
     | '/_domain/dashboard/profile'
     | '/_domain/dashboard/roles-permissions'
     | '/_domain/dashboard/users-management'
@@ -528,6 +541,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/dashboard/profile'
       preLoaderRoute: typeof DomainDashboardProfileRouteImport
+      parentRoute: typeof DomainDashboardRoute
+    }
+    '/_domain/dashboard/preferences': {
+      id: '/_domain/dashboard/preferences'
+      path: '/preferences'
+      fullPath: '/dashboard/preferences'
+      preLoaderRoute: typeof DomainDashboardPreferencesRouteImport
       parentRoute: typeof DomainDashboardRoute
     }
     '/_domain/dashboard/forbidden': {
@@ -729,6 +749,7 @@ const DomainAuthRouteWithChildren = DomainAuthRoute._addFileChildren(
 interface DomainDashboardRouteChildren {
   DomainDashboardCheckHealthRoute: typeof DomainDashboardCheckHealthRoute
   DomainDashboardForbiddenRoute: typeof DomainDashboardForbiddenRoute
+  DomainDashboardPreferencesRoute: typeof DomainDashboardPreferencesRoute
   DomainDashboardProfileRoute: typeof DomainDashboardProfileRoute
   DomainDashboardRolesPermissionsRoute: typeof DomainDashboardRolesPermissionsRoute
   DomainDashboardUsersManagementRoute: typeof DomainDashboardUsersManagementRoute
@@ -757,6 +778,7 @@ interface DomainDashboardRouteChildren {
 const DomainDashboardRouteChildren: DomainDashboardRouteChildren = {
   DomainDashboardCheckHealthRoute: DomainDashboardCheckHealthRoute,
   DomainDashboardForbiddenRoute: DomainDashboardForbiddenRoute,
+  DomainDashboardPreferencesRoute: DomainDashboardPreferencesRoute,
   DomainDashboardProfileRoute: DomainDashboardProfileRoute,
   DomainDashboardRolesPermissionsRoute: DomainDashboardRolesPermissionsRoute,
   DomainDashboardUsersManagementRoute: DomainDashboardUsersManagementRoute,
